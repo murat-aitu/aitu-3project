@@ -1,0 +1,112 @@
+// Типы предметной области. Повторяют сущности из docs/MVP_PLAN.md.
+// Когда появится docs/openapi.yaml, эти типы нужно сверить с контрактом (или сгенерировать из него).
+
+export type Role =
+  | 'STUDENT'
+  | 'MENTOR'
+  | 'EXPERT'
+  | 'COMMERCIALIZATION'
+  | 'MANAGEMENT'
+  | 'ADMIN'
+
+/** В MVP-демо доступны только эти роли (заглушка SSO). */
+export type DemoRole = Extract<Role, 'STUDENT' | 'MENTOR' | 'MANAGEMENT'>
+
+export interface User {
+  id: string
+  fullName: string
+  email: string
+  role: Role
+  school?: string
+  course?: number
+}
+
+export type Direction =
+  | 'EDUCATION'
+  | 'HEALTH'
+  | 'FINTECH'
+  | 'ECOLOGY'
+  | 'INDUSTRY'
+  | 'AI'
+
+export type Stage = 'IDEA' | 'VALIDATION' | 'MVP' | 'PITCH'
+
+export interface TeamMember {
+  userId?: string
+  fullName: string
+  roleInTeam: string
+}
+
+export interface Project {
+  id: string
+  ownerId: string
+  title: string
+  direction: Direction
+  stage: Stage
+  problem: string
+  solution: string
+  market: string
+  businessModel: string
+  competitors: string
+  team: TeamMember[]
+  /** Растёт при каждом сохранении изменений (история версий). */
+  version: number
+  createdAt: string
+  updatedAt: string
+  /** Студент разрешил показывать проект внешним (инвесторам). */
+  openForInvestors: boolean
+  /** Последний итоговый балл ИИ, если экспертиза была. */
+  latestScore?: number
+  school?: string
+}
+
+export type CriterionKey =
+  | 'relevance'
+  | 'novelty'
+  | 'market'
+  | 'feasibility'
+  | 'competitors'
+
+export interface CriterionScore {
+  key: CriterionKey
+  score: number // 0-100
+  rationale: string
+}
+
+export type EvaluationStatus = 'PENDING' | 'DONE' | 'FAILED'
+
+export interface Evaluation {
+  id: string
+  projectId: string
+  /** К какой версии проекта относится оценка. */
+  projectVersion: number
+  status: EvaluationStatus
+  createdAt: string
+  totalScore?: number // 0-100
+  criteria?: CriterionScore[]
+  recommendations?: string[]
+  /** Для аудита и воспроизводимости. */
+  modelVersion?: string
+  promptVersion?: string
+  /** ИИ-оценку всегда помечаем как автоматическую. */
+  automatic: true
+  errorMessage?: string
+}
+
+export interface Comment {
+  id: string
+  projectId: string
+  authorId: string
+  text: string
+  createdAt: string
+}
+
+/** Экспертное заключение ментора. Имеет приоритет над ИИ-оценкой. */
+export interface ExpertReview {
+  id: string
+  projectId: string
+  mentorId: string
+  conclusion: string
+  finalScore: number // 0-100
+  createdAt: string
+}
