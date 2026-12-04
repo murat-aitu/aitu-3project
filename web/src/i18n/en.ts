@@ -23,7 +23,6 @@ export const en: Record<TranslationKey, string> = {
   'color.text': 'Text',
   'color.textMuted': 'Muted text',
 
-  'type.score': 'Score 78',
   'type.h1': 'Heading 32: incubation platform',
   'type.h2': 'Heading 24: AI expert review of an idea',
   'type.h3': 'Heading 20: recommendations for improvement',
@@ -69,8 +68,8 @@ export const en: Record<TranslationKey, string> = {
   'field.dirEcology': 'Ecology',
   'field.problem': 'Problem',
   'field.problemPlaceholder': 'Who faces the problem and what it is',
-  'field.market': 'Market',
-  'field.marketError': 'Describe the market in more detail, at least 20 characters.',
+  'field.market': 'Target audience & market',
+  'field.marketError': 'Describe your audience and market in more detail, at least 20 characters.',
 
   'lang.label': 'Interface language',
 }

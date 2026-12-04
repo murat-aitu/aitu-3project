@@ -62,7 +62,13 @@ export default function Kit() {
       <section className={styles.section}>
         <h2>{t('kit.typography')}</h2>
         <Card className={styles.stack}>
-          <p className={styles.t48}>{t('type.score')}</p>
+          <div className={styles.scoreDemo}>
+            <span className={styles.scoreLabel}>{t('stat.aiScore')}</span>
+            <p className={styles.t48}>
+              <span className="tabular">78</span>
+              <span className={styles.scoreMax}>/100</span>
+            </p>
+          </div>
           <h1>{t('type.h1')}</h1>
           <h2>{t('type.h2')}</h2>
           <h3>{t('type.h3')}</h3>

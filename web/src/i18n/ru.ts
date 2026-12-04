@@ -22,7 +22,6 @@ export const ru = {
   'color.text': 'Текст',
   'color.textMuted': 'Текст приглушённый',
 
-  'type.score': 'Балл 78',
   'type.h1': 'Заголовок 32: платформа инкубации',
   'type.h2': 'Заголовок 24: ИИ-экспертиза идеи',
   'type.h3': 'Заголовок 20: рекомендации по доработке',
@@ -68,8 +67,8 @@ export const ru = {
   'field.dirEcology': 'Экология',
   'field.problem': 'Проблема',
   'field.problemPlaceholder': 'Кто сталкивается с проблемой и в чём она состоит',
-  'field.market': 'Рынок',
-  'field.marketError': 'Опишите рынок подробнее, минимум 20 символов.',
+  'field.market': 'Целевая аудитория и рынок',
+  'field.marketError': 'Опишите аудиторию и рынок подробнее, минимум 20 символов.',
 
   'lang.label': 'Язык интерфейса',
 } as const

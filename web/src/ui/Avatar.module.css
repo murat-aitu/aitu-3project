@@ -6,7 +6,6 @@
   border-radius: 50%;
   font-family: var(--font-display);
   font-weight: 650;
-  border: 2px solid var(--color-surface);
 }
 
 .sm {
@@ -53,4 +52,9 @@
 
 .stack > * + * {
   margin-left: -8px;
+}
+
+/* Кольцо цвета карточки отделяет перекрывающиеся аватары друг от друга */
+.stack > * {
+  box-shadow: 0 0 0 2px var(--color-surface);
 }

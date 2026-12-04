@@ -24,7 +24,6 @@ export const kk: Record<TranslationKey, string> = {
   'color.text': 'Мәтін',
   'color.textMuted': 'Бәсең мәтін',
 
-  'type.score': 'Балл 78',
   'type.h1': 'Тақырып 32: инкубация платформасы',
   'type.h2': 'Тақырып 24: идеяның ЖИ-сараптамасы',
   'type.h3': 'Тақырып 20: жетілдіру бойынша ұсыныстар',
@@ -70,8 +69,8 @@ export const kk: Record<TranslationKey, string> = {
   'field.dirEcology': 'Экология',
   'field.problem': 'Мәселе',
   'field.problemPlaceholder': 'Мәселемен кім бетпе-бет келеді және ол неде',
-  'field.market': 'Нарық',
-  'field.marketError': 'Нарықты толығырақ сипаттаңыз, кемінде 20 таңба.',
+  'field.market': 'Мақсатты аудитория және нарық',
+  'field.marketError': 'Аудитория мен нарықты толығырақ сипаттаңыз, кемінде 20 таңба.',
 
   'lang.label': 'Интерфейс тілі',
 }
