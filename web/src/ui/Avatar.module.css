@@ -1,0 +1,56 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 650;
+  border: 2px solid var(--color-surface);
+}
+
+.sm {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+.md {
+  width: 40px;
+  height: 40px;
+  font-size: var(--text-sm);
+}
+.lg {
+  width: 56px;
+  height: 56px;
+  font-size: var(--text-lg);
+}
+
+.t0 {
+  background: #dbe6fa;
+  color: #142f66;
+}
+.t1 {
+  background: #fdf0dc;
+  color: #8a5a06;
+}
+.t2 {
+  background: #dff1f1;
+  color: #135a5a;
+}
+.t3 {
+  background: #e7e6f6;
+  color: #3a3a7a;
+}
+
+.more {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.stack {
+  display: inline-flex;
+}
+
+.stack > * + * {
+  margin-left: -8px;
+}
