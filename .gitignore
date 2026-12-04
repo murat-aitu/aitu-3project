@@ -1,0 +1,19 @@
+# Секреты: никогда не коммитить
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Сборка и зависимости
+node_modules/
+dist/
+build/
+target/
+
+# Редакторы и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
