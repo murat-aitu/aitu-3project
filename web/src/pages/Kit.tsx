@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n'
+import type { TranslationKey } from '../i18n/ru'
 import {
   Avatar,
   AvatarStack,
   Badge,
   Button,
   Card,
+  LangSwitch,
   PillTabs,
   Select,
   Skeleton,
@@ -14,41 +17,42 @@ import {
 } from '../ui'
 import styles from './Kit.module.css'
 
-const SWATCHES = [
-  ['Основной синий', '--color-primary'],
-  ['Синий тёмный', '--color-primary-dark'],
-  ['Синий светлый', '--color-primary-soft'],
-  ['Янтарный', '--color-accent'],
-  ['Фон', '--color-bg'],
-  ['Граница', '--color-border'],
-  ['Текст', '--color-text'],
-  ['Текст приглушённый', '--color-text-muted'],
+const SWATCHES: Array<[TranslationKey, string]> = [
+  ['color.primary', '--color-primary'],
+  ['color.primaryDark', '--color-primary-dark'],
+  ['color.primarySoft', '--color-primary-soft'],
+  ['color.accent', '--color-accent'],
+  ['color.bg', '--color-bg'],
+  ['color.border', '--color-border'],
+  ['color.text', '--color-text'],
+  ['color.textMuted', '--color-text-muted'],
 ]
 
 type Filter = 'all' | 'review' | 'rework' | 'done'
 
 /** Страница-образец: все компоненты основы в одном месте. Нужна для проверки стиля. */
 export default function Kit() {
+  const { t } = useI18n()
   const [filter, setFilter] = useState<Filter>('all')
   const [loading, setLoading] = useState(false)
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1>Основа интерфейса</h1>
-        <p className={styles.lead}>
-          Цвета, шрифты и компоненты шага 1. Проверка казахских букв: Әәғ Ққ
-          Ңң Өө Ұұ Үү Һһ Іі.
-        </p>
+        <div className={styles.headRow}>
+          <h1>{t('kit.title')}</h1>
+          <LangSwitch />
+        </div>
+        <p className={styles.lead}>{t('kit.lead')}</p>
       </header>
 
       <section className={styles.section}>
-        <h2>Цвета</h2>
+        <h2>{t('kit.colors')}</h2>
         <div className={styles.swatches}>
-          {SWATCHES.map(([name, v]) => (
+          {SWATCHES.map(([nameKey, v]) => (
             <div key={v} className={styles.swatch}>
               <span className={styles.chip} style={{ background: `var(${v})` }} />
-              <span className={styles.swatchName}>{name}</span>
+              <span className={styles.swatchName}>{t(nameKey)}</span>
               <code>{v}</code>
             </div>
           ))}
@@ -56,28 +60,25 @@ export default function Kit() {
       </section>
 
       <section className={styles.section}>
-        <h2>Типографика</h2>
+        <h2>{t('kit.typography')}</h2>
         <Card className={styles.stack}>
-          <p className={styles.t48}>Балл 78</p>
-          <h1>Заголовок 32: платформа инкубации</h1>
-          <h2>Заголовок 24: ИИ-экспертиза идеи</h2>
-          <h3>Заголовок 20: рекомендации по доработке</h3>
-          <p>
-            Основной текст 16. Студенты тратят много времени на составление
-            планов подготовки и не знают, какие темы повторять в первую очередь.
-          </p>
-          <p className={styles.muted}>Подпись 14: обновлено 2 декабря, версия 3.</p>
+          <p className={styles.t48}>{t('type.score')}</p>
+          <h1>{t('type.h1')}</h1>
+          <h2>{t('type.h2')}</h2>
+          <h3>{t('type.h3')}</h3>
+          <p>{t('type.body')}</p>
+          <p className={styles.muted}>{t('type.caption')}</p>
         </Card>
       </section>
 
       <section className={styles.section}>
-        <h2>Кнопки</h2>
+        <h2>{t('kit.buttons')}</h2>
         <div className={styles.row}>
-          <Button>Создать проект</Button>
-          <Button variant="secondary">Отмена</Button>
-          <Button variant="ghost">Подробнее</Button>
-          <Button variant="danger">Удалить</Button>
-          <Button disabled>Недоступно</Button>
+          <Button>{t('btn.create')}</Button>
+          <Button variant="secondary">{t('btn.cancel')}</Button>
+          <Button variant="ghost">{t('btn.more')}</Button>
+          <Button variant="danger">{t('btn.delete')}</Button>
+          <Button disabled>{t('btn.unavailable')}</Button>
           <Button
             loading={loading}
             onClick={() => {
@@ -85,98 +86,98 @@ export default function Kit() {
               setTimeout(() => setLoading(false), 2000)
             }}
           >
-            {loading ? 'Экспертиза идёт' : 'ИИ-экспертиза'}
+            {loading ? t('btn.aiRunning') : t('btn.runAi')}
           </Button>
         </div>
         <div className={styles.row}>
-          <Button size="lg">Крупная кнопка (44px)</Button>
+          <Button size="lg">{t('btn.large')}</Button>
           <Button size="lg" variant="secondary">
-            Крупная вторичная
+            {t('btn.largeSecondary')}
           </Button>
         </div>
       </section>
 
       <section className={styles.section}>
-        <h2>Плашки</h2>
+        <h2>{t('kit.badges')}</h2>
         <div className={styles.row}>
-          <Badge>Идея</Badge>
-          <Badge tone="info">Валидация</Badge>
-          <Badge tone="warning">На экспертизе</Badge>
-          <Badge tone="success">Завершён</Badge>
-          <Badge tone="danger">Требует доработки</Badge>
+          <Badge>{t('badge.idea')}</Badge>
+          <Badge tone="info">{t('badge.validation')}</Badge>
+          <Badge tone="warning">{t('badge.onReview')}</Badge>
+          <Badge tone="success">{t('badge.done')}</Badge>
+          <Badge tone="danger">{t('badge.needsWork')}</Badge>
         </div>
       </section>
 
       <section className={styles.section}>
-        <h2>Вкладки-пилюли</h2>
+        <h2>{t('kit.tabs')}</h2>
         <PillTabs<Filter>
-          aria-label="Фильтр проектов"
+          aria-label={t('tabs.label')}
           value={filter}
           onChange={setFilter}
           tabs={[
-            { value: 'all', label: 'Все', count: 5 },
-            { value: 'review', label: 'На экспертизе', count: 2 },
-            { value: 'rework', label: 'Доработка', count: 1 },
-            { value: 'done', label: 'Завершены', count: 2 },
+            { value: 'all', label: t('tabs.all'), count: 5 },
+            { value: 'review', label: t('tabs.onReview'), count: 2 },
+            { value: 'rework', label: t('tabs.rework'), count: 1 },
+            { value: 'done', label: t('tabs.done'), count: 2 },
           ]}
         />
       </section>
 
       <section className={styles.section}>
-        <h2>Карточки показателей</h2>
+        <h2>{t('kit.stats')}</h2>
         <div className={styles.grid3}>
           <StatCard
-            label="Итоговый балл ИИ"
+            label={t('stat.aiScore')}
             value={78}
             max={100}
-            caption="к прошлой оценке"
+            caption={t('stat.vsPrev')}
             delta={{ text: '+9', tone: 'success' }}
           />
           <StatCard
-            label="Версия проекта"
+            label={t('stat.version')}
             value={3}
-            caption="обновлено 2 декабря"
+            caption={t('stat.updated')}
           />
           <StatCard
-            label="Реализуемость"
+            label={t('stat.feasibility')}
             value={52}
             max={100}
-            caption="к прошлой оценке"
+            caption={t('stat.vsPrev')}
             delta={{ text: '−4', tone: 'danger' }}
           />
         </div>
       </section>
 
       <section className={styles.section}>
-        <h2>Поля ввода</h2>
+        <h2>{t('kit.fields')}</h2>
         <Card className={styles.form}>
           <TextInput
-            label="Название проекта"
-            placeholder="Например, StudyBuddy"
-            hint="Коротко и понятно, до 80 символов."
+            label={t('field.name')}
+            placeholder={t('field.namePlaceholder')}
+            hint={t('field.nameHint')}
           />
-          <Select label="Направление" defaultValue="">
+          <Select label={t('field.direction')} defaultValue="">
             <option value="" disabled>
-              Выберите направление
+              {t('field.directionChoose')}
             </option>
-            <option>Образование</option>
-            <option>Финтех</option>
-            <option>Экология</option>
+            <option>{t('field.dirEducation')}</option>
+            <option>{t('field.dirFintech')}</option>
+            <option>{t('field.dirEcology')}</option>
           </Select>
           <TextArea
-            label="Проблема"
-            placeholder="Кто сталкивается с проблемой и в чём она состоит"
+            label={t('field.problem')}
+            placeholder={t('field.problemPlaceholder')}
           />
           <TextInput
-            label="Рынок"
+            label={t('field.market')}
             defaultValue="ок"
-            error="Опишите рынок подробнее, минимум 20 символов."
+            error={t('field.marketError')}
           />
         </Card>
       </section>
 
       <section className={styles.section}>
-        <h2>Аватары</h2>
+        <h2>{t('kit.avatars')}</h2>
         <div className={styles.row}>
           <Avatar name="Алия Нурланова" size="lg" />
           <Avatar name="Данияр Сейтказин" />
@@ -189,7 +190,7 @@ export default function Kit() {
       </section>
 
       <section className={styles.section}>
-        <h2>Загрузка (скелетоны)</h2>
+        <h2>{t('kit.loading')}</h2>
         <Card className={styles.stack}>
           <Skeleton width="40%" height={20} />
           <Skeleton height={14} />

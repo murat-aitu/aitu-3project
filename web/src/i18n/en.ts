@@ -1,0 +1,76 @@
+import type { TranslationKey } from './ru'
+
+export const en: Record<TranslationKey, string> = {
+  'kit.title': 'Interface foundation',
+  'kit.lead': 'Colors, fonts and components. Kazakh letters: Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі.',
+
+  'kit.colors': 'Colors',
+  'kit.typography': 'Typography',
+  'kit.buttons': 'Buttons',
+  'kit.badges': 'Badges',
+  'kit.tabs': 'Pill tabs',
+  'kit.stats': 'Stat cards',
+  'kit.fields': 'Form fields',
+  'kit.avatars': 'Avatars',
+  'kit.loading': 'Loading (skeletons)',
+
+  'color.primary': 'Primary blue',
+  'color.primaryDark': 'Dark blue',
+  'color.primarySoft': 'Light blue',
+  'color.accent': 'Amber',
+  'color.bg': 'Background',
+  'color.border': 'Border',
+  'color.text': 'Text',
+  'color.textMuted': 'Muted text',
+
+  'type.score': 'Score 78',
+  'type.h1': 'Heading 32: incubation platform',
+  'type.h2': 'Heading 24: AI expert review of an idea',
+  'type.h3': 'Heading 20: recommendations for improvement',
+  'type.body':
+    'Body text 16. Students spend a lot of time making study plans and do not know which topics to review first.',
+  'type.caption': 'Caption 14: updated December 2, version 3.',
+
+  'btn.create': 'Create project',
+  'btn.cancel': 'Cancel',
+  'btn.more': 'Details',
+  'btn.delete': 'Delete',
+  'btn.unavailable': 'Unavailable',
+  'btn.runAi': 'AI review',
+  'btn.aiRunning': 'Review in progress',
+  'btn.large': 'Large button (44px)',
+  'btn.largeSecondary': 'Large secondary',
+
+  'badge.idea': 'Idea',
+  'badge.validation': 'Validation',
+  'badge.onReview': 'Under review',
+  'badge.done': 'Completed',
+  'badge.needsWork': 'Needs rework',
+
+  'tabs.label': 'Project filter',
+  'tabs.all': 'All',
+  'tabs.onReview': 'Under review',
+  'tabs.rework': 'Rework',
+  'tabs.done': 'Completed',
+
+  'stat.aiScore': 'AI overall score',
+  'stat.version': 'Project version',
+  'stat.feasibility': 'Feasibility',
+  'stat.vsPrev': 'vs previous review',
+  'stat.updated': 'updated December 2',
+
+  'field.name': 'Project name',
+  'field.namePlaceholder': 'For example, StudyBuddy',
+  'field.nameHint': 'Short and clear, up to 80 characters.',
+  'field.direction': 'Direction',
+  'field.directionChoose': 'Choose a direction',
+  'field.dirEducation': 'Education',
+  'field.dirFintech': 'Fintech',
+  'field.dirEcology': 'Ecology',
+  'field.problem': 'Problem',
+  'field.problemPlaceholder': 'Who faces the problem and what it is',
+  'field.market': 'Market',
+  'field.marketError': 'Describe the market in more detail, at least 20 characters.',
+
+  'lang.label': 'Interface language',
+}

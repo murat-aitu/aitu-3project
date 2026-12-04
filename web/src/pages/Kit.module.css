@@ -7,6 +7,14 @@
   gap: var(--space-8);
 }
 
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
 .header h1 {
   font-size: var(--text-2xl);
 }
