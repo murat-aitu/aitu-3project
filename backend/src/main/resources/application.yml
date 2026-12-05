@@ -1,0 +1,118 @@
+# Общие настройки. Профили: dev (H2, без ключей, по умолчанию), demo (PostgreSQL), test (только тесты).
+# Секреты берутся только из переменных окружения, см. backend/.env.example.
+spring:
+  application:
+    name: incubator-backend
+  profiles:
+    default: dev
+  config:
+    # Переменные из backend/.env (если файл есть) при запуске из папки backend; переменные окружения важнее.
+    # Профиль так не задаётся: используйте SPRING_PROFILES_ACTIVE или -Dspring-boot.run.profiles=demo.
+    import: optional:file:.env[.properties]
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Схемой управляет только Flyway.
+      ddl-auto: none
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      # Коллекции (команда, критерии, рекомендации) подгружаются пачками, без N+1 в списках.
+      hibernate.default_batch_fetch_size: 50
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    # Необязательные поля (latestScore?, totalScore? ...) не отправляются, как в web/src/domain/types.ts.
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      # Встроенный обработчик даёт английские тексты; все ошибки обрабатывает common.GlobalExceptionHandler.
+      enabled: false
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      # health = UP только когда приложение готово (после загрузки демо-данных и восстановления задач),
+      # а не сразу после старта Tomcat; плюс /actuator/health/liveness и /readiness.
+      probes:
+        enabled: true
+
+springdoc:
+  # Стабильный порядок ключей: docs/openapi.yaml меняется только вместе с API.
+  writer-with-order-by-keys: true
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: true
+    tags-sorter: alpha
+  default-produces-media-type: application/json
+
+app:
+  cors:
+    # Через запятую. Для GitHub Pages добавьте https://<аккаунт>.github.io в CORS_ORIGINS.
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  jwt:
+    # Не короче 32 байт. Если пусто и require-secret=false, ключ генерируется при старте.
+    secret: ${JWT_SECRET:}
+    require-secret: false
+    ttl: 12h
+    issuer: incubator-backend
+
+llm:
+  # fake: детерминированная заглушка без сети; anthropic: Messages API.
+  provider: ${LLM_PROVIDER:fake}
+  api-key: ${LLM_API_KEY:}
+  model: ${LLM_MODEL:claude-sonnet-5-5}
+  base-url: ${LLM_BASE_URL:https://api.anthropic.com}
+  timeout: 60s
+  max-tokens: 16000
+  # Глубина рассуждений модели: low | medium | high. low держит время ответа в пределах 5-30 с.
+  effort: ${LLM_EFFORT:low}
+  # Серверный запасной вариант при отказе модели по политике безопасности (stop_reason refusal):
+  # default или пусто (выключено, по умолчанию). Выключен, чтобы modelVersion в оценке всегда
+  # совпадал с моделью, которая её сделала (аудит); модель, фактически ответившая, пишется в журнал.
+  fallbacks: ${LLM_FALLBACKS:}
+  # Пауза перед единственным повтором вызова модели после ошибки.
+  retry-backoff: 2s
+  fake:
+    delay: 3s
+
+# Методика оценки. Критерии и веса задаются здесь (Этап 1 с подразделением коммерциализации), не в коде.
+# Итоговый балл: взвешенное среднее, считает бэкенд.
+evaluation:
+  prompt-version: expert-v1
+  fallback-on-error: ${EVALUATION_FALLBACK_ON_ERROR:false}
+  criteria:
+    - key: relevance
+      title: Актуальность проблемы
+      weight: 25
+      description: Насколько проблема реальна, массова и болезненна для целевой аудитории; есть ли подтверждение (интервью, данные).
+    - key: novelty
+      title: Новизна решения
+      weight: 20
+      description: Чем решение отличается от существующих подходов; есть ли уникальное преимущество, которое трудно повторить.
+    - key: market
+      title: Рынок и бизнес-модель
+      weight: 20
+      description: Определены ли сегмент и размер рынка, кто платит и за что, правдоподобна ли бизнес-модель.
+    - key: feasibility
+      title: Техническая реализуемость
+      weight: 20
+      description: Может ли команда с её составом и ресурсами сделать продукт; реалистичны ли технология и сроки.
+    - key: competitors
+      title: Анализ конкурентов
+      weight: 15
+      description: Названы ли прямые и косвенные конкуренты и альтернативы, понятно ли, почему выберут этот продукт.
+
+pitch:
+  prompt-version: pitch-v1
+  fallback-on-error: ${PITCH_FALLBACK_ON_ERROR:false}
