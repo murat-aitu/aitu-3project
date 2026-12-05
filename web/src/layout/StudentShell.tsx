@@ -1,0 +1,48 @@
+import type { ReactNode } from 'react'
+import { useI18n } from '../i18n'
+import type { TranslationKey } from '../i18n/ru'
+import { Logo } from '../ui'
+import { BellIcon, ProjectsIcon, UserIcon } from './icons'
+import styles from './StudentShell.module.css'
+
+const ITEMS: Array<{ path: string; label: TranslationKey; icon: ReactNode }> = [
+  { path: '/student/projects', label: 'nav.projects', icon: <ProjectsIcon /> },
+  { path: '/student/notifications', label: 'nav.notifications', icon: <BellIcon /> },
+  { path: '/student/profile', label: 'nav.profile', icon: <UserIcon /> },
+]
+
+/** Каркас студента: сверху бренд (телефон), снизу панель навигации; от 768px панель слева. */
+export function StudentShell({ path, children }: { path: string; children: ReactNode }) {
+  const { t } = useI18n()
+
+  return (
+    <div className={styles.shell}>
+      <header className={styles.top}>
+        <Logo size={32} />
+        <span className={styles.brand}>{t('app.name')}</span>
+      </header>
+
+      <nav className={styles.nav} aria-label={t('nav.label')}>
+        <span className={styles.railLogo} aria-hidden="true">
+          <Logo size={40} />
+        </span>
+        {ITEMS.map(({ path: to, label, icon }) => {
+          const active = path === to || path.startsWith(`${to}/`)
+          return (
+            <a
+              key={to}
+              href={`#${to}`}
+              className={styles.item}
+              aria-current={active ? 'page' : undefined}
+            >
+              <span className={styles.icon}>{icon}</span>
+              <span className={styles.label}>{t(label)}</span>
+            </a>
+          )
+        })}
+      </nav>
+
+      <main className={styles.main}>{children}</main>
+    </div>
+  )
+}

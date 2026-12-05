@@ -108,3 +108,16 @@ export function Select({
     </Wrapper>
   )
 }
+
+export function Checkbox({
+  label,
+  className,
+  ...rest
+}: { label: string } & Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  return (
+    <label className={cx(styles.checkbox, className)}>
+      <input type="checkbox" {...rest} />
+      <span>{label}</span>
+    </label>
+  )
+}

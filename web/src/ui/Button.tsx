@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react'
 import { cx } from './cx'
 import styles from './Button.module.css'
 
@@ -30,5 +30,20 @@ export function Button({
       {loading && <span className={styles.spinner} aria-hidden="true" />}
       {children}
     </button>
+  )
+}
+
+interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+  size?: 'md' | 'lg'
+}
+
+/** Ссылка, выглядящая как кнопка (навигация), чтобы не вкладывать кнопку в ссылку. */
+export function ButtonLink({ variant = 'primary', size = 'md', className, ...rest }: LinkProps) {
+  return (
+    <a
+      className={cx(styles.button, styles[variant], styles[size], styles.link, className)}
+      {...rest}
+    />
   )
 }

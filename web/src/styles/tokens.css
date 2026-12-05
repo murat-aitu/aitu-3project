@@ -15,6 +15,10 @@
   --color-primary-dark: #142f66;
   --color-primary-soft: #e5edfa;
 
+  /* Цвет: градиент фирменной панели входа (чуть светлее основного синего) */
+  --color-brand-from: #2f64c7;
+  --color-brand-to: #17387f;
+
   /* Цвет: янтарный акцент (баллы, прогресс, важные числа) */
   --color-accent: #f2a33a;
   --color-accent-soft: #fdf0dc;
