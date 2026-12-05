@@ -1,0 +1,32 @@
+package kz.astanait.incubator.project;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface ProjectRepository extends JpaRepository<Project, UUID> {
+
+    @EntityGraph(attributePaths = "team")
+    List<Project> findByOwnerIdOrderByUpdatedAtDesc(UUID ownerId);
+
+    /** Блокировка строки проекта: сериализует запуск оценок и питчей по одному проекту. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Project p where p.id = :id")
+    Optional<Project> findByIdForUpdate(@Param("id") UUID id);
+
+    @EntityGraph(attributePaths = "team")
+    @Query("""
+            select p from Project p
+            where (:direction is null or p.direction = :direction)
+              and (:stage is null or p.stage = :stage)
+            order by p.updatedAt desc
+            """)
+    List<Project> findForShowcase(@Param("direction") Direction direction, @Param("stage") Stage stage);
+}
