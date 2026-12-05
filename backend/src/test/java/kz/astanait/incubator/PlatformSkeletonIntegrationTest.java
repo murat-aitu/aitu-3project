@@ -63,7 +63,9 @@ class PlatformSkeletonIntegrationTest {
             String header = "# Сгенерировано из кода бэкенда (PlatformSkeletonIntegrationTest), не править вручную.\n"
                     + "# Обновить: cd backend && ./mvnw verify\n";
             String content = header + yaml.replace("\r\n", "\n");
-            if (!Files.exists(target) || !Files.readString(target, StandardCharsets.UTF_8).equals(content)) {
+            // git с autocrlf может отдать файл с CRLF: это не изменение контракта.
+            if (!Files.exists(target)
+                    || !Files.readString(target, StandardCharsets.UTF_8).replace("\r\n", "\n").equals(content)) {
                 Files.writeString(target, content, StandardCharsets.UTF_8);
             }
         }

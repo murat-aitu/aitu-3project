@@ -42,6 +42,10 @@ management:
   endpoint:
     health:
       show-details: never
+      # health = UP только когда приложение готово (после загрузки демо-данных и восстановления задач),
+      # а не сразу после старта Tomcat; плюс /actuator/health/liveness и /readiness.
+      probes:
+        enabled: true
 
 springdoc:
   # Стабильный порядок ключей: docs/openapi.yaml меняется только вместе с API.

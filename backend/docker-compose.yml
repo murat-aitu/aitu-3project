@@ -1,0 +1,31 @@
+# PostgreSQL для профиля demo.
+#   cd backend && cp .env.example .env   # задать DB_USER и DB_PASSWORD
+#   docker compose up -d                 # база incubator на 127.0.0.1:5433
+#   docker compose down                  # остановить (данные сохранятся в томе incubator-pg)
+#   docker compose down -v               # остановить и удалить данные
+# Учётные данные берутся из backend/.env (docker compose читает его сам), в файле их нет.
+# Порт 5433, а не 5432: стандартный порт часто занят локально установленным PostgreSQL.
+name: incubator
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: incubator
+      POSTGRES_USER: ${DB_USER:?Задайте DB_USER в backend/.env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD в backend/.env}
+      TZ: UTC
+    ports:
+      # Только с этого компьютера: база не видна из сети.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - incubator-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d incubator"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  incubator-pg:

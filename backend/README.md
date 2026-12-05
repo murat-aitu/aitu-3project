@@ -40,12 +40,16 @@ cd backend
 ```bash
 cd backend
 cp .env.example .env            # заполните LLM_API_KEY, JWT_SECRET, DB_USER, DB_PASSWORD
-docker compose up -d            # PostgreSQL 17 на 127.0.0.1:5432, данные в томе incubator-pg
+docker compose up -d            # PostgreSQL 17 на 127.0.0.1:5433, данные в томе incubator-pg
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
 `backend/.env` читают и docker compose, и бэкенд (`spring.config.import` в `application.yml`,
 при запуске из папки `backend`). Переменные окружения важнее значений из файла.
+
+Контейнер слушает порт **5433**, а не 5432: стандартный порт часто занят локально установленным
+PostgreSQL. Другой порт можно задать в `DB_PORT`, тогда поменяйте и `DB_URL`. Остановка: `docker compose down`
+(данные сохранятся), удаление данных: `docker compose down -v`.
 
 Профиль `demo` отличается от `dev` так:
 - PostgreSQL вместо H2, а Flyway создаёт схему при первом запуске.
@@ -84,8 +88,9 @@ docker compose up -d            # PostgreSQL 17 на 127.0.0.1:5432, данны�
 | `LLM_EFFORT` | `low` | глубина рассуждений: `low`, `medium`, `high`; `low` держит ответ в пределах 5–30 с |
 | `LLM_FALLBACKS` | пусто | `default`: серверный запасной вариант при отказе модели (refusal); выключен, чтобы `modelVersion` точно называл модель, которая дала ответ |
 | `JWT_SECRET` | пусто | секрет подписи JWT (от 32 символов); в dev без него ключ генерируется при старте |
-| `DB_URL` | `jdbc:postgresql://localhost:5432/incubator` | адрес PostgreSQL (demo) |
+| `DB_URL` | `jdbc:postgresql://localhost:5433/incubator` | адрес PostgreSQL (demo) |
 | `DB_USER`, `DB_PASSWORD` | пусто | учётная запись PostgreSQL (demo и docker compose) |
+| `DB_PORT` | `5433` | порт контейнера PostgreSQL на этом компьютере (только docker compose) |
 | `CORS_ORIGINS` | `http://localhost:5173` | origin web-клиента через запятую |
 | `EVALUATION_FALLBACK_ON_ERROR` | `false` в dev, `true` в demo | при ошибке модели вернуть сохранённую оценку (`modelVersion: fallback-cache`) |
 | `PITCH_FALLBACK_ON_ERROR` | `false` в dev, `true` в demo | при ошибке модели собрать питч по шаблону (`modelVersion: fallback-template`) |
