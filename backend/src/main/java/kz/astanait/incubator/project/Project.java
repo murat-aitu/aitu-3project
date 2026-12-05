@@ -15,9 +15,15 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import kz.astanait.incubator.common.BaseEntity;
+import org.hibernate.annotations.DynamicUpdate;
 
+/**
+ * Проект студента. @DynamicUpdate: UPDATE пишет только изменённые колонки, поэтому сохранение формы
+ * не затирает latestScore, который параллельно записывает обработчик ИИ-оценки.
+ */
 @Entity
 @Table(name = "projects")
+@DynamicUpdate
 public class Project extends BaseEntity {
 
     @Column(name = "owner_id", nullable = false, updatable = false)

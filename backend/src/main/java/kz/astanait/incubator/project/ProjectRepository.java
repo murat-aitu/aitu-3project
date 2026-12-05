@@ -8,6 +8,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -15,6 +16,11 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     @EntityGraph(attributePaths = "team")
     List<Project> findByOwnerIdOrderByUpdatedAtDesc(UUID ownerId);
+
+    /** Последний балл ИИ пишется отдельным UPDATE, не трогая остальные поля и номер версии. */
+    @Modifying(flushAutomatically = true)
+    @Query("update Project p set p.latestScore = :score where p.id = :id")
+    int updateLatestScore(@Param("id") UUID id, @Param("score") int score);
 
     /** Блокировка строки проекта: сериализует запуск оценок и питчей по одному проекту. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -5,6 +5,11 @@ import java.io.InputStream;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import kz.astanait.incubator.evaluation.CriterionKey;
+import kz.astanait.incubator.evaluation.CriterionScore;
+import kz.astanait.incubator.evaluation.Evaluation;
+import kz.astanait.incubator.evaluation.EvaluationRepository;
+import kz.astanait.incubator.evaluation.EvaluationStatus;
 import kz.astanait.incubator.project.Direction;
 import kz.astanait.incubator.project.Project;
 import kz.astanait.incubator.project.ProjectRepository;
@@ -39,14 +44,17 @@ public class DemoDataLoader implements ApplicationRunner {
     private final UserRepository users;
     private final ProjectRepository projects;
     private final ProjectSnapshots snapshots;
+    private final EvaluationRepository evaluations;
 
     public DemoDataLoader(ObjectMapper objectMapper, TransactionTemplate tx, UserRepository users,
-                          ProjectRepository projects, ProjectSnapshots snapshots) {
+                          ProjectRepository projects, ProjectSnapshots snapshots,
+                          EvaluationRepository evaluations) {
         this.objectMapper = objectMapper;
         this.tx = tx;
         this.users = users;
         this.projects = projects;
         this.snapshots = snapshots;
+        this.evaluations = evaluations;
     }
 
     @Override
@@ -55,7 +63,9 @@ public class DemoDataLoader implements ApplicationRunner {
         tx.executeWithoutResult(status -> {
             int createdUsers = loadUsers(data);
             int createdProjects = loadProjects(data);
-            log.info("Демо-данные: добавлено пользователей {}, проектов {}", createdUsers, createdProjects);
+            int createdEvaluations = loadEvaluations(data);
+            log.info("Демо-данные: добавлено пользователей {}, проектов {}, оценок {}",
+                    createdUsers, createdProjects, createdEvaluations);
         });
     }
 
@@ -98,6 +108,29 @@ public class DemoDataLoader implements ApplicationRunner {
             projects.save(project);
             // Снимок текущей версии: ИИ-экспертиза демо-проекта строится по нему.
             snapshots.record(project);
+            created++;
+        }
+        return created;
+    }
+
+    /** Демо-оценки помечены seed: это история проекта и запасной результат (evaluation.fallback-on-error). */
+    private int loadEvaluations(DemoData data) {
+        int created = 0;
+        for (DemoData.DemoEvaluation e : data.evaluations()) {
+            var id = data.uuid(e.id());
+            if (evaluations.existsById(id)) {
+                continue;
+            }
+            if (!EvaluationStatus.DONE.name().equals(e.status())) {
+                throw new IllegalStateException("Демо-оценка " + e.id() + ": поддерживаются только DONE");
+            }
+            List<CriterionScore> criteria = e.criteria().stream()
+                    .map(c -> new CriterionScore(CriterionKey.fromJson(c.key()).orElseThrow(
+                            () -> new IllegalStateException("Демо-оценка " + e.id() + ": неизвестный критерий " + c.key())),
+                            c.score(), c.rationale()))
+                    .toList();
+            evaluations.save(Evaluation.seedDone(id, data.uuid(e.projectId()), e.projectVersion(), e.createdAt(),
+                    criteria, e.recommendations(), e.totalScore(), e.modelVersion(), e.promptVersion()));
             created++;
         }
         return created;

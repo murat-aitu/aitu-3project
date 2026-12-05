@@ -12,6 +12,7 @@ app:
 llm:
   provider: fake
   api-key: ""
+  retry-backoff: 0ms
   fake:
     delay: 0ms
 
