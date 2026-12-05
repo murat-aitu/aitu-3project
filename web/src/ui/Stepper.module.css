@@ -1,0 +1,83 @@
+.stepper {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Линия проходит по центрам кружков: от середины первой колонки до середины последней. */
+.stepper::before,
+.stepper::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: calc(100% / 8);
+  height: 3px;
+  border-radius: 2px;
+}
+
+.stepper::before {
+  right: calc(100% / 8);
+  background: var(--color-border);
+}
+
+.stepper::after {
+  width: calc((100% - 100% / 4) * var(--progress, 0) / 100);
+  background: var(--color-primary);
+  transition: width 500ms var(--ease);
+}
+
+.step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.dot {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.done .dot {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.current .dot {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+
+.current .label {
+  color: var(--color-text);
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepper::after {
+    transition: none;
+  }
+}

@@ -6,7 +6,7 @@ import Kit from './pages/Kit'
 import Login from './pages/Login'
 import Notifications from './pages/student/Notifications'
 import Profile from './pages/student/Profile'
-import ProjectDetail from './pages/student/ProjectDetail'
+import ProjectPage from './pages/student/project/ProjectPage'
 import ProjectForm from './pages/student/ProjectForm'
 import Projects from './pages/student/Projects'
 import Stub from './pages/Stub'
@@ -27,7 +27,7 @@ function StudentApp({ path }: { path: string }) {
   const detail = path.match(/^\/student\/projects\/([^/]+)$/)
   if (path === '/student/projects/new') page = <ProjectForm />
   else if (edit) page = <ProjectForm projectId={edit[1]} />
-  else if (detail) page = <ProjectDetail projectId={detail[1]} />
+  else if (detail) page = <ProjectPage projectId={detail[1]} />
   else if (path.startsWith('/student/notifications')) page = <Notifications />
   else if (path.startsWith('/student/profile')) page = <Profile />
   return <StudentShell path={path}>{page}</StudentShell>

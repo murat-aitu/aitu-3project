@@ -1,0 +1,42 @@
+.ring {
+  position: relative;
+  flex: none;
+}
+
+.track {
+  stroke: var(--color-accent-soft);
+}
+
+.arc {
+  stroke: var(--color-accent);
+  transition: stroke-dashoffset 900ms var(--ease);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  padding-top: 38%;
+}
+
+.value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-3xl);
+  line-height: 1;
+  color: var(--color-primary-dark);
+}
+
+.max {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc {
+    transition: none;
+  }
+}

@@ -3,6 +3,7 @@
 // Данные живут в памяти и сбрасываются при перезагрузке страницы.
 import type {
   Comment,
+  CriterionKey,
   DemoRole,
   Evaluation,
   ExpertReview,
@@ -100,6 +101,59 @@ export async function updateProject(
   return p
 }
 
+type EvalResult = Required<Pick<Evaluation, 'totalScore' | 'criteria' | 'recommendations'>>
+
+/** Повторная оценка: небольшой рост по всем критериям (демо истории). */
+function improve(last: Evaluation): EvalResult {
+  return {
+    totalScore: Math.min(95, (last.totalScore ?? 50) + 6),
+    criteria: (last.criteria ?? []).map((c) => ({ ...c, score: Math.min(98, c.score + 6) })),
+    recommendations: last.recommendations ?? [],
+  }
+}
+
+const clamp = (n: number) => Math.max(30, Math.min(88, Math.round(n)))
+const byLength = (n: number) => clamp(32 + Math.min(n, 360) / 6.5)
+
+const WEAK: Record<CriterionKey, [string, string]> = {
+  relevance: ['Проблема описана слишком кратко, не видно, кто и как часто с ней сталкивается.', 'Опишите, кто сталкивается с проблемой, как часто и к чему это приводит. Лучше приложить цифры или цитаты из интервью.'],
+  novelty: ['Решение описано общими словами, отличие от существующих подходов не показано.', 'Объясните, чем решение отличается от существующих, и что именно у вас нового.'],
+  market: ['Аудитория и рынок описаны кратко, нет оценки размера и способа монетизации.', 'Оцените размер аудитории и опишите, как проект будет зарабатывать и как привлечёт первых клиентов.'],
+  feasibility: ['Недостаточно деталей, чтобы судить о технической реализуемости и сроках.', 'Опишите, из чего состоит первая версия, кто её делает и за какое время.'],
+  competitors: ['Конкуренты не описаны или описаны поверхностно.', 'Назовите 3-5 конкурентов или альтернатив и сравните цены и возможности в таблице.'],
+}
+const OK: Record<CriterionKey, string> = {
+  relevance: 'Проблема описана понятно и подтверждена примерами.',
+  novelty: 'Решение описано конкретно, отличия от аналогов заметны.',
+  market: 'Аудитория и способ заработка описаны, есть основания для оценки рынка.',
+  feasibility: 'Описание достаточно подробное, прототип выглядит реалистично.',
+  competitors: 'Конкуренты названы, есть основа для сравнения.',
+}
+
+/** Первая оценка проекта по тексту: чем подробнее описание, тем выше балл. */
+function evaluateByText(p: Project): EvalResult {
+  const len = (s: string) => s.trim().length
+  const scores: Record<CriterionKey, number> = {
+    relevance: byLength(len(p.problem)),
+    novelty: byLength(len(p.solution)),
+    market: byLength(len(p.market) + len(p.businessModel) * 0.5),
+    feasibility: byLength(len(p.solution) + p.team.length * 40),
+    competitors: len(p.competitors) === 0 ? 28 : byLength(len(p.competitors) * 1.5),
+  }
+  const keys = Object.keys(scores) as CriterionKey[]
+  const criteria = keys.map((key) => ({
+    key,
+    score: scores[key],
+    rationale: scores[key] < 55 ? WEAK[key][0] : OK[key],
+  }))
+  const weakest = [...criteria].sort((a, b) => a.score - b.score).slice(0, 3)
+  return {
+    totalScore: Math.round(criteria.reduce((sum, c) => sum + c.score, 0) / criteria.length),
+    criteria,
+    recommendations: weakest.map((c) => WEAK[c.key][1]),
+  }
+}
+
 // POST /api/v1/projects/{id}/evaluations  -> сразу PENDING
 export async function startEvaluation(projectId: string): Promise<Evaluation> {
   await delay(200)
@@ -126,19 +180,13 @@ export async function startEvaluation(projectId: string): Promise<Evaluation> {
     const last = [...evaluations]
       .reverse()
       .find((e) => e.projectId === projectId && e.status === 'DONE')
-    const total = Math.min(95, (last?.totalScore ?? 50) + 6)
-    ev.status = 'DONE'
-    ev.totalScore = total
-    ev.criteria = (last?.criteria ?? []).map((c) => ({
-      ...c,
-      score: Math.min(98, c.score + 6),
-    }))
-    ev.recommendations = last?.recommendations ?? [
-      'Добавьте больше данных о рынке и конкурентах.',
-    ]
-    ev.modelVersion = 'claude-sonnet-5-5'
-    ev.promptVersion = 'expert-v1'
-    project.latestScore = total
+    const result = last ? improve(last) : evaluateByText(project)
+    Object.assign(ev, result, {
+      status: 'DONE' as const,
+      modelVersion: 'claude-sonnet-5-5',
+      promptVersion: 'expert-v1',
+    })
+    project.latestScore = result.totalScore
   }, FAKE_AI_MS)
 
   return ev
@@ -229,3 +277,6 @@ export async function showcase(filter: {
       (filter.minScore === undefined || (p.latestScore ?? 0) >= filter.minScore),
   )
 }
+
+// Для ручной проверки состояний в консоли браузера (только режим разработки).
+if (import.meta.env.DEV) Object.assign(window, { __mock: mock })
