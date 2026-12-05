@@ -33,3 +33,10 @@ export const UserIcon = () => (
     <path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" />
   </svg>
 )
+
+export const QueueIcon = () => (
+  <svg {...base}>
+    <path d="M4 6.5h16M4 12h16M4 17.5h10" />
+    <path d="m17 16.5 1.8 1.8 3.2-3.6" />
+  </svg>
+)

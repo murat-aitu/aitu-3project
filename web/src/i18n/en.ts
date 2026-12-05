@@ -72,6 +72,10 @@ export const en: Record<TranslationKey, string> = {
   'field.marketError': 'Describe your audience and market in more detail, at least 20 characters.',
 
   'lang.label': 'Interface language',
+  'nav.queue': 'Queue',
+  'mentor.queue.title': 'Project queue',
+  'mentor.queue.waiting': 'Awaiting conclusion',
+  'mentor.queue.soon': 'Projects awaiting your conclusion will appear here. The queue and the review screen come in the next step.',
   'crit.relevance': 'Problem relevance',
   'crit.novelty': 'Novelty',
   'crit.market': 'Market',
@@ -169,7 +173,6 @@ export const en: Record<TranslationKey, string> = {
   'student.projects.title': 'My projects',
   'student.notifications.title': 'Notifications',
   'student.notifications.empty': 'No notifications yet. Incubation track reminders and review results will appear here.',
-  'student.profile.title': 'Profile',
   'student.profile.course': 'Year {n}',
   'stub.soon': 'This page will appear later.',
   'login.back': '← Back to home',

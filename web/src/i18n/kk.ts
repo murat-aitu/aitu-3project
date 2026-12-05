@@ -73,6 +73,10 @@ export const kk: Record<TranslationKey, string> = {
   'field.marketError': 'Аудитория мен нарықты толығырақ сипаттаңыз, кемінде 20 таңба.',
 
   'lang.label': 'Интерфейс тілі',
+  'nav.queue': 'Кезек',
+  'mentor.queue.title': 'Жобалар кезегі',
+  'mentor.queue.waiting': 'Қорытынды күтуде',
+  'mentor.queue.soon': 'Мұнда сіздің қорытындыңызды күтіп тұрған жобалар пайда болады. Кезек пен бағалау экраны келесі қадамда болады.',
   'crit.relevance': 'Мәселенің өзектілігі',
   'crit.novelty': 'Жаңашылдық',
   'crit.market': 'Нарық',
@@ -170,7 +174,6 @@ export const kk: Record<TranslationKey, string> = {
   'student.projects.title': 'Менің жобаларым',
   'student.notifications.title': 'Хабарландырулар',
   'student.notifications.empty': 'Әзірге хабарландыру жоқ. Мұнда инкубация треки бойынша еске салулар мен сараптама нәтижелері пайда болады.',
-  'student.profile.title': 'Профиль',
   'student.profile.course': '{n} курс',
   'stub.soon': 'Бұл бет кейінірек пайда болады.',
   'login.back': '← Басты бетке',

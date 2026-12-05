@@ -1,0 +1,42 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.page > * {
+  max-width: 100%;
+}
+
+.page h1 {
+  font-size: var(--text-xl);
+}
+
+.page > :global(div) {
+  width: 100%;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.profileCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: var(--text-lg);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}

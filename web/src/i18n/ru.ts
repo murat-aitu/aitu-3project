@@ -71,6 +71,10 @@ export const ru = {
   'field.marketError': 'Опишите аудиторию и рынок подробнее, минимум 20 символов.',
 
   'lang.label': 'Язык интерфейса',
+  'nav.queue': 'Очередь',
+  'mentor.queue.title': 'Очередь проектов',
+  'mentor.queue.waiting': 'Ждут заключения',
+  'mentor.queue.soon': 'Здесь появятся проекты, ожидающие вашего заключения. Очередь и экран оценки будут на следующем шаге.',
   'crit.relevance': 'Актуальность проблемы',
   'crit.novelty': 'Новизна',
   'crit.market': 'Рынок',
@@ -168,7 +172,6 @@ export const ru = {
   'student.projects.title': 'Мои проекты',
   'student.notifications.title': 'Уведомления',
   'student.notifications.empty': 'Пока нет уведомлений. Здесь появятся напоминания по треку инкубации и результаты экспертизы.',
-  'student.profile.title': 'Профиль',
   'student.profile.course': '{n} курс',
   'stub.soon': 'Эта страница появится позже.',
   'login.back': '← На главную',
