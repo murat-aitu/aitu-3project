@@ -5,6 +5,8 @@ import { StudentShell } from './layout/StudentShell'
 import Home from './pages/Home'
 import Kit from './pages/Kit'
 import Login from './pages/Login'
+import Analytics from './pages/management/Analytics'
+import Showcase from './pages/management/Showcase'
 import Queue from './pages/mentor/Queue'
 import Review from './pages/mentor/Review'
 import Profile from './pages/Profile'
@@ -54,6 +56,21 @@ function MentorApp({ path }: { path: string }) {
   return <MentorShell path={path}>{page}</MentorShell>
 }
 
+function ManagementApp({ path }: { path: string }) {
+  const known = path.startsWith('/management/')
+  useRedirect(known, '/management/analytics')
+  if (!known) return null
+
+  let page = <Analytics />
+  if (path.startsWith('/management/showcase')) page = <Showcase />
+  else if (path.startsWith('/management/profile')) page = <Profile />
+  return (
+    <MentorShell path={path} role="management">
+      {page}
+    </MentorShell>
+  )
+}
+
 export default function App() {
   const { user } = useAuth()
   const path = usePath()
@@ -63,5 +80,6 @@ export default function App() {
   if (!user) return <Login />
   if (user.role === 'STUDENT') return <StudentApp path={path} />
   if (user.role === 'MENTOR') return <MentorApp path={path} />
+  if (user.role === 'MANAGEMENT') return <ManagementApp path={path} />
   return <Home />
 }

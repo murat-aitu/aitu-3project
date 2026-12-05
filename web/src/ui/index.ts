@@ -1,4 +1,5 @@
 export { Avatar, AvatarStack } from './Avatar'
+export { BarList, type BarItem } from './BarList'
 export { Badge, type BadgeTone } from './Badge'
 export { Button, ButtonLink } from './Button'
 export { Card } from './Card'

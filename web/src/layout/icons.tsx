@@ -59,3 +59,16 @@ export const TrendIcon = () => (
     <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />
   </svg>
 )
+
+export const ChartIcon = () => (
+  <svg {...base}>
+    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+  </svg>
+)
+
+export const ShowcaseIcon = () => (
+  <svg {...base}>
+    <rect x="3.5" y="4" width="17" height="11" rx="2" />
+    <path d="M8 20h8M12 15v5" />
+  </svg>
+)

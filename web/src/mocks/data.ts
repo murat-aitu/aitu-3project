@@ -104,6 +104,7 @@ export const projects: Project[] = [
     updatedAt: '2026-12-01T11:00:00Z',
     openForInvestors: true,
     latestScore: 86,
+    selectedPrograms: ['ACCELERATOR'],
     scoreHistory: [66, 79, 86],
     nextStep: { text: 'Подготовьте демо-видео работы теплицы', gain: 5 },
     school: 'Школа инженерии',
@@ -161,6 +162,7 @@ const extraProjects: Project[] = seeds.map(([id, title, direction, stage, histor
   nextStep: { text: next[0], gain: next[1] },
   school: 'Школа IT',
 }))
+extraProjects.find((p) => p.id === 'p-11')!.selectedPrograms = ['AI_SANA', 'CONTEST']
 projects.push(...extraProjects)
 
 /** История оценок проекта p-1: балл растёт после доработок. */

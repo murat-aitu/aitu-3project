@@ -3,16 +3,33 @@ import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import type { TranslationKey } from '../i18n/ru'
 import { Avatar, Logo } from '../ui'
-import { QueueIcon, UserIcon } from './icons'
+import { ChartIcon, QueueIcon, ShowcaseIcon, UserIcon } from './icons'
 import styles from './MentorShell.module.css'
 
-const ITEMS: Array<{ path: string; label: TranslationKey; icon: ReactNode }> = [
-  { path: '/mentor/queue', label: 'nav.queue', icon: <QueueIcon /> },
-  { path: '/mentor/profile', label: 'nav.profile', icon: <UserIcon /> },
-]
+type Item = { path: string; label: TranslationKey; icon: ReactNode }
 
-/** Каркас ментора: от 900px широкая боковая панель, ниже шапка и нижняя панель. */
-export function MentorShell({ path, children }: { path: string; children: ReactNode }) {
+const ITEMS: Record<'mentor' | 'management', Item[]> = {
+  mentor: [
+    { path: '/mentor/queue', label: 'nav.queue', icon: <QueueIcon /> },
+    { path: '/mentor/profile', label: 'nav.profile', icon: <UserIcon /> },
+  ],
+  management: [
+    { path: '/management/analytics', label: 'nav.analytics', icon: <ChartIcon /> },
+    { path: '/management/showcase', label: 'nav.showcase', icon: <ShowcaseIcon /> },
+    { path: '/management/profile', label: 'nav.profile', icon: <UserIcon /> },
+  ],
+}
+
+/** Каркас ментора и руководства: от 900px широкая боковая панель, ниже шапка и нижняя панель. */
+export function MentorShell({
+  path,
+  role = 'mentor',
+  children,
+}: {
+  path: string
+  role?: 'mentor' | 'management'
+  children: ReactNode
+}) {
   const { t } = useI18n()
   const { user } = useAuth()
 
@@ -29,8 +46,8 @@ export function MentorShell({ path, children }: { path: string; children: ReactN
           <span className={styles.brand}>{t('app.name')}</span>
         </div>
 
-        <div className={styles.items}>
-          {ITEMS.map(({ path: to, label, icon }) => {
+        <div className={styles.items} style={{ ['--cols' as string]: ITEMS[role].length }}>
+          {ITEMS[role].map(({ path: to, label, icon }) => {
             const active =
               path === to ||
               path.startsWith(`${to}/`) ||
@@ -45,11 +62,11 @@ export function MentorShell({ path, children }: { path: string; children: ReactN
         </div>
 
         {user && (
-          <a href="#/mentor/profile" className={styles.user} tabIndex={-1} aria-hidden="true">
+          <a href={`#/${role}/profile`} className={styles.user} tabIndex={-1} aria-hidden="true">
             <Avatar name={user.fullName} size="sm" />
             <span className={styles.userText}>
               <strong>{user.fullName}</strong>
-              <span>{t('login.roleMentor')}</span>
+              <span>{t(role === 'mentor' ? 'login.roleMentor' : 'login.roleManagement')}</span>
             </span>
           </a>
         )}

@@ -29,6 +29,9 @@ export type Direction =
   | 'INDUSTRY'
   | 'AI'
 
+/** Программы, в которые отбирают проекты (витрина). */
+export type Program = 'AI_SANA' | 'ACCELERATOR' | 'SCIENCE' | 'CONTEST'
+
 export type Stage = 'IDEA' | 'VALIDATION' | 'MVP' | 'PITCH'
 
 export interface TeamMember {
@@ -63,6 +66,8 @@ export interface Project {
   nextStep?: { text: string; gain: number }
   /** Когда студент отправил проект ментору. */
   sentToMentorAt?: string
+  /** Программы, в которые проект отобран. */
+  selectedPrograms?: Program[]
   school?: string
 }
 
