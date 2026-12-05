@@ -1,0 +1,31 @@
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 16px;
+}
+
+.EDUCATION {
+  background: var(--cat-education-bg);
+  color: var(--cat-education-fg);
+}
+.HEALTH {
+  background: var(--cat-health-bg);
+  color: var(--cat-health-fg);
+}
+.FINTECH {
+  background: var(--cat-fintech-bg);
+  color: var(--cat-fintech-fg);
+}
+.ECOLOGY {
+  background: var(--cat-ecology-bg);
+  color: var(--cat-ecology-fg);
+}
+.INDUSTRY {
+  background: var(--cat-industry-bg);
+  color: var(--cat-industry-fg);
+}
+.AI {
+  background: var(--cat-ai-bg);
+  color: var(--cat-ai-fg);
+}

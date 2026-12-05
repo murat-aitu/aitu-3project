@@ -30,7 +30,12 @@ const delay = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms))
 const FAKE_AI_MS = 4000
 /** Если true, следующая экспертиза завершится ошибкой (для проверки экрана ошибки). */
 let failNextEvaluation = false
+let simulate: 'empty' | 'error' | null = null
 export const mock = {
+  /** Для проверки состояний списка проектов: пусто или ошибка. */
+  simulateProjects: (v: 'empty' | 'error' | null) => {
+    simulate = v
+  },
   failNextEvaluation: (v = true) => {
     failNextEvaluation = v
   },
@@ -56,6 +61,8 @@ export async function listDemoUsers(): Promise<User[]> {
 // GET /api/v1/projects (мои проекты)
 export async function listMyProjects(ownerId: string): Promise<Project[]> {
   await delay()
+  if (simulate === 'error') throw new Error('Сеть недоступна')
+  if (simulate === 'empty') return []
   return projects.filter((p) => p.ownerId === ownerId)
 }
 
@@ -70,7 +77,7 @@ export async function getProject(id: string): Promise<Project> {
 // POST /api/v1/projects
 export type NewProject = Omit<
   Project,
-  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore'
+  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore' | 'scoreHistory' | 'nextStep'
 >
 export async function createProject(input: NewProject): Promise<Project> {
   await delay()
@@ -187,6 +194,11 @@ export async function startEvaluation(projectId: string): Promise<Evaluation> {
       promptVersion: 'expert-v1',
     })
     project.latestScore = result.totalScore
+    project.scoreHistory = [...(project.scoreHistory ?? []), result.totalScore]
+    const first = result.recommendations[0]
+    project.nextStep = first
+      ? { text: first, gain: Math.max(1, Math.min(8, 100 - result.totalScore)) }
+      : undefined
   }, FAKE_AI_MS)
 
   return ev

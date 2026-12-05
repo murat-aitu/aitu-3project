@@ -57,6 +57,10 @@ export interface Project {
   openForInvestors: boolean
   /** Последний итоговый балл ИИ, если экспертиза была. */
   latestScore?: number
+  /** Баллы ИИ по версиям, от старых к новым (сводка для списка). */
+  scoreHistory?: number[]
+  /** Главная рекомендация ИИ и ожидаемый прирост балла. */
+  nextStep?: { text: string; gain: number }
   school?: string
 }
 

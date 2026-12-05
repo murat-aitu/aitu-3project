@@ -31,12 +31,33 @@
   --color-danger-soft: #fbe4e4;
   --color-warning-soft: #fdf0dc;
 
+  /* Цвет: плитки категорий (оттенки в пределах палитры) */
+  --cat-education-bg: #e5edfa;
+  --cat-education-fg: #1f4fa8;
+  --cat-health-bg: #dff1f1;
+  --cat-health-fg: #135a5a;
+  --cat-fintech-bg: #fdf0dc;
+  --cat-fintech-fg: #8a5a06;
+  --cat-ecology-bg: #e0f3e8;
+  --cat-ecology-fg: #17703c;
+  --cat-industry-bg: #e8edf3;
+  --cat-industry-fg: #3d4f6b;
+  --cat-ai-bg: #142f66;
+  --cat-ai-fg: #ffffff;
+
+  /* Цвет: смысл балла (0-49, 50-74, 75-100) и лёгкий фон плашек */
+  --score-low: #b32d2d;
+  --score-mid: #f2a33a;
+  --score-high: #17703c;
+  --color-tint: #eef3fb;
+
   /* Шрифты */
   --font-display: 'Onest Variable', 'Inter Variable', system-ui, sans-serif;
   --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Шкала текста */
   --text-xs: 0.75rem; /* 12 */
+  --text-caption: 0.8125rem; /* 13 */
   --text-sm: 0.875rem; /* 14 */
   --text-md: 1rem; /* 16 */
   --text-lg: 1.25rem; /* 20 */
@@ -49,6 +70,7 @@
   --space-2: 0.5rem; /* 8 */
   --space-3: 0.75rem; /* 12 */
   --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
   --space-6: 1.5rem; /* 24 */
   --space-8: 2rem; /* 32 */
   --space-12: 3rem; /* 48 */

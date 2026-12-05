@@ -38,7 +38,8 @@
   border-top: 1px solid var(--color-border);
 }
 
-.railLogo {
+.railLogo,
+.user {
   display: none;
 }
 
@@ -67,6 +68,10 @@
   color: var(--color-text);
 }
 
+.item {
+  position: relative;
+}
+
 .item[aria-current='page'] {
   background: var(--color-primary-soft);
   color: var(--color-primary);
@@ -85,6 +90,10 @@
 }
 
 @media (min-width: 768px) {
+  .wide {
+    max-width: 960px;
+  }
+
   .shell {
     padding-bottom: 0;
     padding-left: 104px;
@@ -111,6 +120,45 @@
     place-items: center;
     margin-bottom: var(--space-4);
     color: var(--color-primary);
+  }
+
+  .item[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: 12px;
+    bottom: 12px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--color-primary);
+  }
+
+  .user {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 0 var(--space-1);
+    text-align: center;
+  }
+
+  .userName {
+    margin-top: var(--space-2);
+    font-size: var(--text-caption);
+    font-weight: 650;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .userRole {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
   }
 
   .main {

@@ -40,3 +40,22 @@ export const QueueIcon = () => (
     <path d="m17 16.5 1.8 1.8 3.2-3.6" />
   </svg>
 )
+
+export const SparkIcon = () => (
+  <svg {...base} width={18} height={18}>
+    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+    <path d="M19 16v4M17 18h4" />
+  </svg>
+)
+
+export const ArrowRightIcon = () => (
+  <svg {...base} width={20} height={20}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+)
+
+export const TrendIcon = () => (
+  <svg {...base} width={14} height={14}>
+    <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />
+  </svg>
+)

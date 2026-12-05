@@ -37,6 +37,8 @@ export const projects: Project[] = [
     updatedAt: '2026-12-02T14:30:00Z',
     openForInvestors: false,
     latestScore: 78,
+    scoreHistory: [58, 69, 78],
+    nextStep: { text: 'Добавьте результаты пилота на одной группе студентов', gain: 8 },
     school: 'Школа IT',
   },
   {
@@ -77,6 +79,8 @@ export const projects: Project[] = [
     updatedAt: '2026-11-28T16:00:00Z',
     openForInvestors: true,
     latestScore: 64,
+    scoreHistory: [51, 64],
+    nextStep: { text: 'Сравните условия с Kaspi Рассрочкой в таблице', gain: 7 },
     school: 'Школа бизнеса',
   },
   {
@@ -100,6 +104,8 @@ export const projects: Project[] = [
     updatedAt: '2026-12-01T11:00:00Z',
     openForInvestors: true,
     latestScore: 86,
+    scoreHistory: [66, 79, 86],
+    nextStep: { text: 'Подготовьте демо-видео работы теплицы', gain: 5 },
     school: 'Школа инженерии',
   },
   {
@@ -119,9 +125,43 @@ export const projects: Project[] = [
     updatedAt: '2026-11-25T10:00:00Z',
     openForInvestors: false,
     latestScore: 52,
+    scoreHistory: [52],
+    nextStep: { text: 'Проведите 5 интервью с пожилыми и их семьями', gain: 10 },
     school: 'Школа бизнеса',
   },
 ]
+
+type Seed = [id: string, title: string, direction: Project['direction'], stage: Project['stage'], history: number[], next: [string, number], updated: string, team: string[], problem: string, solution: string]
+const seeds: Seed[] = [
+  ['p-6', 'LinguaKZ: разговорная практика казахского с ИИ', 'EDUCATION', 'VALIDATION', [52, 71], ['Проведите 5 интервью с преподавателями языка', 7], '2026-12-04T09:00:00Z', ['Алия Нурланова', 'Айдос Мусин'], 'Студентам не хватает живой разговорной практики казахского вне занятий.', 'Голосовой собеседник на основе ИИ с разбором ошибок и ежедневными мини-диалогами.'],
+  ['p-7', 'FinTrack: учёт расходов для студентов', 'FINTECH', 'MVP', [61, 74, 88], ['Опишите план монетизации через партнёров', 4], '2026-12-04T18:00:00Z', ['Алия Нурланова', 'Ернар Тлеуов', 'Дана Кенжебаева'], 'Студенты не понимают, на что уходит стипендия и деньги от семьи.', 'Приложение сортирует траты по чекам и предлагает лимиты на месяц.'],
+  ['p-8', 'AirSense: датчики качества воздуха в аудиториях', 'ECOLOGY', 'VALIDATION', [45], ['Объясните, чем датчики отличаются от готовых', 11], '2026-12-01T09:00:00Z', ['Алия Нурланова', 'Бекзат Оспанов'], 'В переполненных аудиториях повышается уровень CO2, это снижает внимание.', 'Сеть недорогих датчиков и панель, подсказывающая, когда проветрить аудиторию.'],
+  ['p-9', 'CampusDoc: запись к врачу в студенческой поликлинике', 'HEALTH', 'IDEA', [33], ['Назовите, кто и как часто сталкивается с проблемой', 12], '2026-11-30T09:00:00Z', ['Алия Нурланова'], 'Запись к врачу в поликлинике вуза идёт через очередь и занимает полдня.', 'Онлайн-запись с напоминанием и выбором времени.'],
+  ['p-10', 'RoboLab: удалённый доступ к учебным станкам', 'INDUSTRY', 'MVP', [47, 62], ['Оцените стоимость подключения одного станка', 9], '2026-12-03T15:00:00Z', ['Алия Нурланова', 'Серик Амренов'], 'Практика на станках ограничена расписанием лабораторий.', 'Камеры и безопасный удалённый пульт для записи на практику вне занятий.'],
+  ['p-11', 'PitchCoach: тренажёр питча с обратной связью', 'AI', 'PITCH', [72, 86, 95], ['Подготовьте демо-видео на 60 секунд', 2], '2026-12-05T08:00:00Z', ['Алия Нурланова', 'Малика Сатыбалды', 'Ильяс Нургалиев'], 'Студенты боятся выступать и не получают честной обратной связи по питчу.', 'ИИ слушает репетицию, оценивает темп, структуру и даёт советы по каждому слайду.'],
+]
+const extraProjects: Project[] = seeds.map(([id, title, direction, stage, history, next, updated, team, problem, solution]) => ({
+  id,
+  ownerId: 'u-student-1',
+  title,
+  direction,
+  stage,
+  problem,
+  solution,
+  market: 'Студенты вузов Казахстана и партнёрские университеты.',
+  businessModel: 'Подписка и партнёрские пакеты для университетов.',
+  competitors: 'Существующие зарубежные сервисы без поддержки казахского языка.',
+  team: team.map((fullName, i) => ({ ...(i === 0 ? { userId: 'u-student-1' } : {}), fullName, roleInTeam: i === 0 ? 'Продукт' : 'Команда' })),
+  version: history.length,
+  createdAt: '2026-11-05T09:00:00Z',
+  updatedAt: updated,
+  openForInvestors: false,
+  latestScore: history[history.length - 1],
+  scoreHistory: history,
+  nextStep: { text: next[0], gain: next[1] },
+  school: 'Школа IT',
+}))
+projects.push(...extraProjects)
 
 /** История оценок проекта p-1: балл растёт после доработок. */
 export const evaluations: Evaluation[] = [

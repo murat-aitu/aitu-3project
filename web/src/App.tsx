@@ -35,7 +35,11 @@ function StudentApp({ path }: { path: string }) {
   else if (detail) page = <ProjectPage projectId={detail[1]} />
   else if (path.startsWith('/student/notifications')) page = <Notifications />
   else if (path.startsWith('/student/profile')) page = <Profile />
-  return <StudentShell path={path}>{page}</StudentShell>
+  return (
+    <StudentShell path={path} wide={path === '/student/projects'}>
+      {page}
+    </StudentShell>
+  )
 }
 
 function MentorApp({ path }: { path: string }) {

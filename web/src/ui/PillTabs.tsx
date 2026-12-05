@@ -14,6 +14,8 @@ interface Props<T extends string> {
   value: T
   onChange: (value: T) => void
   'aria-label': string
+  /** Тихий вид: без рамок, меньше визуального веса, чем у карточек. */
+  quiet?: boolean
 }
 
 /** Переключатель-пилюли для фильтрации списков. Стрелки влево/вправо меняют вкладку. */
@@ -22,6 +24,7 @@ export function PillTabs<T extends string>({
   value,
   onChange,
   'aria-label': ariaLabel,
+  quiet = false,
 }: Props<T>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([])
 
@@ -35,7 +38,7 @@ export function PillTabs<T extends string>({
   }
 
   return (
-    <div role="tablist" aria-label={ariaLabel} className={styles.list}>
+    <div role="tablist" aria-label={ariaLabel} className={cx(styles.list, quiet && styles.quiet)}>
       {tabs.map((tab, i) => {
         const selected = tab.value === value
         return (

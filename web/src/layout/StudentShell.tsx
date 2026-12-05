@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
+import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import type { TranslationKey } from '../i18n/ru'
-import { Logo } from '../ui'
+import { Avatar, Logo } from '../ui'
 import { BellIcon, ProjectsIcon, UserIcon } from './icons'
 import styles from './StudentShell.module.css'
 
@@ -12,8 +13,9 @@ const ITEMS: Array<{ path: string; label: TranslationKey; icon: ReactNode }> = [
 ]
 
 /** Каркас студента: сверху бренд (телефон), снизу панель навигации; от 768px панель слева. */
-export function StudentShell({ path, children }: { path: string; children: ReactNode }) {
+export function StudentShell({ path, wide = false, children }: { path: string; wide?: boolean; children: ReactNode }) {
   const { t } = useI18n()
+  const { user } = useAuth()
 
   return (
     <div className={styles.shell}>
@@ -40,9 +42,16 @@ export function StudentShell({ path, children }: { path: string; children: React
             </a>
           )
         })}
+        {user && (
+          <div className={styles.user} aria-hidden="true">
+            <Avatar name={user.fullName} size="md" />
+            <span className={styles.userName}>{user.fullName.split(' ')[0]}</span>
+            <span className={styles.userRole}>{t('login.roleStudent')}</span>
+          </div>
+        )}
       </nav>
 
-      <main className={styles.main}>{children}</main>
+      <main className={wide ? `${styles.main} ${styles.wide}` : styles.main}>{children}</main>
     </div>
   )
 }
