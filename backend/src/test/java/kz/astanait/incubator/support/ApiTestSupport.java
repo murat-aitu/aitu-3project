@@ -74,20 +74,29 @@ public final class ApiTestSupport {
         return read(json, result).get("id").asText();
     }
 
+    /** Опрашивает питч проекта, пока он в PENDING (до 15 с). */
+    public static JsonNode awaitPitch(MockMvc mvc, ObjectMapper json, String token, String projectId)
+            throws Exception {
+        return awaitStatus(mvc, json, token, "/api/v1/projects/" + projectId + "/pitch");
+    }
+
     /** Опрашивает оценку, как клиент, пока она в PENDING (до 15 с). */
     public static JsonNode awaitEvaluation(MockMvc mvc, ObjectMapper json, String token, String evaluationId)
             throws Exception {
+        return awaitStatus(mvc, json, token, "/api/v1/evaluations/" + evaluationId);
+    }
+
+    private static JsonNode awaitStatus(MockMvc mvc, ObjectMapper json, String token, String url) throws Exception {
         long deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos();
         while (true) {
-            JsonNode evaluation = read(json, mvc.perform(get("/api/v1/evaluations/" + evaluationId)
-                            .header("Authorization", bearer(token)))
+            JsonNode body = read(json, mvc.perform(get(url).header("Authorization", bearer(token)))
                     .andExpect(status().isOk())
                     .andReturn());
-            if (!"PENDING".equals(evaluation.get("status").asText())) {
-                return evaluation;
+            if (!"PENDING".equals(body.get("status").asText())) {
+                return body;
             }
             if (System.nanoTime() > deadline) {
-                throw new AssertionError("Оценка " + evaluationId + " не завершилась за 15 с");
+                throw new AssertionError(url + " не вышел из PENDING за 15 с");
             }
             Thread.sleep(50);
         }

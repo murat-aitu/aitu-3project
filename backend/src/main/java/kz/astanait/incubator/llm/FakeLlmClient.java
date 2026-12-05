@@ -10,6 +10,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.MissingNode;
+import kz.astanait.incubator.pitch.PitchTemplate;
+import kz.astanait.incubator.project.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -42,7 +44,30 @@ public class FakeLlmClient implements LlmClient {
         if (LlmOptions.EVALUATION.equals(options.operation())) {
             return evaluation(project);
         }
+        if (LlmOptions.PITCH.equals(options.operation())) {
+            return pitch(project);
+        }
         throw new LlmException("заглушка модели не поддерживает операцию " + options.operation());
+    }
+
+    /** Питч по шаблону из полей проекта; на слайде «Команда» роли (имена подставляет бэкенд). */
+    private String pitch(JsonNode p) {
+        List<String> roles = new ArrayList<>();
+        p.path("teamRoles").forEach(r -> roles.add(r.asText()));
+        Stage stage;
+        try {
+            stage = Stage.valueOf(p.path("stage").asText("IDEA"));
+        } catch (IllegalArgumentException e) {
+            stage = Stage.IDEA;
+        }
+        PitchTemplate.Facts facts = new PitchTemplate.Facts(p.path("title").asText("Проект"), stage,
+                p.path("problem").asText(""), p.path("solution").asText(""), p.path("market").asText(""),
+                p.path("businessModel").asText(""), p.path("competitors").asText(""), roles);
+        try {
+            return json.writeValueAsString(Map.of("slides", PitchTemplate.build(facts)));
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     @Override
