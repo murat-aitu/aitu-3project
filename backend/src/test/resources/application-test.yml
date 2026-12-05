@@ -1,0 +1,22 @@
+# Тесты запускаются с профилями dev + test: dev включает демо-вход и демо-данные, test переопределяет остальное.
+# Каждый Spring-контекст получает свою H2, чтобы тесты с разной конфигурацией не делили данные.
+spring:
+  datasource:
+    url: jdbc:h2:mem:test-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+
+# LLM в тестах никогда не вызывается: только заглушка, даже если на машине задан LLM_API_KEY.
+llm:
+  provider: fake
+  api-key: ""
+  fake:
+    delay: 0ms
+
+evaluation:
+  fallback-on-error: false
+
+pitch:
+  fallback-on-error: false

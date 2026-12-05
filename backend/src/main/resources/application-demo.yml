@@ -1,0 +1,20 @@
+# Демо для защиты: PostgreSQL (docker compose), реальная модель, запасной режим включён.
+# Нужны переменные окружения: DB_URL, DB_USER, DB_PASSWORD, JWT_SECRET, LLM_API_KEY (см. backend/.env.example).
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/incubator}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+
+app:
+  jwt:
+    require-secret: true
+
+llm:
+  provider: ${LLM_PROVIDER:anthropic}
+
+evaluation:
+  fallback-on-error: ${EVALUATION_FALLBACK_ON_ERROR:true}
+
+pitch:
+  fallback-on-error: ${PITCH_FALLBACK_ON_ERROR:true}

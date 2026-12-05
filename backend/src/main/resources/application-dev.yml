@@ -1,0 +1,7 @@
+# Локальная разработка: H2 в памяти в режиме PostgreSQL, ИИ-заглушка, демо-вход и демо-данные.
+# Запуск: ./mvnw spring-boot:run  (никаких ключей не нужно)
+spring:
+  datasource:
+    url: jdbc:h2:mem:incubator;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""

@@ -1,0 +1,3 @@
+# Скрипт wrapper должен оставаться с LF, иначе ./mvnw не запустится в Linux/macOS/CI.
+mvnw text eol=lf
+*.cmd text eol=crlf
