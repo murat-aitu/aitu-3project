@@ -31,7 +31,10 @@ export function MentorShell({ path, children }: { path: string; children: ReactN
 
         <div className={styles.items}>
           {ITEMS.map(({ path: to, label, icon }) => {
-            const active = path === to || path.startsWith(`${to}/`)
+            const active =
+              path === to ||
+              path.startsWith(`${to}/`) ||
+              (to === '/mentor/queue' && path.startsWith('/mentor/review/'))
             return (
               <a key={to} href={`#${to}`} className={styles.item} aria-current={active ? 'page' : undefined}>
                 <span className={styles.icon}>{icon}</span>

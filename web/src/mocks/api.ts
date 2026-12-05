@@ -209,10 +209,20 @@ export async function listEvaluations(projectId: string): Promise<Evaluation[]> 
 }
 
 // GET /api/v1/mentor/queue
-export async function mentorQueue(): Promise<Project[]> {
+export interface QueueItem {
+  project: Project
+  /** Есть, если заключение уже дано. */
+  review?: ExpertReview
+}
+export async function mentorQueue(): Promise<QueueItem[]> {
   await delay()
-  const reviewed = new Set(reviews.map((r) => r.projectId))
-  return projects.filter((p) => !reviewed.has(p.id))
+  return projects
+    .map((project) => ({ project, review: reviews.find((r) => r.projectId === project.id) }))
+    .sort(
+      (a, b) =>
+        Number(!!a.review) - Number(!!b.review) ||
+        a.project.updatedAt.localeCompare(b.project.updatedAt),
+    )
 }
 
 // GET /api/v1/projects/{id}/comments, POST ...
@@ -245,6 +255,7 @@ export async function submitExpertReview(
   finalScore: number,
 ): Promise<ExpertReview> {
   await delay()
+  if (reviews.some((r) => r.projectId === projectId)) throw new Error('Заключение уже дано')
   const r: ExpertReview = {
     id: nextId('r'),
     projectId,

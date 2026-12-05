@@ -12,15 +12,17 @@ const FIELDS: Array<{ key: 'problem' | 'solution' | 'market' | 'businessModel' |
   { key: 'competitors', label: 'field.competitors' },
 ]
 
-export function ProjectInfo({ project }: { project: Project }) {
+export function ProjectInfo({ project, readOnly = false }: { project: Project; readOnly?: boolean }) {
   const { t } = useI18n()
   return (
     <Card padding="lg" className={styles.block}>
       <div className={styles.heroHead}>
         <h2 className={styles.h2}>{t('project.info')}</h2>
-        <ButtonLink variant="secondary" href={`#/student/projects/${project.id}/edit`}>
-          {t('project.edit')}
-        </ButtonLink>
+        {!readOnly && (
+          <ButtonLink variant="secondary" href={`#/student/projects/${project.id}/edit`}>
+            {t('project.edit')}
+          </ButtonLink>
+        )}
       </div>
       <dl className={styles.info}>
         {FIELDS.map(({ key, label }) => (

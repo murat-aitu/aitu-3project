@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import Kit from './pages/Kit'
 import Login from './pages/Login'
 import Queue from './pages/mentor/Queue'
+import Review from './pages/mentor/Review'
 import Profile from './pages/Profile'
 import Notifications from './pages/student/Notifications'
 import ProjectPage from './pages/student/project/ProjectPage'
@@ -42,7 +43,10 @@ function MentorApp({ path }: { path: string }) {
   useRedirect(known, '/mentor/queue')
   if (!known) return null
 
-  const page = path.startsWith('/mentor/profile') ? <Profile /> : <Queue />
+  const review = path.match(/^\/mentor\/review\/([^/]+)$/)
+  let page = <Queue />
+  if (review) page = <Review projectId={review[1]} />
+  else if (path.startsWith('/mentor/profile')) page = <Profile />
   return <MentorShell path={path}>{page}</MentorShell>
 }
 
