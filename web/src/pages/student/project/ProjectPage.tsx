@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Project } from '../../../domain/types'
 import { useAuth } from '../../../auth'
 import { directionKey, STAGES, stageKey } from '../../../domain/labels'
 import { useEvaluations } from '../../../hooks/useEvaluations'
@@ -14,10 +15,11 @@ import { CommentsCard, ExpertReviewCard } from './Discussion'
 import { Hero } from './Hero'
 import { ProjectInfo } from './ProjectInfo'
 import { ScoreHistory } from './ScoreHistory'
+import { Track } from './Track'
 import styles from './project.module.css'
 
-type Tab = 'overview' | 'expertise' | 'history' | 'comments' | 'description'
-const TABS: Tab[] = ['overview', 'expertise', 'history', 'comments', 'description']
+type Tab = 'overview' | 'track' | 'expertise' | 'history' | 'comments' | 'description'
+const TABS: Tab[] = ['overview', 'track', 'expertise', 'history', 'comments', 'description']
 
 /** Экран проекта студента. Десктоп: основной контент и липкая панель действий; телефон: табы и нижняя панель. */
 export default function ProjectPage({ projectId }: { projectId: string }) {
@@ -26,6 +28,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const date = useFormatDate()
   const desktop = useMedia('(min-width: 1000px)')
   const [tab, setTab] = useState<Tab>('overview')
+  const [patch, setPatch] = useState<Project | null>(null)
   const project = useLoad(() => getProject(projectId), projectId)
   const ev = useEvaluations(projectId)
   const comments = useLoad(() => listComments(projectId), projectId)
@@ -41,7 +44,9 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
       </div>
     )
   }
-  const p = project.data
+  const base = patch && patch.id === projectId ? patch : project.data
+  // Свежий балл ИИ берём из оценок: проект в состоянии мог быть получен раньше
+  const p = base ? { ...base, latestScore: ev.latestDone?.totalScore ?? base.latestScore } : base
   if (project.error || !p || p.ownerId !== user?.id) {
     return (
       <div className={styles.page}>
@@ -108,6 +113,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
               <Hero project={p} ev={ev} />
             </>
           )}
+          {show('track') && <Track project={p} onChange={setPatch} />}
           {show('expertise') &&
             (ev.latestDone ? (
               <CriteriaList evaluation={ev.latestDone} previous={previous} />

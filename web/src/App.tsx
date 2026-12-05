@@ -11,6 +11,7 @@ import Queue from './pages/mentor/Queue'
 import Review from './pages/mentor/Review'
 import Profile from './pages/Profile'
 import Notifications from './pages/student/Notifications'
+import Certificate from './pages/student/Certificate'
 import ProjectPage from './pages/student/project/ProjectPage'
 import ProjectForm from './pages/student/ProjectForm'
 import Projects from './pages/student/Projects'
@@ -31,8 +32,10 @@ function StudentApp({ path }: { path: string }) {
 
   let page = <Projects />
   const edit = path.match(/^\/student\/projects\/([^/]+)\/edit$/)
+  const cert = path.match(/^\/student\/projects\/([^/]+)\/certificate$/)
   const detail = path.match(/^\/student\/projects\/([^/]+)$/)
   if (path === '/student/projects/new') page = <ProjectForm />
+  else if (cert) page = <Certificate projectId={cert[1]} />
   else if (edit) page = <ProjectForm projectId={edit[1]} />
   else if (detail) page = <ProjectPage projectId={detail[1]} />
   else if (path.startsWith('/student/notifications')) page = <Notifications />

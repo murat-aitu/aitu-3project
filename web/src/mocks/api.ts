@@ -13,6 +13,8 @@ import type {
   Stage,
   User,
 } from '../domain/types'
+import { TRACK_ITEMS, gateFor, itemKey } from '../domain/track'
+import { STAGES } from '../domain/labels'
 import {
   comments as seedComments,
   evaluations as seedEvaluations,
@@ -22,6 +24,18 @@ import {
 } from './data'
 
 const projects: Project[] = structuredClone(seedProjects)
+/** Заполняет демо-чек-листы: прошлые этапы выполнены, на текущем сделана часть заданий. */
+for (const p of projects) {
+  const cur = STAGES.indexOf(p.stage)
+  const checklist: Record<string, boolean> = {}
+  STAGES.forEach((stage, i) => {
+    const total = TRACK_ITEMS[stage]
+    const n = i < cur ? total : i === cur ? Math.min(total - 1, p.version) : 0
+    for (let k = 1; k <= n; k++) checklist[itemKey(stage, k)] = true
+  })
+  p.checklist = checklist
+}
+
 const evaluations: Evaluation[] = structuredClone(seedEvaluations)
 const comments: Comment[] = structuredClone(seedComments)
 const reviews: ExpertReview[] = structuredClone(seedReviews)
@@ -80,7 +94,7 @@ export async function getProject(id: string): Promise<Project> {
 // POST /api/v1/projects
 export type NewProject = Omit<
   Project,
-  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore' | 'scoreHistory' | 'nextStep' | 'sentToMentorAt' | 'selectedPrograms'
+  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore' | 'scoreHistory' | 'nextStep' | 'sentToMentorAt' | 'selectedPrograms' | 'checklist' | 'trackCompletedAt'
 >
 export async function createProject(input: NewProject): Promise<Project> {
   await delay()
@@ -355,6 +369,31 @@ export async function toggleProgram(projectId: string, program: Program): Promis
   const cur = p.selectedPrograms ?? []
   p.selectedPrograms = cur.includes(program) ? cur.filter((x) => x !== program) : [...cur, program]
   return { ...p }
+}
+
+// PUT /api/v1/projects/{id}/checklist/{key}
+export async function setChecklistItem(projectId: string, key: string, done: boolean): Promise<Project> {
+  await delay(150)
+  const p = projects.find((x) => x.id === projectId)
+  if (!p) throw new Error('Проект не найден')
+  p.checklist = { ...p.checklist, [key]: done }
+  return structuredClone(p)
+}
+
+// POST /api/v1/projects/{id}/advance-stage  (чек-лист этапа выполнен и балл ИИ не ниже порога)
+export async function advanceStage(projectId: string): Promise<Project> {
+  await delay()
+  const p = projects.find((x) => x.id === projectId)
+  if (!p) throw new Error('Проект не найден')
+  if (!gateFor(p).ok) throw new Error('Условия перехода не выполнены')
+  const next = STAGES[STAGES.indexOf(p.stage) + 1]
+  if (next) {
+    p.stage = next
+    p.updatedAt = new Date().toISOString()
+  } else {
+    p.trackCompletedAt = new Date().toISOString()
+  }
+  return structuredClone(p)
 }
 
 // GET /api/v1/showcase?direction=&stage=&minScore=

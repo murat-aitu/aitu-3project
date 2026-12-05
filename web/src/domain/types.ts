@@ -68,6 +68,10 @@ export interface Project {
   sentToMentorAt?: string
   /** Программы, в которые проект отобран. */
   selectedPrograms?: Program[]
+  /** Выполненные задания чек-листа: ключ `ЭТАП.номер`. */
+  checklist?: Record<string, boolean>
+  /** Когда студент завершил трек (после этого доступен сертификат). */
+  trackCompletedAt?: string
   school?: string
 }
 

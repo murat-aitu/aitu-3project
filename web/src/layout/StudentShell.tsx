@@ -19,12 +19,12 @@ export function StudentShell({ path, wide, children }: { path: string; wide?: 'l
 
   return (
     <div className={styles.shell}>
-      <header className={styles.top}>
+      <header className={styles.top} data-noprint>
         <Logo size={32} />
         <span className={styles.brand}>{t('app.name')}</span>
       </header>
 
-      <nav className={styles.nav} aria-label={t('nav.label')}>
+      <nav className={styles.nav} aria-label={t('nav.label')} data-noprint>
         <span className={styles.railLogo} aria-hidden="true">
           <Logo size={40} />
         </span>
