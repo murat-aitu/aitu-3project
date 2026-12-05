@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import kz.astanait.incubator.auth.CurrentUser;
@@ -34,26 +35,27 @@ public class ProjectController {
     }
 
     @GetMapping
-    @Operation(summary = "Мои проекты (владелец из токена), новые изменения сверху")
+    @Operation(operationId = "listMyProjects", summary = "Мои проекты (владелец из токена), новые изменения сверху")
     public List<ProjectResponse> listMine() {
         return projectService.listMine(currentUser.get());
     }
 
     @PostMapping
-    @Operation(summary = "Создать проект (студент); version = 1")
+    @Operation(operationId = "createProject", summary = "Создать проект (студент); version = 1")
+    @ApiResponse(responseCode = "201", description = "Проект создан; Location: /api/v1/projects/{id}")
     public ResponseEntity<ProjectResponse> create(@Valid @RequestBody ProjectCreateRequest request) {
         ProjectResponse created = projectService.create(request, currentUser.get());
         return ResponseEntity.created(URI.create("/api/v1/projects/" + created.id())).body(created);
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Открыть проект: автор, ментор, эксперт или сотрудник")
+    @Operation(operationId = "getProject", summary = "Открыть проект: автор, ментор, эксперт или сотрудник")
     public ProjectResponse get(@PathVariable UUID id) {
         return projectService.get(id, currentUser.get());
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Изменить свой проект: частичное обновление, version + 1")
+    @Operation(operationId = "updateProject", summary = "Изменить свой проект: частичное обновление, version + 1")
     public ProjectResponse update(@PathVariable UUID id, @Valid @RequestBody ProjectUpdateRequest request) {
         return projectService.update(id, request, currentUser.get());
     }

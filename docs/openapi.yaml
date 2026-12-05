@@ -1,0 +1,1231 @@
+# Сгенерировано из кода бэкенда (PlatformSkeletonIntegrationTest), не править вручную.
+# Обновить: cd backend && ./mvnw verify
+openapi: 3.1.0
+info:
+  description: |-
+    Единый REST API для web и mobile.
+    Вход в демо: POST /api/v1/auth/demo-login, затем кнопка Authorize и токен.
+    Ошибки: application/problem+json (RFC 7807), русский текст в detail;
+    ошибки валидации содержат errors: [{field, message}].
+    ИИ-оценка всегда автоматическая (automatic: true); заключение ментора имеет приоритет.
+  title: "Платформа инкубации студенческих проектов: API"
+  version: v1
+servers:
+- description: Generated server url
+  url: http://localhost:8080
+security:
+- bearerAuth: []
+paths:
+  /api/v1/analytics/summary:
+    get:
+      operationId: analyticsSummary
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Сводка для руководства: проекты, охват студентов, стадии, школы, с\
+        редний балл"
+      tags:
+      - Аналитика
+  /api/v1/auth/demo-login:
+    post:
+      operationId: demoLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemoLoginRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoLoginResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      security: []
+      summary: "Вход демо-пользователем по роли или id (заглушка SSO, только dev/demo)"
+      tags:
+      - Вход (демо)
+  /api/v1/evaluations/{id}:
+    get:
+      operationId: getEvaluation
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvaluationResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: Оценка по id (опрос статуса)
+      tags:
+      - ИИ-экспертиза
+  /api/v1/me:
+    get:
+      operationId: getMe
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: Текущий пользователь и его роль
+      tags:
+      - Пользователи
+  /api/v1/mentor/queue:
+    get:
+      operationId: mentorQueue
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Очередь ментора: проекты с готовой ИИ-оценкой без экспертного закл\
+        ючения"
+      tags:
+      - Кабинет ментора
+  /api/v1/projects:
+    get:
+      operationId: listMyProjects
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Мои проекты (владелец из токена), новые изменения сверху"
+      tags:
+      - Проекты
+    post:
+      operationId: createProject
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponse"
+          description: "Проект создан; Location: /api/v1/projects/{id}"
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: Создать проект (студент); version = 1
+      tags:
+      - Проекты
+  /api/v1/projects/{id}:
+    get:
+      operationId: getProject
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Открыть проект: автор, ментор, эксперт или сотрудник"
+      tags:
+      - Проекты
+    put:
+      operationId: updateProject
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Изменить свой проект: частичное обновление, version + 1"
+      tags:
+      - Проекты
+  /api/v1/projects/{projectId}/comments:
+    get:
+      operationId: listComments
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommentResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Комментарии к проекту, по времени"
+      tags:
+      - Кабинет ментора
+    post:
+      operationId: addComment
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommentResponse"
+          description: Комментарий добавлен
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Добавить комментарий (ментор, эксперт)"
+      tags:
+      - Кабинет ментора
+  /api/v1/projects/{projectId}/evaluations:
+    get:
+      operationId: listEvaluations
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EvaluationResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "История ИИ-оценок проекта, новые сверху"
+      tags:
+      - ИИ-экспертиза
+    post:
+      description: "Сразу возвращает 202 и оценку в статусе PENDING. Результат опр\
+        ашивайте через GET /evaluations/{id}, пока статус PENDING. 409, если оценк\
+        а проекта уже выполняется."
+      operationId: startEvaluation
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvaluationResponse"
+          description: "Оценка запущена (PENDING); Location: /api/v1/evaluations/{id}"
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: Запустить ИИ-экспертизу своего проекта
+      tags:
+      - ИИ-экспертиза
+  /api/v1/projects/{projectId}/expert-review:
+    get:
+      operationId: getExpertReview
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpertReviewResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Экспертное заключение по проекту; 404, если его ещё нет"
+      tags:
+      - Кабинет ментора
+    post:
+      description: "Одно заключение на проект: повторная отправка обновляет его. Ф\
+        инальный балл заключения имеет приоритет над ИИ-оценкой: он становится effectiveScore\
+        \ проекта."
+      operationId: submitExpertReview
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpertReviewRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpertReviewResponse"
+          description: Заключение обновлено
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpertReviewResponse"
+          description: Заключение создано
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Отправить заключение (ментор, эксперт): 201 при создании, 200 при\
+        \ обновлении"
+      tags:
+      - Кабинет ментора
+  /api/v1/projects/{projectId}/pitch:
+    get:
+      operationId: getPitch
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PitchResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Питч проекта и его статус; 404, если питча ещё нет"
+      tags:
+      - Питч
+    post:
+      description: "202 и статус PENDING: генерация запущена, опрашивайте GET /pitch.\
+        \ 200: готовый питч текущей версии уже есть (передайте regenerate=true, чт\
+        обы сделать новый). 409, если генерация уже идёт."
+      operationId: startPitch
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - description: "Сгенерировать заново, даже если питч текущей версии готов"
+        in: query
+        name: regenerate
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PitchResponse"
+          description: "Готовый питч текущей версии проекта, модель не вызывалась"
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PitchResponse"
+          description: Генерация запущена (PENDING)
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: Сгенерировать питч своего проекта
+      tags:
+      - Питч
+  /api/v1/projects/{projectId}/pitch/file:
+    get:
+      description: "Файл собирается из сохранённых слайдов при каждом запросе, мод\
+        ель не вызывается. Имя файла в Content-Disposition (filename* в UTF-8)."
+      operationId: downloadPitchFile
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/vnd.openxmlformats-officedocument.presentationml.presentation:
+              schema:
+                type: string
+                format: binary
+          description: PPTX-файл
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: "Скачать питч в PPTX (16:9); 409, если питч не готов"
+      tags:
+      - Питч
+  /api/v1/showcase:
+    get:
+      operationId: showcase
+      parameters:
+      - in: query
+        name: direction
+        required: false
+        schema:
+          type: string
+          enum:
+          - EDUCATION
+          - HEALTH
+          - FINTECH
+          - ECOLOGY
+          - INDUSTRY
+          - AI
+      - in: query
+        name: stage
+        required: false
+        schema:
+          type: string
+          enum:
+          - IDEA
+          - VALIDATION
+          - MVP
+          - PITCH
+      - description: Минимальный effectiveScore (0-100)
+        in: query
+        name: minScore
+        required: false
+        schema:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 0
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      summary: Витрина проектов для всех вошедших пользователей
+      tags:
+      - Витрина
+  /api/v1/users:
+    get:
+      operationId: listDemoUsers
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: "400 валидация, 401 нет токена, 403 нет прав, 404 не найден\
+            о, 409 конфликт"
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ошибка сервера
+      security: []
+      summary: Демо-пользователи для выбора на экране входа (только dev/demo)
+      tags:
+      - Вход (демо)
+components:
+  schemas:
+    AnalyticsSummary:
+      type: object
+      properties:
+        averageScore:
+          type:
+          - number
+          - "null"
+          format: double
+          description: "Средний effectiveScore по проектам с оценкой, 1 знак после\
+            \ запятой; null, если оценок нет"
+        bySchool:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+          description: "Число проектов по школам, по убыванию; без школы: «Не указ\
+            ана»"
+        byStage:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+          description: "Число проектов на каждой стадии (все 4 стадии, включая нул\
+            евые)"
+        totalProjects:
+          type: integer
+          format: int64
+          description: Всего проектов
+        uniqueStudents:
+          type: integer
+          format: int64
+          description: "Уникальные студенты: авторы проектов и участники команд с\
+            \ учётной записью"
+    CommentRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 5000
+          minLength: 0
+      required:
+      - text
+    CommentResponse:
+      type: object
+      properties:
+        authorId:
+          type: string
+          format: uuid
+        authorName:
+          type: string
+          description: ФИО автора комментария
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        text:
+          type: string
+    CriterionScoreDto:
+      type: object
+      properties:
+        key:
+          type: string
+          enum:
+          - relevance
+          - novelty
+          - market
+          - feasibility
+          - competitors
+        rationale:
+          type: string
+        score:
+          type: integer
+          format: int32
+    DemoLoginRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          description: Войти первым демо-пользователем этой роли
+          enum:
+          - STUDENT
+          - MENTOR
+          - EXPERT
+          - COMMERCIALIZATION
+          - MANAGEMENT
+          - ADMIN
+          example: STUDENT
+        userId:
+          type: string
+          description: "Войти конкретным пользователем: UUID или демо-id"
+          example: u-student-1
+    DemoLoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: "JWT для заголовка Authorization: Bearer <token>, живёт 12\
+            \ часов"
+        user:
+          $ref: "#/components/schemas/UserResponse"
+    EvaluationResponse:
+      type: object
+      properties:
+        automatic:
+          type: boolean
+          description: ИИ-оценка всегда автоматическая; заключение ментора важнее
+        createdAt:
+          type: string
+          format: date-time
+        criteria:
+          type: array
+          items:
+            $ref: "#/components/schemas/CriterionScoreDto"
+        errorMessage:
+          type: string
+        id:
+          type: string
+          format: uuid
+        modelVersion:
+          type: string
+          description: Модель; fallback-cache означает сохранённый результат при недоступности
+            модели
+        projectId:
+          type: string
+          format: uuid
+        projectVersion:
+          type: integer
+          format: int32
+          description: "Версия проекта, на которой запущена оценка"
+        promptVersion:
+          type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum:
+          - PENDING
+          - DONE
+          - FAILED
+        totalScore:
+          type: integer
+          format: int32
+          description: "Итоговый балл 0-100: взвешенное среднее по критериям"
+    ExpertReviewRequest:
+      type: object
+      properties:
+        conclusion:
+          type: string
+          maxLength: 10000
+          minLength: 0
+        finalScore:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 0
+      required:
+      - conclusion
+      - finalScore
+    ExpertReviewResponse:
+      type: object
+      properties:
+        conclusion:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        finalScore:
+          type: integer
+          format: int32
+        id:
+          type: string
+          format: uuid
+        mentorId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+          description: "Поле запроса, например title или team[0].fullName"
+        message:
+          type: string
+          description: "Что не так, по-русски"
+    PitchResponse:
+      type: object
+      properties:
+        automatic:
+          type: boolean
+          description: Питч сгенерирован автоматически и требует проверки
+        createdAt:
+          type: string
+          format: date-time
+          description: Когда запущена текущая генерация
+        errorMessage:
+          type: string
+        id:
+          type: string
+          format: uuid
+        modelVersion:
+          type: string
+          description: Модель; fallback-template означает шаблон из полей проекта
+            без модели
+        projectId:
+          type: string
+          format: uuid
+        projectVersion:
+          type: integer
+          format: int32
+          description: "Версия проекта, по которой сделан питч"
+        promptVersion:
+          type: string
+        slides:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slide"
+        status:
+          type: string
+          enum:
+          - PENDING
+          - DONE
+          - FAILED
+        updatedAt:
+          type: string
+          format: date-time
+    Problem:
+      type: object
+      description: Ошибка в формате RFC 7807 (application/problem+json)
+      properties:
+        detail:
+          type: string
+          description: "Текст для пользователя, по-русски"
+        errors:
+          type: array
+          description: Только при ошибке валидации (400)
+          items:
+            $ref: "#/components/schemas/FieldError"
+        instance:
+          type: string
+          description: Адрес запроса
+        status:
+          type: integer
+          format: int32
+        title:
+          type: string
+          description: "Краткий заголовок, например «Доступ запрещён»"
+        type:
+          type: string
+    ProjectCreateRequest:
+      type: object
+      properties:
+        businessModel:
+          type: string
+          maxLength: 5000
+          minLength: 0
+        competitors:
+          type: string
+          maxLength: 5000
+          minLength: 0
+        direction:
+          type: string
+          enum:
+          - EDUCATION
+          - HEALTH
+          - FINTECH
+          - ECOLOGY
+          - INDUSTRY
+          - AI
+        market:
+          type: string
+          maxLength: 5000
+          minLength: 20
+        openForInvestors:
+          type: boolean
+        problem:
+          type: string
+          maxLength: 5000
+          minLength: 20
+        school:
+          type: string
+          maxLength: 200
+          minLength: 0
+        solution:
+          type: string
+          maxLength: 5000
+          minLength: 20
+        stage:
+          type: string
+          enum:
+          - IDEA
+          - VALIDATION
+          - MVP
+          - PITCH
+        team:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamMemberDto"
+          maxItems: 20
+          minItems: 0
+        title:
+          type: string
+          maxLength: 80
+          minLength: 0
+      required:
+      - direction
+      - market
+      - problem
+      - solution
+      - title
+    ProjectResponse:
+      type: object
+      properties:
+        businessModel:
+          type: string
+        competitors:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        direction:
+          type: string
+          enum:
+          - EDUCATION
+          - HEALTH
+          - FINTECH
+          - ECOLOGY
+          - INDUSTRY
+          - AI
+        effectiveScore:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: "expertScore, если есть, иначе latestScore; null, если оцен\
+            ок нет"
+        expertScore:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Финальный балл экспертного заключения ментора или null
+        id:
+          type: string
+          format: uuid
+        latestScore:
+          type: integer
+          format: int32
+          description: "Последний итоговый балл ИИ, если экспертиза была"
+        market:
+          type: string
+        openForInvestors:
+          type: boolean
+        ownerId:
+          type: string
+          format: uuid
+        problem:
+          type: string
+        school:
+          type: string
+        solution:
+          type: string
+        stage:
+          type: string
+          enum:
+          - IDEA
+          - VALIDATION
+          - MVP
+          - PITCH
+        team:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamMemberDto"
+        title:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int32
+          description: Растёт на 1 при каждом сохранении (история версий)
+    ProjectUpdateRequest:
+      type: object
+      properties:
+        businessModel:
+          type: string
+          maxLength: 5000
+          minLength: 0
+        competitors:
+          type: string
+          maxLength: 5000
+          minLength: 0
+        direction:
+          type: string
+          enum:
+          - EDUCATION
+          - HEALTH
+          - FINTECH
+          - ECOLOGY
+          - INDUSTRY
+          - AI
+        market:
+          type: string
+          maxLength: 5000
+          minLength: 20
+        openForInvestors:
+          type: boolean
+        problem:
+          type: string
+          maxLength: 5000
+          minLength: 20
+        school:
+          type: string
+          maxLength: 200
+          minLength: 0
+        solution:
+          type: string
+          maxLength: 5000
+          minLength: 20
+        stage:
+          type: string
+          enum:
+          - IDEA
+          - VALIDATION
+          - MVP
+          - PITCH
+        team:
+          type: array
+          items:
+            $ref: "#/components/schemas/TeamMemberDto"
+          maxItems: 20
+          minItems: 0
+        title:
+          type: string
+          maxLength: 80
+          minLength: 0
+          pattern: (?s).*\S.*
+    Slide:
+      type: object
+      properties:
+        bullets:
+          type: array
+          items:
+            type: string
+        notes:
+          type: string
+        title:
+          type: string
+    TeamMemberDto:
+      type: object
+      properties:
+        fullName:
+          type: string
+          maxLength: 200
+          minLength: 0
+        roleInTeam:
+          type: string
+          maxLength: 200
+          minLength: 0
+        userId:
+          type: string
+          format: uuid
+      required:
+      - fullName
+    UserResponse:
+      type: object
+      properties:
+        course:
+          type: integer
+          format: int32
+        email:
+          type: string
+        fullName:
+          type: string
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+          - STUDENT
+          - MENTOR
+          - EXPERT
+          - COMMERCIALIZATION
+          - MANAGEMENT
+          - ADMIN
+        school:
+          type: string
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http

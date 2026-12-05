@@ -1,10 +1,15 @@
 package kz.astanait.incubator;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +38,35 @@ class PlatformSkeletonIntegrationTest {
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.openapi").exists());
+    }
+
+    /**
+     * Выгружает контракт в docs/openapi.yaml при каждой сборке (ключи отсортированы, так что файл меняется
+     * только вместе с API). Если папки docs рядом нет (сборка backend отдельно), только проверяет контракт.
+     */
+    @Test
+    void exportsOpenApiYamlToDocs() throws Exception {
+        String yaml = mvc.perform(get("/v3/api-docs.yaml").with(request -> {
+                    request.setServerPort(8080);
+                    return request;
+                }))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(yaml).contains("/api/v1/auth/demo-login", "/api/v1/projects/{id}", "/api/v1/evaluations/{id}",
+                "/api/v1/projects/{projectId}/pitch/file", "/api/v1/mentor/queue", "/api/v1/showcase",
+                "/api/v1/analytics/summary", "bearerAuth", "effectiveScore", "authorName");
+
+        Path docs = Path.of("..", "docs");
+        if (Files.isDirectory(docs)) {
+            Path target = docs.resolve("openapi.yaml");
+            String header = "# Сгенерировано из кода бэкенда (PlatformSkeletonIntegrationTest), не править вручную.\n"
+                    + "# Обновить: cd backend && ./mvnw verify\n";
+            String content = header + yaml.replace("\r\n", "\n");
+            if (!Files.exists(target) || !Files.readString(target, StandardCharsets.UTF_8).equals(content)) {
+                Files.writeString(target, content, StandardCharsets.UTF_8);
+            }
+        }
     }
 
     @Test

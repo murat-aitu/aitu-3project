@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import kz.astanait.incubator.auth.CurrentUser;
 import kz.astanait.incubator.evaluation.dto.EvaluationResponse;
@@ -29,9 +30,10 @@ public class EvaluationController {
     }
 
     @PostMapping("/projects/{projectId}/evaluations")
-    @Operation(summary = "Запустить ИИ-экспертизу своего проекта",
+    @Operation(operationId = "startEvaluation", summary = "Запустить ИИ-экспертизу своего проекта",
             description = "Сразу возвращает 202 и оценку в статусе PENDING. Результат опрашивайте через "
                     + "GET /evaluations/{id}, пока статус PENDING. 409, если оценка проекта уже выполняется.")
+    @ApiResponse(responseCode = "202", description = "Оценка запущена (PENDING); Location: /api/v1/evaluations/{id}")
     public ResponseEntity<EvaluationResponse> start(@PathVariable UUID projectId) {
         EvaluationResponse started = evaluationService.start(projectId, currentUser.get());
         return ResponseEntity.accepted()
@@ -40,13 +42,13 @@ public class EvaluationController {
     }
 
     @GetMapping("/projects/{projectId}/evaluations")
-    @Operation(summary = "История ИИ-оценок проекта, новые сверху")
+    @Operation(operationId = "listEvaluations", summary = "История ИИ-оценок проекта, новые сверху")
     public List<EvaluationResponse> list(@PathVariable UUID projectId) {
         return evaluationService.list(projectId, currentUser.get());
     }
 
     @GetMapping("/evaluations/{id}")
-    @Operation(summary = "Оценка по id (опрос статуса)")
+    @Operation(operationId = "getEvaluation", summary = "Оценка по id (опрос статуса)")
     public EvaluationResponse get(@PathVariable UUID id) {
         return evaluationService.get(id, currentUser.get());
     }

@@ -22,7 +22,7 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    @Operation(summary = "Текущий пользователь и его роль")
+    @Operation(operationId = "getMe", summary = "Текущий пользователь и его роль")
     public UserResponse me() {
         return userService.getProfile(currentUser.id());
     }

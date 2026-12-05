@@ -31,7 +31,7 @@ public class DemoAuthController {
 
     @PostMapping("/demo-login")
     @SecurityRequirements
-    @Operation(summary = "Вход демо-пользователем по роли или id (заглушка SSO, только dev/demo)")
+    @Operation(operationId = "demoLogin", summary = "Вход демо-пользователем по роли или id (заглушка SSO, только dev/demo)")
     public DemoLoginResponse demoLogin(@RequestBody DemoLoginRequest request) {
         User user = userService.findDemoUser(request.role(), request.userId());
         return new DemoLoginResponse(jwtService.issue(user), UserResponse.from(user));

@@ -22,7 +22,8 @@ public class AnalyticsController {
     }
 
     @GetMapping("/summary")
-    @Operation(summary = "Сводка для руководства: проекты, охват студентов, стадии, школы, средний балл")
+    @Operation(operationId = "analyticsSummary",
+            summary = "Сводка для руководства: проекты, охват студентов, стадии, школы, средний балл")
     public AnalyticsSummary summary() {
         return analyticsService.summary(currentUser.get());
     }

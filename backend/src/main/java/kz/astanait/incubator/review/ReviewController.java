@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import kz.astanait.incubator.auth.CurrentUser;
@@ -35,19 +36,21 @@ public class ReviewController {
     }
 
     @GetMapping("/mentor/queue")
-    @Operation(summary = "Очередь ментора: проекты с готовой ИИ-оценкой без экспертного заключения")
+    @Operation(operationId = "mentorQueue",
+            summary = "Очередь ментора: проекты с готовой ИИ-оценкой без экспертного заключения")
     public List<ProjectResponse> queue() {
         return reviewService.queue(currentUser.get());
     }
 
     @GetMapping("/projects/{projectId}/comments")
-    @Operation(summary = "Комментарии к проекту, по времени")
+    @Operation(operationId = "listComments", summary = "Комментарии к проекту, по времени")
     public List<CommentResponse> comments(@PathVariable UUID projectId) {
         return reviewService.listComments(projectId, currentUser.get());
     }
 
     @PostMapping("/projects/{projectId}/comments")
-    @Operation(summary = "Добавить комментарий (ментор, эксперт)")
+    @Operation(operationId = "addComment", summary = "Добавить комментарий (ментор, эксперт)")
+    @ApiResponse(responseCode = "201", description = "Комментарий добавлен")
     public ResponseEntity<CommentResponse> addComment(@PathVariable UUID projectId,
                                                       @Valid @RequestBody CommentRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -55,14 +58,19 @@ public class ReviewController {
     }
 
     @GetMapping("/projects/{projectId}/expert-review")
-    @Operation(summary = "Экспертное заключение по проекту; 404, если его ещё нет")
+    @Operation(operationId = "getExpertReview",
+            summary = "Экспертное заключение по проекту; 404, если его ещё нет")
     public ExpertReviewResponse review(@PathVariable UUID projectId) {
         return reviewService.getReview(projectId, currentUser.get());
     }
 
     @PostMapping("/projects/{projectId}/expert-review")
-    @Operation(summary = "Отправить заключение (ментор, эксперт): 201 при создании, 200 при обновлении",
-            description = "Финальный балл заключения имеет приоритет над ИИ-оценкой: он становится effectiveScore проекта.")
+    @Operation(operationId = "submitExpertReview",
+            summary = "Отправить заключение (ментор, эксперт): 201 при создании, 200 при обновлении",
+            description = "Одно заключение на проект: повторная отправка обновляет его. Финальный балл "
+                    + "заключения имеет приоритет над ИИ-оценкой: он становится effectiveScore проекта.")
+    @ApiResponse(responseCode = "201", description = "Заключение создано")
+    @ApiResponse(responseCode = "200", description = "Заключение обновлено")
     public ResponseEntity<ExpertReviewResponse> submitReview(@PathVariable UUID projectId,
                                                              @Valid @RequestBody ExpertReviewRequest request) {
         ReviewService.ReviewResult result = reviewService.submitReview(projectId, request, currentUser.get());

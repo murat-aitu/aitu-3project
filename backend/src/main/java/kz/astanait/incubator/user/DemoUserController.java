@@ -26,7 +26,7 @@ public class DemoUserController {
 
     @GetMapping("/users")
     @SecurityRequirements
-    @Operation(summary = "Демо-пользователи для выбора на экране входа (только dev/demo)")
+    @Operation(operationId = "listDemoUsers", summary = "Демо-пользователи для выбора на экране входа (только dev/demo)")
     public List<UserResponse> listDemoUsers() {
         return userService.listDemoUsers();
     }

@@ -27,7 +27,7 @@ public class ShowcaseController {
     }
 
     @GetMapping
-    @Operation(summary = "Витрина проектов для всех вошедших пользователей")
+    @Operation(operationId = "showcase", summary = "Витрина проектов для всех вошедших пользователей")
     public List<ProjectResponse> search(
             @RequestParam(required = false) Direction direction,
             @RequestParam(required = false) Stage stage,

@@ -5,6 +5,10 @@ spring:
     name: incubator-backend
   profiles:
     default: dev
+  config:
+    # Переменные из backend/.env (если файл есть) при запуске из папки backend; переменные окружения важнее.
+    # Профиль так не задаётся: используйте SPRING_PROFILES_ACTIVE или -Dspring-boot.run.profiles=demo.
+    import: optional:file:.env[.properties]
   jpa:
     open-in-view: false
     hibernate:
@@ -40,6 +44,8 @@ management:
       show-details: never
 
 springdoc:
+  # Стабильный порядок ключей: docs/openapi.yaml меняется только вместе с API.
+  writer-with-order-by-keys: true
   swagger-ui:
     path: /swagger-ui.html
     persist-authorization: true
