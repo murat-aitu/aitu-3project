@@ -5,7 +5,7 @@ import type { Project, Stage } from '../../../domain/types'
 import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
-import { advanceStage, setChecklistItem } from '../../../mocks/api'
+import { advanceStage, setChecklistItem } from '../../../api'
 import { Badge, Button, ButtonLink, Card, Checkbox } from '../../../ui'
 import styles from './project.module.css'
 

@@ -1,7 +1,7 @@
 import { directionKey, STAGES, stageKey } from '../../domain/labels'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
-import { getAnalytics } from '../../mocks/api'
+import { getAnalytics } from '../../api'
 import { BarList, Button, Card, Skeleton, StatCard } from '../../ui'
 import styles from './Management.module.css'
 

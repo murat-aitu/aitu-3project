@@ -67,10 +67,10 @@ export function CommentsCard({
             const mentor = author?.role === 'MENTOR' || author?.role === 'EXPERT'
             return (
               <li key={c.id} className={mentor ? `${styles.comment} ${styles.commentMentor}` : styles.comment}>
-                <Avatar name={author?.fullName ?? '?'} size={mentor ? 'md' : 'sm'} />
+                <Avatar name={author?.fullName ?? c.authorName ?? '?'} size={mentor ? 'md' : 'sm'} />
                 <div className={styles.commentBody}>
                   <p className={styles.commentMeta}>
-                    <strong>{author?.fullName ?? ''}</strong>
+                    <strong>{author?.fullName ?? c.authorName ?? ''}</strong>
                     {mentor && <Badge tone="info">{t('comments.mentor')}</Badge>}
                     <span>{date(c.createdAt)}</span>
                   </p>

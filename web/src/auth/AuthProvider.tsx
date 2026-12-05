@@ -1,22 +1,22 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { hasStoredSession, login as sessionLogin, logout as sessionLogout, restore } from '../api/session'
 import type { DemoRole, User } from '../domain/types'
-import { demoLogin, listDemoUsers } from '../mocks/api'
 import { AuthContext, type Auth } from './context'
-
-const STORAGE_KEY = 'session-user-id'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  // Пока восстанавливаем сессию из sessionStorage, экран входа не мигает.
-  const [restoring, setRestoring] = useState(() => sessionStorage.getItem(STORAGE_KEY) !== null)
+  // Пока восстанавливаем сессию, экран входа не мигает.
+  const [restoring, setRestoring] = useState(hasStoredSession)
 
   useEffect(() => {
-    const id = sessionStorage.getItem(STORAGE_KEY)
-    if (!id) return
+    if (!hasStoredSession()) return
     let cancelled = false
-    listDemoUsers()
-      .then((all) => {
-        if (!cancelled) setUser(all.find((u) => u.id === id) ?? null)
+    restore()
+      .then((u) => {
+        if (!cancelled) setUser(u)
+      })
+      .catch(() => {
+        // сервер недоступен: показываем экран входа
       })
       .finally(() => {
         if (!cancelled) setRestoring(false)
@@ -27,13 +27,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(async (role: DemoRole) => {
-    const u = await demoLogin(role)
-    sessionStorage.setItem(STORAGE_KEY, u.id)
-    setUser(u)
+    setUser(await sessionLogin(role))
   }, [])
 
   const logout = useCallback(() => {
-    sessionStorage.removeItem(STORAGE_KEY)
+    sessionLogout()
     setUser(null)
   }, [])
 

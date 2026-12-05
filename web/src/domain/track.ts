@@ -56,3 +56,15 @@ export function gateFor(project: Project): Gate {
   const scoreOk = need === null || (project.latestScore ?? 0) >= need
   return { checklistOk, need, scoreOk, ok: checklistOk && scoreOk }
 }
+
+/** Демо-чек-лист: прошлые этапы выполнены, на текущем сделана часть заданий. */
+export function seedChecklist(project: Pick<Project, 'stage' | 'version'>): Record<string, boolean> {
+  const cur = STAGES.indexOf(project.stage)
+  const checklist: Record<string, boolean> = {}
+  STAGES.forEach((stage, i) => {
+    const total = TRACK_ITEMS[stage]
+    const n = i < cur ? total : i === cur ? Math.min(total - 1, project.version) : 0
+    for (let k = 1; k <= n; k++) checklist[itemKey(stage, k)] = true
+  })
+  return checklist
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Evaluation } from '../domain/types'
-import { getEvaluation, listEvaluations, startEvaluation } from '../mocks/api'
+import { getEvaluation, listEvaluations, startEvaluation } from '../api'
 
 const POLL_MS = 2000
 

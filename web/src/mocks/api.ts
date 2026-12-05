@@ -13,7 +13,7 @@ import type {
   Stage,
   User,
 } from '../domain/types'
-import { TRACK_ITEMS, gateFor, itemKey } from '../domain/track'
+import { gateFor, seedChecklist } from '../domain/track'
 import { STAGES } from '../domain/labels'
 import {
   comments as seedComments,
@@ -25,16 +25,7 @@ import {
 
 const projects: Project[] = structuredClone(seedProjects)
 /** Заполняет демо-чек-листы: прошлые этапы выполнены, на текущем сделана часть заданий. */
-for (const p of projects) {
-  const cur = STAGES.indexOf(p.stage)
-  const checklist: Record<string, boolean> = {}
-  STAGES.forEach((stage, i) => {
-    const total = TRACK_ITEMS[stage]
-    const n = i < cur ? total : i === cur ? Math.min(total - 1, p.version) : 0
-    for (let k = 1; k <= n; k++) checklist[itemKey(stage, k)] = true
-  })
-  p.checklist = checklist
-}
+for (const p of projects) p.checklist = seedChecklist(p)
 
 const evaluations: Evaluation[] = structuredClone(seedEvaluations)
 const comments: Comment[] = structuredClone(seedComments)

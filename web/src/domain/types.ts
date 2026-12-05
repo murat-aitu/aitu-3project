@@ -58,12 +58,16 @@ export interface Project {
   updatedAt: string
   /** Студент разрешил показывать проект внешним (инвесторам). */
   openForInvestors: boolean
+  /** Финальный балл ментора (только бэкенд); null, если заключения нет. */
+  expertScore?: number | null
+  /** Балл ментора, а если его нет, балл ИИ (только бэкенд). */
+  effectiveScore?: number | null
   /** Последний итоговый балл ИИ, если экспертиза была. */
   latestScore?: number
   /** Баллы ИИ по версиям, от старых к новым (сводка для списка). */
   scoreHistory?: number[]
   /** Главная рекомендация ИИ и ожидаемый прирост балла. */
-  nextStep?: { text: string; gain: number }
+  nextStep?: { text: string; gain?: number }
   /** Когда студент отправил проект ментору. */
   sentToMentorAt?: string
   /** Программы, в которые проект отобран. */
@@ -111,6 +115,8 @@ export interface Evaluation {
 }
 
 export interface Comment {
+  /** Имя автора (приходит от бэкенда, чтобы не искать пользователя по id). */
+  authorName?: string
   id: string
   projectId: string
   authorId: string

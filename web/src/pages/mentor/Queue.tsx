@@ -3,7 +3,7 @@ import { directionKey, stageKey } from '../../domain/labels'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
-import { mentorQueue, type QueueItem } from '../../mocks/api'
+import { mentorQueue, type QueueItem } from '../../api'
 import { AvatarStack, Badge, Button, ButtonLink, Card, PillTabs, Skeleton, StatCard, type PillTab } from '../../ui'
 import styles from './Mentor.module.css'
 

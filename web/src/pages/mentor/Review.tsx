@@ -12,7 +12,7 @@ import {
   listDemoUsers,
   listEvaluations,
   submitExpertReview,
-} from '../../mocks/api'
+} from '../../api'
 import { Badge, Button, ButtonLink, Card, ScoreRing, Skeleton, TextArea, TextInput } from '../../ui'
 import { CriteriaList } from '../student/project/CriteriaList'
 import { RecList } from '../student/project/Hero'

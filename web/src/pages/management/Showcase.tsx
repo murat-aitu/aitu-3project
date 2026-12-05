@@ -3,7 +3,7 @@ import { DIRECTIONS, directionKey, programKey, PROGRAMS, STAGES, stageKey } from
 import type { Direction, Program, Project, Stage } from '../../domain/types'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
-import { showcase, toggleProgram } from '../../mocks/api'
+import { showcase, toggleProgram } from '../../api'
 import { Badge, Button, Card, DirectionTile, PillTabs, Select, Skeleton, type PillTab } from '../../ui'
 import { badgeToneFor, scoreTone } from '../../ui/scoreTone'
 import styles from './Management.module.css'

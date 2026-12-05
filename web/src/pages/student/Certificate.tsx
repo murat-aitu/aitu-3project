@@ -1,7 +1,7 @@
 import { useAuth } from '../../auth'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
-import { getProject } from '../../mocks/api'
+import { getProject } from '../../api'
 import { Button, ButtonLink, Logo, Skeleton } from '../../ui'
 import styles from './Certificate.module.css'
 

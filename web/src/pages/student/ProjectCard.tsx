@@ -51,7 +51,7 @@ export function ProjectCard({ project, index = 0 }: { project: Project; index?: 
             <span className={styles.nextLabel}>{t('projects.nextStep')}</span>
             {project.nextStep ? project.nextStep.text : t('projects.nextStepFirst')}
           </span>
-          {project.nextStep && (
+          {project.nextStep?.gain !== undefined && (
             <Badge tone="success" className={`${styles.gain} tabular`}>+{project.nextStep.gain}</Badge>
           )}
         </div>
