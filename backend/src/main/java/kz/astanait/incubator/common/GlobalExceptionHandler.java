@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
@@ -47,6 +48,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ProblemDetail> handleApi(ApiException ex, HttpServletRequest req) {
         return respond(ex.getStatus(), ex.getTitle(), ex.getMessage(), req);
+    }
+
+    /** Нарушение ограничения БД (например, одновременная вставка уникальной записи) — это конфликт, а не 500. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ProblemDetail> handleDataIntegrity(DataIntegrityViolationException ex,
+                                                             HttpServletRequest req) {
+        log.warn("Нарушение ограничения БД на {}: {}", req.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        return respond(HttpStatus.CONFLICT, "Конфликт",
+                "Данные изменились во время запроса. Обновите страницу и повторите действие.", req);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

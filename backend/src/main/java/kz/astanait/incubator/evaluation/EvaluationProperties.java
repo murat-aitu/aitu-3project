@@ -1,5 +1,6 @@
 package kz.astanait.incubator.evaluation;
 
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -44,8 +45,11 @@ public record EvaluationProperties(String promptVersion, boolean fallbackOnError
         }
     }
 
+    /** Веса в порядке enum CriterionKey (EnumMap: порядок обхода детерминирован). */
     public Map<CriterionKey, Integer> weights() {
-        return criteria.stream().collect(Collectors.toMap(Criterion::key, Criterion::weight));
+        Map<CriterionKey, Integer> weights = new EnumMap<>(CriterionKey.class);
+        criteria.forEach(c -> weights.put(c.key(), c.weight()));
+        return weights;
     }
 
     public List<CriterionKey> order() {

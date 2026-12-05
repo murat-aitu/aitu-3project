@@ -16,6 +16,10 @@ import kz.astanait.incubator.project.ProjectRepository;
 import kz.astanait.incubator.project.ProjectSnapshots;
 import kz.astanait.incubator.project.Stage;
 import kz.astanait.incubator.project.TeamMember;
+import kz.astanait.incubator.review.Comment;
+import kz.astanait.incubator.review.CommentRepository;
+import kz.astanait.incubator.review.ExpertReview;
+import kz.astanait.incubator.review.ExpertReviewRepository;
 import kz.astanait.incubator.user.Role;
 import kz.astanait.incubator.user.User;
 import kz.astanait.incubator.user.UserRepository;
@@ -45,16 +49,21 @@ public class DemoDataLoader implements ApplicationRunner {
     private final ProjectRepository projects;
     private final ProjectSnapshots snapshots;
     private final EvaluationRepository evaluations;
+    private final CommentRepository comments;
+    private final ExpertReviewRepository reviews;
 
     public DemoDataLoader(ObjectMapper objectMapper, TransactionTemplate tx, UserRepository users,
                           ProjectRepository projects, ProjectSnapshots snapshots,
-                          EvaluationRepository evaluations) {
+                          EvaluationRepository evaluations, CommentRepository comments,
+                          ExpertReviewRepository reviews) {
         this.objectMapper = objectMapper;
         this.tx = tx;
         this.users = users;
         this.projects = projects;
         this.snapshots = snapshots;
         this.evaluations = evaluations;
+        this.comments = comments;
+        this.reviews = reviews;
     }
 
     @Override
@@ -64,8 +73,10 @@ public class DemoDataLoader implements ApplicationRunner {
             int createdUsers = loadUsers(data);
             int createdProjects = loadProjects(data);
             int createdEvaluations = loadEvaluations(data);
-            log.info("Демо-данные: добавлено пользователей {}, проектов {}, оценок {}",
-                    createdUsers, createdProjects, createdEvaluations);
+            int createdComments = loadComments(data);
+            int createdReviews = loadReviews(data);
+            log.info("Демо-данные: добавлено пользователей {}, проектов {}, оценок {}, комментариев {}, заключений {}",
+                    createdUsers, createdProjects, createdEvaluations, createdComments, createdReviews);
         });
     }
 
@@ -131,6 +142,34 @@ public class DemoDataLoader implements ApplicationRunner {
                     .toList();
             evaluations.save(Evaluation.seedDone(id, data.uuid(e.projectId()), e.projectVersion(), e.createdAt(),
                     criteria, e.recommendations(), e.totalScore(), e.modelVersion(), e.promptVersion()));
+            created++;
+        }
+        return created;
+    }
+
+    private int loadComments(DemoData data) {
+        int created = 0;
+        for (DemoData.DemoComment c : data.comments()) {
+            var id = data.uuid(c.id());
+            if (comments.existsById(id)) {
+                continue;
+            }
+            comments.save(new Comment(id, data.uuid(c.projectId()), data.uuid(c.authorId()), c.text(), c.createdAt()));
+            created++;
+        }
+        return created;
+    }
+
+    private int loadReviews(DemoData data) {
+        int created = 0;
+        for (DemoData.DemoReview r : data.expertReviews()) {
+            var id = data.uuid(r.id());
+            var projectId = data.uuid(r.projectId());
+            if (reviews.existsById(id) || reviews.findByProjectId(projectId).isPresent()) {
+                continue;
+            }
+            reviews.save(new ExpertReview(id, projectId, data.uuid(r.mentorId()), r.conclusion(), r.finalScore(),
+                    r.createdAt()));
             created++;
         }
         return created;

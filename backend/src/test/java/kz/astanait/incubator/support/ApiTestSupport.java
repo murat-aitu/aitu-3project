@@ -24,6 +24,9 @@ public final class ApiTestSupport {
 
     public static final String P1_ID = "00000000-0000-4000-8001-000000000001";
     public static final String P2_ID = "00000000-0000-4000-8001-000000000002";
+    public static final String P4_ID = "00000000-0000-4000-8001-000000000004";
+    public static final String P5_ID = "00000000-0000-4000-8001-000000000005";
+    public static final String MENTOR_1_UUID = "00000000-0000-4000-8000-000000000011";
     public static final String P3_ID = "00000000-0000-4000-8001-000000000003";
 
     private ApiTestSupport() {

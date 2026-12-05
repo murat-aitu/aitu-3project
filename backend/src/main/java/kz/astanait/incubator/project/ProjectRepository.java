@@ -35,4 +35,16 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
             order by p.updatedAt desc
             """)
     List<Project> findForShowcase(@Param("direction") Direction direction, @Param("stage") Stage stage);
+
+    /** Очередь ментора: есть хотя бы одна готовая ИИ-оценка и нет экспертного заключения; дольше ждущие первыми. */
+    @EntityGraph(attributePaths = "team")
+    @Query("""
+            select p from Project p
+            where exists (select 1 from Evaluation e
+                          where e.projectId = p.id
+                            and e.status = kz.astanait.incubator.evaluation.EvaluationStatus.DONE)
+              and not exists (select 1 from ExpertReview r where r.projectId = p.id)
+            order by p.updatedAt asc
+            """)
+    List<Project> findMentorQueue();
 }

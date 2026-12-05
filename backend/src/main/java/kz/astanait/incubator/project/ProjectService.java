@@ -126,6 +126,11 @@ public class ProjectService {
         return projects.findById(projectId).orElseThrow(ProjectService::notFound);
     }
 
+    /** Блокирует строку проекта до конца транзакции (без проверки владельца: права проверяет вызывающий). */
+    public Project lockForUpdate(UUID projectId) {
+        return projects.findByIdForUpdate(projectId).orElseThrow(ProjectService::notFound);
+    }
+
     private static Project checkOwner(Project project, AuthenticatedUser user) {
         if (!project.isOwnedBy(user.id())) {
             throw ApiException.forbidden("Изменять проект и запускать по нему ИИ может только его автор.");
