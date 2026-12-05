@@ -13,7 +13,7 @@ const ITEMS: Array<{ path: string; label: TranslationKey; icon: ReactNode }> = [
 ]
 
 /** Каркас студента: сверху бренд (телефон), снизу панель навигации; от 768px панель слева. */
-export function StudentShell({ path, wide = false, children }: { path: string; wide?: boolean; children: ReactNode }) {
+export function StudentShell({ path, wide, children }: { path: string; wide?: 'lg' | 'xl'; children: ReactNode }) {
   const { t } = useI18n()
   const { user } = useAuth()
 
@@ -51,7 +51,7 @@ export function StudentShell({ path, wide = false, children }: { path: string; w
         )}
       </nav>
 
-      <main className={wide ? `${styles.main} ${styles.wide}` : styles.main}>{children}</main>
+      <main className={wide ? `${styles.main} ${styles[wide]}` : styles.main}>{children}</main>
     </div>
   )
 }

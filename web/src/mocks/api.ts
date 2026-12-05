@@ -77,7 +77,7 @@ export async function getProject(id: string): Promise<Project> {
 // POST /api/v1/projects
 export type NewProject = Omit<
   Project,
-  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore' | 'scoreHistory' | 'nextStep'
+  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore' | 'scoreHistory' | 'nextStep' | 'sentToMentorAt'
 >
 export async function createProject(input: NewProject): Promise<Project> {
   await delay()
@@ -108,7 +108,7 @@ export async function updateProject(
   return p
 }
 
-type EvalResult = Required<Pick<Evaluation, 'totalScore' | 'criteria' | 'recommendations'>>
+type EvalResult = Required<Pick<Evaluation, 'totalScore' | 'criteria' | 'recommendations' | 'recommendationGains'>>
 
 /** Повторная оценка: небольшой рост по всем критериям (демо истории). */
 function improve(last: Evaluation): EvalResult {
@@ -116,6 +116,7 @@ function improve(last: Evaluation): EvalResult {
     totalScore: Math.min(95, (last.totalScore ?? 50) + 6),
     criteria: (last.criteria ?? []).map((c) => ({ ...c, score: Math.min(98, c.score + 6) })),
     recommendations: last.recommendations ?? [],
+    recommendationGains: last.recommendationGains ?? [],
   }
 }
 
@@ -158,6 +159,7 @@ function evaluateByText(p: Project): EvalResult {
     totalScore: Math.round(criteria.reduce((sum, c) => sum + c.score, 0) / criteria.length),
     criteria,
     recommendations: weakest.map((c) => WEAK[c.key][1]),
+    recommendationGains: weakest.map((c) => Math.max(2, Math.min(12, Math.round((85 - c.score) / 5)))),
   }
 }
 
@@ -202,6 +204,15 @@ export async function startEvaluation(projectId: string): Promise<Evaluation> {
   }, FAKE_AI_MS)
 
   return ev
+}
+
+// POST /api/v1/projects/{id}/send-to-mentor
+export async function sendToMentor(projectId: string): Promise<Project> {
+  await delay()
+  const p = projects.find((x) => x.id === projectId)
+  if (!p) throw new Error('Проект не найден')
+  p.sentToMentorAt = new Date().toISOString()
+  return { ...p }
 }
 
 // GET /api/v1/evaluations/{id}  (клиент опрашивает раз в 2 с, пока PENDING)

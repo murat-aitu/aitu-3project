@@ -1,0 +1,191 @@
+import { useEffect, useState } from 'react'
+import { stageKey, STAGES } from '../../../domain/labels'
+import { STAGE_THRESHOLDS } from '../../../domain/thresholds'
+import type { Evaluation, Project } from '../../../domain/types'
+import type { Evaluations } from '../../../hooks/useEvaluations'
+import { useFormatDate } from '../../../hooks/useFormatDate'
+import { useI18n } from '../../../i18n'
+import type { TranslationKey } from '../../../i18n/ru'
+import { Badge, Button, Card, ScoreRing, Skeleton } from '../../../ui'
+import { badgeToneFor, scoreTone } from '../../../ui/scoreTone'
+import styles from './project.module.css'
+
+/** Рекомендации ИИ по важности, у каждой ожидаемый прирост балла. */
+export function RecList({ evaluation }: { evaluation: Evaluation }) {
+  const { t } = useI18n()
+  const recs = evaluation.recommendations ?? []
+  if (recs.length === 0) return <p className={styles.muted}>{t('ai.recsEmpty')}</p>
+  return (
+    <ol className={styles.recList}>
+      {recs.slice(0, 3).map((r, i) => {
+        const gain = evaluation.recommendationGains?.[i]
+        return (
+          <li key={r} className={styles.rec}>
+            <span className={styles.recNum} aria-hidden="true">{i + 1}</span>
+            <span className={styles.recText}>{r}</span>
+            {gain !== undefined && (
+              <Badge tone="success" className="tabular" title={t('ai.gainHint')}>+{gain}</Badge>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+const PHASES: TranslationKey[] = ['ai.phase1', 'ai.phase2', 'ai.phase3', 'ai.phase4']
+
+/** Ход экспертизы: полоса и фразы о том, что сейчас делает ИИ. */
+function Progress({ startedAt }: { startedAt: string }) {
+  const { t } = useI18n()
+  const [elapsed, setElapsed] = useState(0)
+  useEffect(() => {
+    const tick = () => setElapsed(Math.max(0, (Date.now() - Date.parse(startedAt)) / 1000))
+    tick()
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [startedAt])
+  const phase = Math.min(PHASES.length - 1, Math.floor(elapsed / 4))
+  return (
+    <div className={styles.progress} aria-busy="true">
+      <div className={styles.progressTop}>
+        <strong>{t('ai.pendingTitle')}</strong>
+        <span className={styles.caption}>{t(PHASES[phase])}…</span>
+      </div>
+      <div className={styles.progressTrack} role="progressbar" aria-label={t('ai.progressLabel')}>
+        <span className={styles.progressFill} />
+      </div>
+      <p className={styles.caption}>{t('ai.pendingText')}</p>
+    </div>
+  )
+}
+
+/** Верх экспертизы: кольцо балла, порог этапа, «Что доработать», как считается балл. */
+export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
+  const { t } = useI18n()
+  const date = useFormatDate()
+  const { latestDone, current } = ev
+  const pending = current?.status === 'PENDING'
+  const failed = current?.status === 'FAILED'
+
+  const done = ev.items.filter((e) => e.status === 'DONE')
+  const prev = done.length >= 2 ? done[done.length - 2] : null
+  const score = latestDone?.totalScore ?? 0
+  const delta = latestDone && prev ? score - (prev.totalScore ?? 0) : null
+  const stale = latestDone !== null && latestDone.projectVersion !== project.version
+  const tone = scoreTone(score)
+
+  const nextStage = STAGES[STAGES.indexOf(project.stage) + 1]
+  const threshold = STAGE_THRESHOLDS[project.stage]
+
+  if (ev.loading) {
+    return (
+      <Card padding="lg" className={styles.hero} aria-busy="true">
+        <Skeleton width={140} height={20} />
+        <Skeleton height={168} radius={16} />
+      </Card>
+    )
+  }
+  if (ev.loadError) {
+    return (
+      <Card padding="lg" className={styles.hero}>
+        <p role="alert">{t('ai.loadError')}</p>
+        <Button variant="secondary" onClick={ev.reload}>{t('projects.retry')}</Button>
+      </Card>
+    )
+  }
+
+  const liveText = pending ? t('ai.pendingLive') : ev.justFinished?.status === 'DONE' ? t('ai.doneLive') : ''
+
+  return (
+    <Card padding="lg" className={styles.hero}>
+      <div className={styles.heroHead}>
+        <h2 className={styles.h2}>{t('ai.title')}</h2>
+        <Badge tone="neutral">{t('ai.auto')}</Badge>
+      </div>
+
+      {pending && current && <Progress startedAt={current.createdAt} />}
+
+      {latestDone ? (
+        <div className={styles.heroBody}>
+          <div className={styles.ringCol}>
+            <ScoreRing score={score} label={t('stat.aiScore')} />
+            <div className={styles.ringMeta}>
+              {delta === null ? (
+                <Badge tone="info">{t('ai.first')}</Badge>
+              ) : delta === 0 ? (
+                <Badge tone="neutral">{t('ai.deltaSame')}</Badge>
+              ) : (
+                <Badge tone={delta > 0 ? badgeToneFor(tone) : 'danger'} className="tabular">
+                  {delta > 0 ? `+${delta}` : `−${Math.abs(delta)}`}
+                </Badge>
+              )}
+              <p className={styles.caption}>
+                {t('ai.forVersion', { n: latestDone.projectVersion, date: date(latestDone.createdAt) })}
+              </p>
+            </div>
+
+            {threshold !== undefined && nextStage ? (
+              <div className={styles.threshold}>
+                <p className={score >= threshold ? styles.thresholdDone : undefined}>
+                  {score >= threshold
+                    ? t('ai.thresholdDone', { stage: t(stageKey(nextStage)), n: threshold })
+                    : t('ai.threshold', { stage: t(stageKey(nextStage)), n: threshold, left: threshold - score })}
+                </p>
+                <div className={styles.thresholdTrack} aria-hidden="true">
+                  <span
+                    className={`${styles.thresholdFill} ${styles[tone]}`}
+                    style={{ width: `${Math.min(100, (score / threshold) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <p className={styles.caption}>{t('ai.thresholdFinal')}</p>
+            )}
+          </div>
+
+          <div className={styles.recsCol}>
+            <h3 className={styles.h3}>{t('ai.recommendations')}</h3>
+            <RecList evaluation={latestDone} />
+          </div>
+        </div>
+      ) : pending ? (
+        <div className={styles.pendingBody} aria-busy="true">
+          <Skeleton height={14} />
+          <Skeleton width="80%" height={14} />
+          <Skeleton width="60%" height={14} />
+        </div>
+      ) : (
+        <div>
+          <h3 className={styles.h3}>{failed ? t('ai.failedTitle') : t('ai.emptyTitle')}</h3>
+          <p className={styles.muted}>{failed ? t('ai.failedText') : t('ai.emptyText')}</p>
+        </div>
+      )}
+
+      {failed && (
+        <div className={styles.noticeError} role="alert">
+          <strong>{t('ai.failedTitle')}</strong>
+          <p>{current?.errorMessage ?? t('ai.failedText')}</p>
+          <Button variant="secondary" size="md" loading={ev.starting} onClick={ev.start}>{t('projects.retry')}</Button>
+        </div>
+      )}
+      {stale && !pending && <p className={styles.noticeWarn}>{t('ai.stale', { n: project.version })}</p>}
+      {ev.startError && <p role="alert" className={styles.noticeError}>{t('ai.startError')}</p>}
+
+      {latestDone && (
+        <details className={styles.how}>
+          <summary>{t('ai.howTitle')}</summary>
+          <p>{t('ai.howText')}</p>
+          <dl className={styles.howList}>
+            <div><dt>{t('ai.howModel')}</dt><dd>{latestDone.modelVersion ?? '—'}</dd></div>
+            <div><dt>{t('ai.howPrompt')}</dt><dd>{latestDone.promptVersion ?? '—'}</dd></div>
+            <div><dt>{t('ai.howVersion')}</dt><dd>{latestDone.projectVersion}</dd></div>
+            <div><dt>{t('ai.howDate')}</dt><dd>{date(latestDone.createdAt)}</dd></div>
+          </dl>
+        </details>
+      )}
+
+      <span className={styles.srOnly} role="status" aria-live="polite">{liveText}</span>
+    </Card>
+  )
+}

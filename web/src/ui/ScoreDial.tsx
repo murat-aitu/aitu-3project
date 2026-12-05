@@ -1,15 +1,11 @@
 import { cx } from './cx'
+import { scoreTone } from './scoreTone'
 import styles from './ScoreDial.module.css'
 
 const SIZE = 76
 const STROKE = 6
 const R = (SIZE - STROKE) / 2
 const C = 2 * Math.PI * R
-
-/** Цвет несёт смысл: 0-49 красный, 50-74 янтарный, 75-100 зелёный. */
-function scoreTone(score: number): 'low' | 'mid' | 'high' {
-  return score < 50 ? 'low' : score < 75 ? 'mid' : 'high'
-}
 
 /**
  * Компактное кольцо балла для карточек: тонкая дуга, число внутри, подпись мелко.

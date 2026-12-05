@@ -15,6 +15,7 @@ import {
 } from '../../mocks/api'
 import { Badge, Button, ButtonLink, Card, ScoreRing, Skeleton, TextArea, TextInput } from '../../ui'
 import { CriteriaList } from '../student/project/CriteriaList'
+import { RecList } from '../student/project/Hero'
 import { CommentsCard, ExpertReviewCard } from '../student/project/Discussion'
 import { ProjectInfo } from '../student/project/ProjectInfo'
 import project from '../student/project/project.module.css'
@@ -91,6 +92,12 @@ export default function Review({ projectId }: { projectId: string }) {
               <p className={project.muted}>{evals.error ? t('ai.loadError') : t('mentor.review.noAi')}</p>
             )}
           </Card>
+          {latest && (
+            <Card padding="lg" className={project.block}>
+              <h2 className={project.h2}>{t('ai.recommendations')}</h2>
+              <RecList evaluation={latest} />
+            </Card>
+          )}
           {latest && <CriteriaList evaluation={latest} />}
           <ProjectInfo project={p} readOnly />
         </div>

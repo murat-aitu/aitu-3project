@@ -1,7 +1,8 @@
+import { useState, type FormEvent } from 'react'
 import type { Comment, ExpertReview, User } from '../../../domain/types'
 import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
-import { Avatar, Badge, Card } from '../../../ui'
+import { Avatar, Badge, Button, Card, TextArea } from '../../../ui'
 import styles from './project.module.css'
 
 /** Заключение ментора: важнее автоматической ИИ-оценки, поэтому стоит выше неё. */
@@ -23,9 +24,37 @@ export function ExpertReviewCard({ review, mentor }: { review: ExpertReview; men
   )
 }
 
-export function CommentsCard({ comments, users }: { comments: Comment[]; users: User[] }) {
+/** Комментарии: ответы ментора выделены. Поле ответа показывается, если передан `onReply`. */
+export function CommentsCard({
+  comments,
+  users,
+  onReply,
+}: {
+  comments: Comment[]
+  users: User[]
+  onReply?: (text: string) => Promise<void>
+}) {
   const { t } = useI18n()
   const date = useFormatDate()
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!text.trim() || !onReply) return
+    setBusy(true)
+    setFailed(false)
+    try {
+      await onReply(text.trim())
+      setText('')
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <Card padding="lg" className={styles.block}>
       <h2 className={styles.h2}>{t('comments.title')}</h2>
@@ -35,12 +64,15 @@ export function CommentsCard({ comments, users }: { comments: Comment[]; users: 
         <ul className={styles.comments}>
           {comments.map((c) => {
             const author = users.find((u) => u.id === c.authorId)
+            const mentor = author?.role === 'MENTOR' || author?.role === 'EXPERT'
             return (
-              <li key={c.id} className={styles.comment}>
-                <Avatar name={author?.fullName ?? '?'} size="sm" />
-                <div>
+              <li key={c.id} className={mentor ? `${styles.comment} ${styles.commentMentor}` : styles.comment}>
+                <Avatar name={author?.fullName ?? '?'} size={mentor ? 'md' : 'sm'} />
+                <div className={styles.commentBody}>
                   <p className={styles.commentMeta}>
-                    <strong>{author?.fullName ?? ''}</strong> · {date(c.createdAt)}
+                    <strong>{author?.fullName ?? ''}</strong>
+                    {mentor && <Badge tone="info">{t('comments.mentor')}</Badge>}
+                    <span>{date(c.createdAt)}</span>
                   </p>
                   <p>{c.text}</p>
                 </div>
@@ -48,6 +80,21 @@ export function CommentsCard({ comments, users }: { comments: Comment[]; users: 
             )
           })}
         </ul>
+      )}
+      {onReply && (
+        <form className={styles.reply} onSubmit={submit}>
+          <TextArea
+            label={comments.length > 0 ? t('comments.reply') : t('comments.write')}
+            placeholder={t('comments.replyPlaceholder')}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={3}
+          />
+          {failed && <p role="alert" className={styles.noticeError}>{t('comments.sendError')}</p>}
+          <Button type="submit" variant="secondary" loading={busy} disabled={!text.trim()}>
+            {t('comments.send')}
+          </Button>
+        </form>
       )}
     </Card>
   )

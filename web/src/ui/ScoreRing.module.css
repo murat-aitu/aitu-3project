@@ -4,34 +4,43 @@
 }
 
 .track {
-  stroke: var(--color-accent-soft);
+  stroke: var(--color-border);
 }
 
 .arc {
-  stroke: var(--color-accent);
   transition: stroke-dashoffset 900ms var(--ease);
+}
+
+.low {
+  stroke: var(--score-low);
+}
+.mid {
+  stroke: var(--score-mid);
+}
+.high {
+  stroke: var(--score-high);
 }
 
 .center {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   gap: 2px;
-  padding-top: 38%;
 }
 
 .value {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--text-3xl);
+  font-weight: 800;
+  font-size: 3.25rem;
   line-height: 1;
   color: var(--color-primary-dark);
 }
 
 .max {
-  font-size: var(--text-sm);
+  font-size: var(--text-caption);
   color: var(--color-text-muted);
 }
 

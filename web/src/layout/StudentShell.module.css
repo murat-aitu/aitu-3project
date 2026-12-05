@@ -90,8 +90,12 @@
 }
 
 @media (min-width: 768px) {
-  .wide {
+  .lg {
     max-width: 960px;
+  }
+
+  .xl {
+    max-width: 1120px;
   }
 
   .shell {

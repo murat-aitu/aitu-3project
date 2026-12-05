@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Project } from '../../../domain/types'
 import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
@@ -12,6 +13,31 @@ const FIELDS: Array<{ key: 'problem' | 'solution' | 'market' | 'businessModel' |
   { key: 'competitors', label: 'field.competitors' },
 ]
 
+const LONG = 240
+
+function Block({ label, text }: { label: string; text: string }) {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(false)
+  const long = text.length > LONG
+  return (
+    <section className={styles.infoBlock}>
+      <h3 className={styles.infoTitle}>{label}</h3>
+      {text ? (
+        <>
+          <p className={long && !open ? styles.clamp : undefined}>{text}</p>
+          {long && (
+            <button type="button" className={styles.linkBtn} aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? t('project.collapse') : t('project.expand')}
+            </button>
+          )}
+        </>
+      ) : (
+        <p className={styles.muted}>{t('project.notFilled')}</p>
+      )}
+    </section>
+  )
+}
+
 export function ProjectInfo({ project, readOnly = false }: { project: Project; readOnly?: boolean }) {
   const { t } = useI18n()
   return (
@@ -24,28 +50,25 @@ export function ProjectInfo({ project, readOnly = false }: { project: Project; r
           </ButtonLink>
         )}
       </div>
-      <dl className={styles.info}>
+      <div className={styles.infoGrid}>
         {FIELDS.map(({ key, label }) => (
-          <div key={key}>
-            <dt>{t(label)}</dt>
-            <dd>{project[key].trim() || <span className={styles.muted}>{t('project.notFilled')}</span>}</dd>
-          </div>
+          <Block key={key} label={t(label)} text={project[key].trim()} />
         ))}
-        <div>
-          <dt>{t('team.title')}</dt>
-          <dd>
-            <ul className={styles.team}>
-              {project.team.map((m) => (
-                <li key={m.fullName}>
-                  <Avatar name={m.fullName} size="sm" />
-                  <span>{m.fullName}</span>
-                  <span className={styles.muted}>{m.roleInTeam}</span>
-                </li>
-              ))}
-            </ul>
-          </dd>
-        </div>
-      </dl>
+      </div>
+      <section>
+        <h3 className={styles.infoTitle}>{t('team.title')}</h3>
+        <ul className={styles.teamCards}>
+          {project.team.map((m) => (
+            <li key={m.fullName} className={styles.teamCard}>
+              <Avatar name={m.fullName} size="md" />
+              <span className={styles.teamText}>
+                <strong>{m.fullName}</strong>
+                <span className={styles.muted}>{m.roleInTeam}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Card>
   )
 }

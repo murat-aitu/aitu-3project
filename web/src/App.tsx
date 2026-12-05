@@ -36,7 +36,7 @@ function StudentApp({ path }: { path: string }) {
   else if (path.startsWith('/student/notifications')) page = <Notifications />
   else if (path.startsWith('/student/profile')) page = <Profile />
   return (
-    <StudentShell path={path} wide={path === '/student/projects'}>
+    <StudentShell path={path} wide={path === '/student/projects' ? 'lg' : detail && path !== '/student/projects/new' ? 'xl' : undefined}>
       {page}
     </StudentShell>
   )

@@ -1,23 +1,31 @@
+import { useState } from 'react'
 import { useAuth } from '../../../auth'
 import { directionKey, STAGES, stageKey } from '../../../domain/labels'
 import { useEvaluations } from '../../../hooks/useEvaluations'
 import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useLoad } from '../../../hooks/useLoad'
+import { useMedia } from '../../../hooks/useMedia'
 import { useI18n } from '../../../i18n'
-import { getExpertReview, getProject, listComments, listDemoUsers } from '../../../mocks/api'
-import { ButtonLink, Skeleton, Stepper } from '../../../ui'
+import { addComment, getExpertReview, getProject, listComments, listDemoUsers } from '../../../mocks/api'
+import { ButtonLink, Card, PillTabs, Skeleton, Stepper, type PillTab } from '../../../ui'
+import { ActionsBar, ActionsPanel } from './Actions'
 import { CriteriaList } from './CriteriaList'
 import { CommentsCard, ExpertReviewCard } from './Discussion'
-import { EvaluationPanel } from './EvaluationPanel'
+import { Hero } from './Hero'
 import { ProjectInfo } from './ProjectInfo'
 import { ScoreHistory } from './ScoreHistory'
 import styles from './project.module.css'
 
-/** Экран проекта студента: этап, ИИ-экспертиза, критерии, история, мнение ментора, описание. */
+type Tab = 'overview' | 'expertise' | 'history' | 'comments' | 'description'
+const TABS: Tab[] = ['overview', 'expertise', 'history', 'comments', 'description']
+
+/** Экран проекта студента. Десктоп: основной контент и липкая панель действий; телефон: табы и нижняя панель. */
 export default function ProjectPage({ projectId }: { projectId: string }) {
   const { t } = useI18n()
   const { user } = useAuth()
   const date = useFormatDate()
+  const desktop = useMedia('(min-width: 1000px)')
+  const [tab, setTab] = useState<Tab>('overview')
   const project = useLoad(() => getProject(projectId), projectId)
   const ev = useEvaluations(projectId)
   const comments = useLoad(() => listComments(projectId), projectId)
@@ -44,10 +52,19 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   }
 
   const allUsers = users.data ?? []
-  const stageIndex = STAGES.indexOf(p.stage)
+  const done = ev.items.filter((e) => e.status === 'DONE')
+  const previous = done.length >= 2 ? done[done.length - 2] : null
+  const show = (name: Tab) => desktop || tab === name
+
+  const tabs: PillTab<Tab>[] = TABS.map((value) => ({ value, label: t(`project.tab.${value}`) }))
+
+  const reply = async (text: string) => {
+    await addComment(projectId, user.id, text)
+    comments.reload()
+  }
 
   return (
-    <div className={styles.page}>
+    <div className={desktop ? styles.page : `${styles.page} ${styles.pageMobile}`}>
       <a href="#/student/projects" className={styles.back}>{t('project.back')}</a>
 
       <header>
@@ -60,20 +77,56 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
 
       <Stepper
         label={t('stepper.label')}
-        current={stageIndex}
+        current={STAGES.indexOf(p.stage)}
         steps={STAGES.map((s) => ({ key: s, label: t(stageKey(s)) }))}
       />
 
-      {review.data && (
-        <ExpertReviewCard review={review.data} mentor={allUsers.find((u) => u.id === review.data?.mentorId)} />
+      {!desktop && (
+        <div className={styles.tabs}>
+          <PillTabs
+            tabs={tabs}
+            value={tab}
+            onChange={(v) => {
+              setTab(v)
+              window.scrollTo({ top: 0 })
+            }}
+            aria-label={t('project.tabs')}
+          />
+        </div>
       )}
 
-      <EvaluationPanel project={p} ev={ev} />
+      <div className={styles.layout}>
+        <div className={styles.mainCol}>
+          {show('overview') && (
+            <>
+              {review.data && (
+                <ExpertReviewCard
+                  review={review.data}
+                  mentor={allUsers.find((u) => u.id === review.data?.mentorId)}
+                />
+              )}
+              <Hero project={p} ev={ev} />
+            </>
+          )}
+          {show('expertise') &&
+            (ev.latestDone ? (
+              <CriteriaList evaluation={ev.latestDone} previous={previous} />
+            ) : (
+              !desktop && <Card padding="lg"><p className={styles.muted}>{t('ai.emptyText')}</p></Card>
+            ))}
+          {show('history') && <ScoreHistory items={ev.items} />}
+          {show('comments') && <CommentsCard comments={comments.data ?? []} users={allUsers} onReply={reply} />}
+          {show('description') && <ProjectInfo project={p} />}
+        </div>
 
-      {ev.latestDone && <CriteriaList evaluation={ev.latestDone} />}
-      <ScoreHistory items={ev.items} />
-      <CommentsCard comments={comments.data ?? []} users={allUsers} />
-      <ProjectInfo project={p} />
+        {desktop && (
+          <aside className={styles.side}>
+            <ActionsPanel project={p} ev={ev} review={review.data ?? null} />
+          </aside>
+        )}
+      </div>
+
+      {!desktop && <ActionsBar project={p} ev={ev} />}
     </div>
   )
 }

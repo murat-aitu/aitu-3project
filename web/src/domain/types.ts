@@ -61,6 +61,8 @@ export interface Project {
   scoreHistory?: number[]
   /** Главная рекомендация ИИ и ожидаемый прирост балла. */
   nextStep?: { text: string; gain: number }
+  /** Когда студент отправил проект ментору. */
+  sentToMentorAt?: string
   school?: string
 }
 
@@ -89,6 +91,8 @@ export interface Evaluation {
   totalScore?: number // 0-100
   criteria?: CriterionScore[]
   recommendations?: string[]
+  /** Ожидаемый прирост балла по каждой рекомендации (в том же порядке). */
+  recommendationGains?: number[]
   /** Для аудита и воспроизводимости. */
   modelVersion?: string
   promptVersion?: string

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useCountUp } from '../hooks/useCountUp'
+import { cx } from './cx'
 import styles from './ScoreRing.module.css'
+import { scoreTone } from './scoreTone'
 
 interface Props {
   score: number // 0-100
@@ -9,9 +11,9 @@ interface Props {
   label: string
 }
 
-const STROKE = 12
+const STROKE = 8
 
-/** Круг балла: янтарная дуга плавно заполняется, число считается от 0. */
+/** Круг балла: тонкая дуга цвета по шкале плавно заполняется, число считается от 0. */
 export function ScoreRing({ score, size = 168, label }: Props) {
   const r = (size - STROKE) / 2
   const circumference = 2 * Math.PI * r
@@ -29,7 +31,7 @@ export function ScoreRing({ score, size = 168, label }: Props) {
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle className={styles.track} cx={size / 2} cy={size / 2} r={r} strokeWidth={STROKE} fill="none" />
         <circle
-          className={styles.arc}
+          className={cx(styles.arc, styles[scoreTone(score)])}
           cx={size / 2}
           cy={size / 2}
           r={r}
