@@ -1,9 +1,10 @@
+import { memo } from 'react'
 import { StairMark } from '../../../ui'
 import { fitOf, type Slide } from './deck'
 import styles from './pitch.module.css'
 
 /** Один слайд 16:9. Размеры в долях ширины, поэтому один и тот же вид в предпросмотре и на печати. */
-export function SlideView({ slide, index, total, brand }: { slide: Slide; index: number; total: number; brand: string }) {
+export const SlideView = memo(function SlideView({ slide, index, total, brand }: { slide: Slide; index: number; total: number; brand: string }) {
   const fit = fitOf(slide.lines)
   if (slide.dark) {
     return (
@@ -33,4 +34,4 @@ export function SlideView({ slide, index, total, brand }: { slide: Slide; index:
       </footer>
     </section>
   )
-}
+})
