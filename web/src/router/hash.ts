@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { withViewTransition } from './viewTransition'
 
@@ -78,6 +78,13 @@ export function usePath(): string {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   return path
+}
+
+/** Клик по вкладке нижней навигации: заменяет запись истории, а не добавляет. Тогда «назад» выходит из раздела за один шаг. */
+export function tabClick(e: MouseEvent<HTMLAnchorElement>, target: string): void {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  navigate(target, { replace: true })
 }
 
 export function navigate(path: string, { replace = false } = {}): void {

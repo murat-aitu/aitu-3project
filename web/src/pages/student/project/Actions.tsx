@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { stageKey } from '../../../domain/labels'
 import { PITCH_MIN_SCORE } from '../../../domain/thresholds'
 import type { ExpertReview, Project } from '../../../domain/types'
@@ -6,7 +6,6 @@ import type { Evaluations } from '../../../hooks/useEvaluations'
 import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
 import { sendToMentor } from '../../../api'
-import { ChevronRightIcon } from '../../../layout/icons'
 import { Badge, Button, ButtonLink, Card } from '../../../ui'
 import { badgeToneFor, scoreTone } from '../../../ui/scoreTone'
 import styles from './project.module.css'
@@ -115,74 +114,53 @@ export function ActionsPanel({
   )
 }
 
-/** Действия на телефоне: одно главное под баллом, остальные в раскрывающемся списке. */
+/** Действия на телефоне под баллом: главное крупно, два остальных рядом и тоже на виду. */
 export function ActionsTop({ project, ev }: { project: Project; ev: Evaluations }) {
   const a = useActions(project, ev)
   const { t } = a
-  type Id = 'ai' | 'mentor' | 'pitch'
-  // Главное действие зависит от того, где проект: нет оценки, оценка ниже порога питча или питч открыт
-  const main: Id = a.score === undefined && !a.rerun ? 'ai' : a.pitchOk ? 'pitch' : 'ai'
+  // Главное действие зависит от состояния: нет оценки или оценка ниже 75 это экспертиза, от 75 это питч
+  const mainIsPitch = a.score !== undefined && a.pitchOk
   const aiLabel = a.pending ? t('btn.aiRunning') : a.rerun ? t('ai.rerun') : t('ai.run')
-  const aiHint = a.rerun ? t('act.row.rerunHint') : t('act.row.runHint')
+  const pitchLabel = t('act.row.pitch')
 
-  const rows: Record<Id, ReactNode> = {
-    ai: (
-      <button type="button" className={styles.nextRow} disabled={a.running} onClick={a.run}>
-        <span className={styles.nextText}>
-          <strong>{aiLabel}</strong>
-          <span>{aiHint}</span>
-        </span>
-        <ChevronRightIcon />
-      </button>
-    ),
-    mentor: (
-      <>
-        <button type="button" className={styles.nextRow} disabled={!a.canSend || !!a.sentAt || a.sending} onClick={a.send}>
-          <span className={styles.nextText}>
-            <strong>{a.sentAt ? t('act.row.mentorSent') : t('act.row.mentor')}</strong>
-            <span>{a.sentAt ? a.sentText : a.canSend ? t('act.row.mentorHint') : t('act.sendNeedsAi')}</span>
-          </span>
-          <ChevronRightIcon />
-        </button>
-        {a.sendError && <p role="alert" className={styles.noticeError}>{t('act.sendError')}</p>}
-      </>
-    ),
-    pitch: a.pitchOk ? (
-      <a className={styles.nextRow} href={a.pitchHref}>
-        <span className={styles.nextText}>
-          <strong>{t('act.row.pitch')}</strong>
-          <span>{t('act.row.pitchHint')}</span>
-        </span>
-        <ChevronRightIcon />
-      </a>
+  const aiBtn = (primary: boolean) => (
+    <Button size="lg" variant={primary ? 'primary' : 'secondary'} loading={a.running} onClick={a.run}>{aiLabel}</Button>
+  )
+  const mentorBtn = (
+    <Button size="lg" variant="secondary" loading={a.sending} disabled={!a.canSend || !!a.sentAt} onClick={a.send}>
+      {a.sentAt ? t('act.row.mentorSent') : t('act.sendMentor')}
+    </Button>
+  )
+  const pitchBtn = (primary: boolean) =>
+    a.pitchOk ? (
+      <ButtonLink size="lg" variant={primary ? 'primary' : 'secondary'} href={a.pitchHref}>{pitchLabel}</ButtonLink>
     ) : (
-      <button type="button" className={styles.nextRow} disabled>
-        <span className={styles.nextText}>
-          <strong>{t('act.row.pitch')}</strong>
-          <span>{a.pitchHint}</span>
-        </span>
-        <ChevronRightIcon />
-      </button>
-    ),
-  }
-  const others = (['ai', 'mentor', 'pitch'] as Id[]).filter((id) => id !== main)
+      <Button size="lg" variant="secondary" disabled>{pitchLabel}</Button>
+    )
+
+  // Одна строка пояснения: ошибка, затем причина закрытого действия, затем статус отправки или подсказка
+  const caption = a.sendError
+    ? t('act.sendError')
+    : !mainIsPitch && !a.pitchOk
+      ? a.pitchHint
+      : a.sentAt
+        ? a.sentText
+        : !a.canSend
+          ? t('act.sendNeedsAi')
+          : mainIsPitch
+            ? t('act.row.pitchHint')
+            : a.rerun
+              ? t('act.row.rerunHint')
+              : t('act.row.runHint')
 
   return (
     <section className={styles.top} aria-label={t('act.title')}>
-      {main === 'ai' ? (
-        <Button size="lg" loading={a.running} onClick={a.run}>{aiLabel}</Button>
-      ) : (
-        <ButtonLink size="lg" href={a.pitchHref}>{t('act.row.pitch')}</ButtonLink>
-      )}
-      <p className={styles.topHint}>{main === 'ai' ? aiHint : t('act.row.pitchHint')}</p>
-      <details className={styles.more}>
-        <summary>{t('act.more')}</summary>
-        <ul className={styles.nextList}>
-          {others.map((id) => (
-            <li key={id}>{rows[id]}</li>
-          ))}
-        </ul>
-      </details>
+      {mainIsPitch ? pitchBtn(true) : aiBtn(true)}
+      <div className={styles.topRow}>
+        {mainIsPitch ? aiBtn(false) : pitchBtn(false)}
+        {mentorBtn}
+      </div>
+      <p className={a.sendError ? styles.noticeError : styles.topHint} role={a.sendError ? 'alert' : 'status'}>{caption}</p>
     </section>
   )
 }
