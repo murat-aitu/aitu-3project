@@ -280,6 +280,16 @@
   margin: 0 auto;
 }
 
+.ringColNarrow {
+  align-items: stretch;
+  max-width: none;
+  margin: 0;
+}
+
+.ringColNarrow .ringMeta {
+  align-items: flex-start;
+}
+
 .ringMeta {
   display: flex;
   flex-direction: column;
@@ -1204,7 +1214,16 @@ li:first-child > .historyRow {
   display: block;
   height: 100%;
   border-radius: inherit;
+  width: 100%;
   transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 900ms var(--ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summaryFill {
+    transition: none;
+  }
 }
 
 .summary_low {

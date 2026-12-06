@@ -66,7 +66,8 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
   const { t } = useI18n()
   const date = useFormatDate()
   const { latestDone, current } = ev
-  const shared = useMedia('(min-width: 1000px)')
+  // Кольцо и общий элемент перехода только на широком экране; на телефоне балл показывает ScoreSummary под названием
+  const wide = useMedia('(min-width: 1000px)')
   const pending = current?.status === 'PENDING'
   const failed = current?.status === 'FAILED'
 
@@ -110,13 +111,15 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
 
       {latestDone ? (
         <div className={styles.heroBody}>
-          <div className={styles.ringCol}>
-            {/* общий элемент с баллом строки «Мои проекты»: перетекает при переходе */}
-            <div style={shared ? { viewTransitionName: `score-${project.id}` } : undefined}>
-              <ScoreRing score={score} label={t('stat.aiScore')} />
-            </div>
+          <div className={wide ? styles.ringCol : `${styles.ringCol} ${styles.ringColNarrow}`}>
+            {wide && (
+              /* общий элемент с баллом строки «Мои проекты»: перетекает при переходе */
+              <div style={{ viewTransitionName: `score-${project.id}` }}>
+                <ScoreRing score={score} label={t('stat.aiScore')} />
+              </div>
+            )}
             <div className={styles.ringMeta}>
-              {delta === null ? (
+              {!wide ? null : delta === null ? (
                 <Badge tone="info">{t('ai.first')}</Badge>
               ) : delta === 0 ? (
                 <Badge tone="neutral">{t('ai.deltaSame')}</Badge>
