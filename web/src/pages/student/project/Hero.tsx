@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useMedia } from '../../../hooks/useMedia'
 import { stageKey, STAGES } from '../../../domain/labels'
 import { STAGE_THRESHOLDS } from '../../../domain/thresholds'
 import type { Evaluation, Project } from '../../../domain/types'
@@ -65,6 +66,7 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
   const { t } = useI18n()
   const date = useFormatDate()
   const { latestDone, current } = ev
+  const shared = useMedia('(min-width: 1000px)')
   const pending = current?.status === 'PENDING'
   const failed = current?.status === 'FAILED'
 
@@ -110,7 +112,7 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
         <div className={styles.heroBody}>
           <div className={styles.ringCol}>
             {/* общий элемент с баллом строки «Мои проекты»: перетекает при переходе */}
-            <div style={{ viewTransitionName: `score-${project.id}` }}>
+            <div style={shared ? { viewTransitionName: `score-${project.id}` } : undefined}>
               <ScoreRing score={score} label={t('stat.aiScore')} />
             </div>
             <div className={styles.ringMeta}>

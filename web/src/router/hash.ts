@@ -14,6 +14,8 @@ const scrolls = new Map<string, number>()
 // Прокруткой управляем сами: иначе браузер при «назад» возвращает её по-своему и спорит с нами
 if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
 
+const depth = (p: string) => p.split('/').filter(Boolean).length
+
 export function usePath(): string {
   const [path, setPath] = useState(currentPath)
   useEffect(() => {
@@ -23,6 +25,9 @@ export function usePath(): string {
       // Повторное событие с тем же адресом не анимируем
       if (next === last) return
       scrolls.set(last, window.scrollY)
+      // Прежнее место возвращаем только при шаге «наверх» (из проекта в список);
+      // вход на экран всегда с начала, даже если его уже прокручивали раньше
+      const restore = depth(next) < depth(last) ? scrolls.get(next) ?? 0 : 0
       last = next
       // navigate(replace) шлёт событие синхронно, иногда из эффекта React:
       // flushSync там запрещён, поэтому переход начинаем в микрозадаче.
@@ -30,7 +35,7 @@ export function usePath(): string {
       queueMicrotask(() =>
         withViewTransition(
           () => flushSync(() => setPath(next)),
-          () => window.scrollTo(0, scrolls.get(next) ?? 0),
+          () => window.scrollTo(0, restore),
         ),
       )
     }

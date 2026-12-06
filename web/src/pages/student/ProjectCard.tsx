@@ -1,4 +1,5 @@
 import type { Project } from '../../domain/types'
+import { useMedia } from '../../hooks/useMedia'
 import { directionKey, STAGES, stageKey } from '../../domain/labels'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useI18n } from '../../i18n'
@@ -14,12 +15,14 @@ export function ProjectCard({ project }: { project: Project; index?: number }) {
   const date = useFormatDate()
   const history = project.scoreHistory ?? []
   const score = project.latestScore
+  // Общий элемент с кольцом балла только там, где кольцо видно сверху (десктоп); на телефоне оно ниже сгиба
+  const shared = useMedia('(min-width: 1000px)')
 
   return (
     <a className={styles.row} href={`#/student/projects/${project.id}`}>
       <div
         className={styles.score}
-        style={{ viewTransitionName: `score-${project.id}` }}
+        style={shared ? { viewTransitionName: `score-${project.id}` } : undefined}
         role="img"
         aria-label={score !== undefined ? `${t('projects.score')}: ${score} / 100` : t('projects.noScore')}
       >
