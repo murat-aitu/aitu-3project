@@ -14,6 +14,7 @@ import Notifications from './pages/student/Notifications'
 import Certificate from './pages/student/Certificate'
 import PitchPage from './pages/student/pitch/PitchPage'
 import ProjectPage from './pages/student/project/ProjectPage'
+import AssistantPage from './pages/student/assistant/AssistantPage'
 import ProjectForm from './pages/student/ProjectForm'
 import Projects from './pages/student/Projects'
 import Stub from './pages/Stub'
@@ -36,7 +37,8 @@ function StudentApp({ path }: { path: string }) {
   const pitch = path.match(/^\/student\/projects\/([^/]+)\/pitch$/)
   const cert = path.match(/^\/student\/projects\/([^/]+)\/certificate$/)
   const detail = path.match(/^\/student\/projects\/([^/]+)$/)
-  if (path === '/student/projects/new') page = <ProjectForm />
+  if (path === '/student/projects/new') page = <AssistantPage />
+  else if (path === '/student/projects/new/form') page = <ProjectForm />
   else if (pitch) page = <PitchPage projectId={pitch[1]} />
   else if (cert) page = <Certificate projectId={cert[1]} />
   else if (edit) page = <ProjectForm projectId={edit[1]} />
@@ -44,7 +46,7 @@ function StudentApp({ path }: { path: string }) {
   else if (path.startsWith('/student/notifications')) page = <Notifications />
   else if (path.startsWith('/student/profile')) page = <Profile />
   return (
-    <StudentShell path={path} wide={path === '/student/projects' ? 'lg' : (detail || pitch) && path !== '/student/projects/new' ? 'xl' : undefined}>
+    <StudentShell path={path} wide={path === '/student/projects' ? 'lg' : (detail || pitch) && !path.startsWith('/student/projects/new') ? 'xl' : undefined}>
       {page}
     </StudentShell>
   )
