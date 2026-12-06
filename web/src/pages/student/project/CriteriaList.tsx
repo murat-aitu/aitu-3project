@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react'
-import { useViewState } from '../../../hooks/useViewState'
 import type { Evaluation } from '../../../domain/types'
 import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
-import { Badge, Card, PillTabs } from '../../../ui'
+import { Badge, Card } from '../../../ui'
 import { cx } from '../../../ui/cx'
 import { scoreTone } from '../../../ui/scoreTone'
 import { Radar } from './Radar'
 import styles from './project.module.css'
 
-type View = 'bars' | 'radar'
-
-/** Все критерии в одном формате; самый слабый и самый сильный подписаны. Вид: полосы или радар. */
+/** Радар и полосы вместе: радар даёт общую форму проекта, полосы точные числа. Слабый и сильный критерии подписаны. */
 export function CriteriaList({ evaluation, previous }: { evaluation: Evaluation; previous?: Evaluation | null }) {
   const { t } = useI18n()
-  const [view, setView] = useViewState<View>(`criteria-view:${evaluation.projectId}`, 'bars')
   const [shown, setShown] = useState(false)
   useEffect(() => {
     const id = requestAnimationFrame(() => setShown(true))
@@ -32,19 +28,10 @@ export function CriteriaList({ evaluation, previous }: { evaluation: Evaluation;
     <Card padding="lg" className={styles.block}>
       <div className={styles.heroHead}>
         <h2 className={styles.h2}>{t('ai.criteria')}</h2>
-        <PillTabs
-          quiet
-          aria-label={t('crit.view')}
-          value={view}
-          onChange={setView}
-          tabs={[
-            { value: 'bars', label: t('crit.viewBars') },
-            { value: 'radar', label: t('crit.viewRadar') },
-          ]}
-        />
       </div>
 
-      {view === 'radar' && <Radar criteria={criteria} previous={previous?.criteria} />}
+      <div className={styles.critGrid}>
+      <Radar criteria={criteria} previous={previous?.criteria} />
 
       <ul className={styles.criteria}>
         {criteria.map((c) => {
@@ -70,19 +57,18 @@ export function CriteriaList({ evaluation, previous }: { evaluation: Evaluation;
                   )}
                 </span>
               </div>
-              {view === 'bars' && (
-                <div className={styles.bar} aria-hidden="true">
-                  <span
-                    className={cx(styles.barFill, styles[scoreTone(c.score)])}
-                    style={{ width: shown ? `${c.score}%` : 0 }}
-                  />
-                </div>
-              )}
+              <div className={styles.bar} aria-hidden="true">
+                <span
+                  className={cx(styles.barFill, styles[scoreTone(c.score)])}
+                  style={{ width: shown ? `${c.score}%` : 0 }}
+                />
+              </div>
               <p className={styles.muted}>{c.rationale}</p>
             </li>
           )
         })}
       </ul>
+      </div>
     </Card>
   )
 }

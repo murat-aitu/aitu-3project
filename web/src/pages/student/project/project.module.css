@@ -447,24 +447,6 @@
   margin: var(--space-2) 0;
 }
 
-.howList {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.howList dt {
-  font-size: var(--text-xs);
-}
-
-.howList dd {
-  margin: 0;
-  color: var(--color-text);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 /* ---------- критерии ---------- */
 .criterionName {
   display: inline-flex;
@@ -503,6 +485,16 @@
 
 .bar {
   background: var(--color-border);
+}
+
+/* Критерии: радар сверху, полосы под ним. Сбоку радар в колонке ПК получался мелким, а полосы сжимались */
+.critGrid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.critGrid .radar {
+  max-width: 400px;
 }
 
 .radarWrap {
@@ -544,7 +536,7 @@
 }
 
 .radarLabel {
-  font-size: 12px;
+  font-size: 14px;
   fill: var(--color-text);
 }
 
@@ -991,9 +983,6 @@ li:first-child > .historyRow {
   }
   .pointValue {
     font-size: 18px;
-  }
-  .radarLabel {
-    font-size: 13px;
   }
 }
 

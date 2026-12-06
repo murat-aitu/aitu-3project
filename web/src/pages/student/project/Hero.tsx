@@ -174,13 +174,8 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
       {latestDone && (
         <details className={styles.how}>
           <summary>{t('ai.howTitle')}</summary>
+          {/* Модель и версия промпта нужны для аудита: их видит ментор, студенту хватает объяснения */}
           <p>{t('ai.howText')}</p>
-          <dl className={styles.howList}>
-            <div><dt>{t('ai.howModel')}</dt><dd>{latestDone.modelVersion ?? '—'}</dd></div>
-            <div><dt>{t('ai.howPrompt')}</dt><dd>{latestDone.promptVersion ?? '—'}</dd></div>
-            <div><dt>{t('ai.howVersion')}</dt><dd>{latestDone.projectVersion}</dd></div>
-            <div><dt>{t('ai.howDate')}</dt><dd>{date(latestDone.createdAt)}</dd></div>
-          </dl>
         </details>
       )}
 

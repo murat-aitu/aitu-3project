@@ -3,8 +3,9 @@ import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
 import styles from './project.module.css'
 
-const W = 360
-const H = 320
+// Ширина с запасом под подписи по бокам («Конкуренты» не обрезается на телефоне)
+const W = 420
+const H = 330
 const CX = W / 2
 const CY = H / 2 + 4
 const R = 112
@@ -50,9 +51,9 @@ export function Radar({ criteria, previous }: { criteria: CriterionScore[]; prev
           const mid = Math.ceil(words.length / 2)
           const lines = words.length > 1 ? [words.slice(0, mid).join(' '), words.slice(mid).join(' ')] : words
           return (
-            <text key={c.key} x={lx} y={ly - (lines.length - 1) * 6 + 4} textAnchor={anchor} className={styles.radarLabel}>
+            <text key={c.key} x={lx} y={ly - (lines.length - 1) * 8 + 5} textAnchor={anchor} className={styles.radarLabel}>
               {lines.map((l, k) => (
-                <tspan key={k} x={lx} dy={k === 0 ? 0 : 13}>{l}</tspan>
+                <tspan key={k} x={lx} dy={k === 0 ? 0 : 16}>{l}</tspan>
               ))}
             </text>
           )

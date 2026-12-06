@@ -87,6 +87,11 @@ export default function Review({ projectId }: { projectId: string }) {
                   <p className={project.caption}>
                     {t('ai.forVersion', { n: latest.projectVersion, date: date(latest.createdAt) })}
                   </p>
+                  {latest.modelVersion && (
+                    <p className={project.caption}>
+                      {t('ai.audit', { model: latest.modelVersion, prompt: latest.promptVersion ?? '—' })}
+                    </p>
+                  )}
                   {latest.projectVersion !== p.version && (
                     <p className={project.noticeWarn}>{t('ai.stale', { n: p.version })}</p>
                   )}
