@@ -36,13 +36,16 @@ export function useTransitionReady(ready: boolean): void {
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Обновляет экран внутри перехода; без поддержки API или при reduced motion обновляет сразу. */
-export function withViewTransition(update: () => void): void {
+export function withViewTransition(update: () => void, settle?: () => void): void {
   if (!document.startViewTransition || reducedMotion()) {
     update()
+    settle?.()
     return
   }
   document.startViewTransition(async () => {
     update()
     await waitForScreen()
+    // Экран мог вырасти, пока грузились данные: прокрутку уточняем перед снимком нового вида
+    settle?.()
   })
 }

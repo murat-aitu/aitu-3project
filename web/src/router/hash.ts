@@ -11,6 +11,9 @@ function currentPath(): string {
 /** Прокрутка каждого экрана: при возврате назад список остаётся там, где его оставили. */
 const scrolls = new Map<string, number>()
 
+// Прокруткой управляем сами: иначе браузер при «назад» возвращает её по-своему и спорит с нами
+if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+
 export function usePath(): string {
   const [path, setPath] = useState(currentPath)
   useEffect(() => {
@@ -25,10 +28,10 @@ export function usePath(): string {
       // flushSync там запрещён, поэтому переход начинаем в микрозадаче.
       // Прокрутку ставим внутри перехода: новый экран открывается с начала (или с прежнего места при возврате).
       queueMicrotask(() =>
-        withViewTransition(() => {
-          flushSync(() => setPath(next))
-          window.scrollTo(0, scrolls.get(next) ?? 0)
-        }),
+        withViewTransition(
+          () => flushSync(() => setPath(next)),
+          () => window.scrollTo(0, scrolls.get(next) ?? 0),
+        ),
       )
     }
     window.addEventListener('hashchange', on)
