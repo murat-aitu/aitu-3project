@@ -1,4 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react'
 import {
   EMPTY_DRAFT,
   assistChat,
@@ -13,20 +22,23 @@ import {
 import { createProject } from '../../../api'
 import { useAuth } from '../../../auth'
 import { useMedia } from '../../../hooks/useMedia'
+import { useViewState } from '../../../hooks/useViewState'
 import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
 import { navigate } from '../../../router/hash'
 import { DraftCard } from './DraftCard'
+import { HistoryDrawer, HistoryIcon, HistoryPanel, PlusIcon } from './HistoryPanel'
+import {
+  loadActive,
+  loadChats,
+  newChatId,
+  saveActive,
+  saveChats,
+  type ChatMessage,
+  type ChatRecord,
+} from './chatStore'
 import styles from './assistant.module.css'
-
-interface Message {
-  id: number
-  from: 'user' | 'bot'
-  text: string
-  note?: string
-  file?: boolean
-  suggest?: { field: DraftField; value: string; applied?: boolean }
-}
+import historyStyles from './history.module.css'
 
 const FIELD_LABEL: Record<DraftField, TranslationKey> = {
   title: 'field.name',
@@ -40,34 +52,151 @@ const FIELD_LABEL: Record<DraftField, TranslationKey> = {
 
 const ACCEPT = '.pdf,.docx,.doc,.pptx,.ppt,.txt,.md'
 
-/** Создание проекта через чат с ИИ-помощником. Форма остаётся запасным путём. */
+/** Создание проекта через чат с ИИ-помощником. Чаты хранятся и видны в истории слева; форма остаётся запасным путём. */
 export default function AssistantPage() {
+  const { t } = useI18n()
+  const { user } = useAuth()
+  const uid = user?.id ?? 'anonymous'
+
+  const [chats, setChats] = useState<ChatRecord[]>(() => loadChats(uid))
+  // Возврат на экран открывает тот же чат, где вы были. Если его нет (новый чат без сообщений), откроется пустой.
+  const [activeId, setActiveId] = useState<string>(() => {
+    const saved = loadActive(uid)
+    return saved && chats.some((c) => c.id === saved) ? saved : newChatId()
+  })
+  const [drawer, setDrawer] = useState(false)
+
+  useEffect(() => saveChats(uid, chats), [uid, chats])
+  useEffect(() => saveActive(uid, activeId), [uid, activeId])
+
+  const closeDrawer = useCallback(() => setDrawer(false), [])
+  const upsert = useCallback(
+    (rec: ChatRecord) => setChats((list) => [rec, ...list.filter((c) => c.id !== rec.id)]),
+    [],
+  )
+  /** Проект сохранён: чат больше не нужен в истории, проект живёт в «Мои проекты». */
+  const dropSaved = useCallback((id: string) => setChats((list) => list.filter((c) => c.id !== id)), [])
+
+  const canNew = chats.some((c) => c.id === activeId)
+
+  function select(id: string) {
+    setActiveId(id)
+    setDrawer(false)
+  }
+
+  function startNew() {
+    if (!canNew) return
+    setActiveId(newChatId())
+    setDrawer(false)
+  }
+
+  function remove(id: string) {
+    setChats((list) => list.filter((c) => c.id !== id))
+    if (id === activeId) setActiveId(newChatId())
+  }
+
+  const panel = (
+    <HistoryPanel
+      chats={chats}
+      activeId={activeId}
+      onSelect={select}
+      onNew={startNew}
+      onDelete={remove}
+      newDisabled={!canNew}
+    />
+  )
+
+  return (
+    <>
+      <aside className={historyStyles.sidebar} aria-label={t('assist.history')}>
+        {panel}
+      </aside>
+      <HistoryDrawer open={drawer} onClose={closeDrawer}>
+        {panel}
+      </HistoryDrawer>
+      <ChatView
+        key={activeId}
+        id={activeId}
+        initial={chats.find((c) => c.id === activeId)}
+        onChange={upsert}
+        onSaved={dropSaved}
+        onOpenHistory={() => setDrawer(true)}
+        onNewChat={startNew}
+        canNew={canNew}
+      />
+    </>
+  )
+}
+
+/** Начальное состояние чата из хранилища. Если ответ помощника не успел прийти (ушли с экрана), сообщаем об этом. */
+function restore(chat: ChatRecord | undefined, interrupted: string) {
+  const messages: ChatMessage[] = chat ? [...chat.messages] : []
+  const last = messages[messages.length - 1]
+  if (last && last.from === 'user') {
+    messages.push({ id: Math.max(...messages.map((m) => m.id)) + 1, from: 'bot', text: interrupted })
+  }
+  return {
+    messages,
+    draft: chat?.draft ?? EMPTY_DRAFT,
+    aiFields: new Set<DraftField>(chat?.aiFields),
+    edited: new Set<DraftField>(chat?.edited),
+    estimated: new Set<DraftField>(chat?.estimated),
+    cardAt: chat?.cardAt ?? null,
+  }
+}
+
+function ChatView({
+  id,
+  initial,
+  onChange,
+  onSaved,
+  onOpenHistory,
+  onNewChat,
+  canNew,
+}: {
+  id: string
+  initial: ChatRecord | undefined
+  onChange: (rec: ChatRecord) => void
+  onSaved: (id: string) => void
+  onOpenHistory: () => void
+  onNewChat: () => void
+  canNew: boolean
+}) {
   const { t } = useI18n()
   const { user } = useAuth()
   const reduceMotion = useMedia('(prefers-reduced-motion: reduce)')
 
-  const [messages, setMessages] = useState<Message[]>([])
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
-  const [aiFields, setAiFields] = useState<Set<DraftField>>(new Set())
-  const [edited, setEdited] = useState<Set<DraftField>>(new Set())
+  const [start] = useState(() => restore(initial, t('assist.error')))
+  const [messages, setMessages] = useState<ChatMessage[]>(start.messages)
+  const [draft, setDraft] = useState<Draft>(start.draft)
+  const [aiFields, setAiFields] = useState<Set<DraftField>>(start.aiFields)
+  const [edited, setEdited] = useState<Set<DraftField>>(start.edited)
   // Сколько сообщений было, когда появилась карточка: новые сообщения идут уже под ней.
-  const [cardAt, setCardAt] = useState<number | null>(null)
-  const [estimated, setEstimated] = useState<Set<DraftField>>(new Set())
-  const [input, setInput] = useState('')
+  const [cardAt, setCardAt] = useState<number | null>(start.cardAt)
+  const [estimated, setEstimated] = useState<Set<DraftField>>(start.estimated)
+  // Набранный, но не отправленный текст переживает уход на другой экран и возврат
+  const [input, setInput] = useViewState<string>(`assist-input:${id}`, '')
   const [thinking, setThinking] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
 
-  const idRef = useRef(0)
+  const idRef = useRef(start.messages.reduce((max, m) => Math.max(max, m.id), 0))
   const fileRef = useRef<HTMLInputElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   /** Число сообщений сразу после последнего push (state обновится только к следующему рендеру). */
-  const countRef = useRef(0)
+  const countRef = useRef(start.messages.length)
   const dockRef = useRef<HTMLDivElement>(null)
   /** Где было поле ввода до первого сообщения (для анимации спуска вниз). */
   const flipFrom = useRef<number | null>(null)
+  const firstScroll = useRef(true)
+  const cardWasShown = useRef(start.cardAt !== null)
+  const mounted = useRef(false)
+  const onChangeRef = useRef(onChange)
+  useEffect(() => {
+    onChangeRef.current = onChange
+  })
 
   const started = messages.length > 0
   const cardShown = cardAt !== null
@@ -76,14 +205,38 @@ export default function AssistantPage() {
     setCardAt((at) => at ?? countRef.current)
   }
 
+  // Любое изменение чата сразу попадает в историю. Первый запуск (восстановление) ничего не пишет.
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true
+      return
+    }
+    if (messages.length === 0) return
+    onChangeRef.current({
+      id,
+      updatedAt: Date.now(),
+      messages,
+      draft,
+      aiFields: [...aiFields],
+      edited: [...edited],
+      estimated: [...estimated],
+      cardAt,
+    })
+  }, [id, messages, draft, aiFields, edited, estimated, cardAt])
+
   useEffect(() => {
     if (!started) return
-    endRef.current?.scrollIntoView({ block: 'end', behavior: reduceMotion ? 'auto' : 'smooth' })
+    const instant = firstScroll.current || reduceMotion
+    firstScroll.current = false
+    endRef.current?.scrollIntoView({ block: 'end', behavior: instant ? 'auto' : 'smooth' })
   }, [messages.length, thinking, started, reduceMotion])
 
-  // Карточка появилась: показываем её начало, а не кнопки внизу.
+  // Карточка появилась: показываем её начало, а не кнопки внизу. При восстановлении чата не прокручиваем.
   useEffect(() => {
-    if (cardShown) cardRef.current?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' })
+    if (cardShown && !cardWasShown.current) {
+      cardRef.current?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' })
+    }
+    cardWasShown.current = cardShown
   }, [cardShown, reduceMotion])
 
   // Поле ввода растёт вместе с текстом (до шести строк, дальше прокрутка внутри).
@@ -108,7 +261,7 @@ export default function AssistantPage() {
     })
   }, [started, reduceMotion])
 
-  const push = (m: Omit<Message, 'id'>) => {
+  const push = (m: Omit<ChatMessage, 'id'>) => {
     if (countRef.current === 0) flipFrom.current = dockRef.current?.getBoundingClientRect().top ?? null
     countRef.current += 1
     setMessages((list) => [...list, { ...m, id: ++idRef.current }])
@@ -181,8 +334,8 @@ export default function AssistantPage() {
     inputRef.current?.focus()
   }
 
-  function applySuggest(id: number) {
-    const m = messages.find((x) => x.id === id)
+  function applySuggest(msgId: number) {
+    const m = messages.find((x) => x.id === msgId)
     if (!m?.suggest) return
     const { field, value } = m.suggest
     const nextDraft = { ...draft, [field]: value }
@@ -195,7 +348,7 @@ export default function AssistantPage() {
       return n
     })
     setMessages((list) =>
-      list.map((x) => (x.id === id && x.suggest ? { ...x, suggest: { ...x.suggest, applied: true } } : x)),
+      list.map((x) => (x.id === msgId && x.suggest ? { ...x, suggest: { ...x.suggest, applied: true } } : x)),
     )
     if (draftComplete(nextDraft)) showCard()
   }
@@ -234,6 +387,7 @@ export default function AssistantPage() {
         stage: 'IDEA',
         school: user.school,
       })
+      onSaved(id)
       navigate(`/student/projects/${saved.id}`)
     } catch {
       setSaveFailed(true)
@@ -243,7 +397,7 @@ export default function AssistantPage() {
 
   const heading = t('assist.heading')
 
-  function renderMessage(m: Message) {
+  function renderMessage(m: ChatMessage) {
     if (m.from === 'user') {
       return (
         <li key={m.id} className={styles.user}>
@@ -287,6 +441,17 @@ export default function AssistantPage() {
 
   return (
     <div className={styles.page} data-started={started || undefined}>
+      <div className={historyStyles.toolbar}>
+        <button type="button" className={historyStyles.tool} onClick={onOpenHistory}>
+          <HistoryIcon />
+          {t('assist.history')}
+        </button>
+        <button type="button" className={historyStyles.tool} onClick={onNewChat} disabled={!canNew}>
+          <PlusIcon />
+          {t('assist.newChat')}
+        </button>
+      </div>
+
       {!started ? (
         <h1 className={styles.heading} aria-label={heading}>
           {heading.split(' ').map((w, i) => (

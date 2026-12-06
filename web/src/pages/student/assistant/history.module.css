@@ -1,0 +1,343 @@
+/* История чатов: слева колонка (широкий экран) или выдвижная панель (узкий) */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+}
+
+.newChat {
+  justify-content: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.empty {
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.groupTitle {
+  padding: 0 var(--space-3) var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-md);
+  transition: background var(--duration-fast) var(--ease);
+}
+
+.row:hover,
+.row[data-active] {
+  background: var(--color-primary-soft);
+}
+
+.item {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-spring);
+}
+
+.item:active {
+  transform: scale(var(--press-scale));
+}
+
+.row[data-active] .item {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.itemTitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trash {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.trash:hover {
+  color: var(--color-danger);
+}
+
+/* С мышью корзина появляется при наведении или фокусе; на сенсорных экранах видна всегда */
+@media (hover: hover) {
+  .trash {
+    opacity: 0;
+  }
+
+  .row:hover .trash,
+  .row:focus-within .trash {
+    opacity: 1;
+  }
+}
+
+.item:focus-visible,
+.trash:focus-visible,
+.danger:focus-visible,
+.plain:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  font-size: var(--text-sm);
+}
+
+.confirmActions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.danger,
+.plain {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.danger {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.plain {
+  color: var(--color-text-muted);
+}
+
+/* Постоянная колонка слева от чата. Ширина экрана выбрана так, чтобы она не заходила на центральную колонку чата. */
+.sidebar {
+  display: none;
+}
+
+@media (min-width: 1360px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 104px;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    width: 272px;
+    padding: var(--space-6) var(--space-4);
+    border-right: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+}
+
+/* Выдвижная панель на узких экранах */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--color-primary-dark) 38%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-base) var(--ease),
+    visibility 0s linear var(--duration-base);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(86vw, 320px);
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform var(--duration-slow) var(--ease-spring),
+    visibility 0s linear var(--duration-slow);
+}
+
+.open .scrim {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.open .drawer {
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (min-width: 1360px) {
+  .scrim,
+  .drawer {
+    display: none;
+  }
+}
+
+/* Панель действий над чатом на узких экранах: история и новый чат */
+.toolbar {
+  position: sticky;
+  top: 56px;
+  z-index: 4;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  background: var(--color-bg);
+}
+
+@media (min-width: 768px) {
+  .toolbar {
+    top: 0;
+  }
+}
+
+@media (min-width: 1360px) {
+  .toolbar {
+    display: none;
+  }
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.tool svg {
+  color: var(--color-primary);
+}
+
+.tool:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.tool:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.tool:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.tool:disabled svg {
+  color: inherit;
+}
+
+.tool:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .drawer {
+    transition: none;
+  }
+}
