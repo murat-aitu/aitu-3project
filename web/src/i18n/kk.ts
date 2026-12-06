@@ -406,6 +406,7 @@ export const kk: Record<TranslationKey, string> = {
   'notif.today': 'Бүгін',
   'notif.yesterday': 'Кеше',
   'notif.deadline': '«{stage}» кезеңінің мерзіміне {n} күн қалды',
+  'notif.deadlineLate': '«{stage}» кезеңінің мерзімі {n} күн бұрын өтті',
   'notif.aiDone': 'ЖИ-сараптама дайын: {score} балл',
   'notif.mentorComment': 'Ментор пікір қалдырды',
   'notif.stagePassed': '«{stage}» кезеңі өтілді',

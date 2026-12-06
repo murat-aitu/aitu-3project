@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useAuth } from '../../auth'
 import { stageKey } from '../../domain/labels'
+import { daysLeft, stageDeadline } from '../../domain/track'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
@@ -38,18 +39,29 @@ export default function Notifications() {
   const [now] = useState(() => Date.now())
 
   const list = projects.data ?? []
-  const [a, b] = list
   const items: Item[] = []
-  if (a) {
-    const score = a.latestScore ?? 78
+  // Срок этапа и балл берём настоящие из проектов; выдуманы только сами события и «когда они пришли»
+  const nearest = list
+    .filter((p) => !p.trackCompletedAt)
+    .map((p) => ({ p, left: daysLeft(stageDeadline(p, p.stage), now) }))
+    .sort((x, y) => x.left - y.left)[0]
+  const scored = list.find((p) => p.latestScore !== undefined)
+  const unscored = list.find((p) => p.latestScore === undefined)
+  if (nearest) {
+    const { p, left } = nearest
+    const title = left >= 0
+      ? t('notif.deadline', { stage: t(stageKey(p.stage)), n: left })
+      : t('notif.deadlineLate', { stage: t(stageKey(p.stage)), n: -left })
+    items.push({ id: 'deadline', tone: 'warn', icon: <ClockIcon />, title, projectId: p.id, project: p.title, daysAgo: 0, unread: true })
+  }
+  if (scored) {
     items.push(
-      { id: 'deadline', tone: 'warn', icon: <ClockIcon />, title: t('notif.deadline', { stage: t(stageKey(a.stage)), n: 3 }), projectId: a.id, project: a.title, daysAgo: 0, unread: true },
-      { id: 'ai', tone: 'ok', icon: <CheckCircleIcon />, title: t('notif.aiDone', { score }), projectId: a.id, project: a.title, daysAgo: 1, unread: true },
-      { id: 'mentor', tone: 'info', icon: <ChatIcon />, title: t('notif.mentorComment'), projectId: a.id, project: a.title, daysAgo: 3, unread: false },
+      { id: 'ai', tone: 'ok', icon: <CheckCircleIcon />, title: t('notif.aiDone', { score: scored.latestScore ?? 0 }), projectId: scored.id, project: scored.title, daysAgo: 1, unread: true },
+      { id: 'mentor', tone: 'info', icon: <ChatIcon />, title: t('notif.mentorComment'), projectId: scored.id, project: scored.title, daysAgo: 3, unread: false },
     )
   }
-  if (b) {
-    items.push({ id: 'first', tone: 'info', icon: <FlagIcon />, title: t('notif.firstReview'), projectId: b.id, project: b.title, daysAgo: 5, unread: false })
+  if (unscored) {
+    items.push({ id: 'first', tone: 'info', icon: <FlagIcon />, title: t('notif.firstReview'), projectId: unscored.id, project: unscored.title, daysAgo: 5, unread: false })
   }
 
   const isUnread = (n: Item) => n.unread && !read.has(n.id)

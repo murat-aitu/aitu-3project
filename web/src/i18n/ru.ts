@@ -404,6 +404,7 @@ export const ru = {
   'notif.today': 'Сегодня',
   'notif.yesterday': 'Вчера',
   'notif.deadline': 'Срок этапа «{stage}» через {n} дн.',
+  'notif.deadlineLate': 'Срок этапа «{stage}» прошёл {n} дн. назад',
   'notif.aiDone': 'ИИ-экспертиза готова: {score} баллов',
   'notif.mentorComment': 'Ментор оставил комментарий',
   'notif.stagePassed': 'Этап «{stage}» пройден',

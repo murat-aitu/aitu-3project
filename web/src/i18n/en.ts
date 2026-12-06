@@ -405,6 +405,7 @@ export const en: Record<TranslationKey, string> = {
   'notif.today': 'Today',
   'notif.yesterday': 'Yesterday',
   'notif.deadline': 'Stage "{stage}" is due in {n} days',
+  'notif.deadlineLate': 'Stage "{stage}" was due {n} days ago',
   'notif.aiDone': 'AI review is ready: {score} points',
   'notif.mentorComment': 'A mentor left a comment',
   'notif.stagePassed': 'Stage "{stage}" completed',
