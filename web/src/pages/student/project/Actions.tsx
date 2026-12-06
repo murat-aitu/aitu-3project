@@ -6,7 +6,7 @@ import type { Evaluations } from '../../../hooks/useEvaluations'
 import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
 import { sendToMentor } from '../../../api'
-import { Badge, Button, Card } from '../../../ui'
+import { Badge, Button, ButtonLink, Card } from '../../../ui'
 import { badgeToneFor, scoreTone } from '../../../ui/scoreTone'
 import styles from './project.module.css'
 
@@ -17,7 +17,6 @@ function useActions(project: Project, ev: Evaluations) {
   const [sentAt, setSentAt] = useState(project.sentToMentorAt)
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState(false)
-  const [pitchNote, setPitchNote] = useState(false)
 
   const score = ev.latestDone?.totalScore
   const pending = ev.current?.status === 'PENDING'
@@ -50,8 +49,7 @@ function useActions(project: Project, ev: Evaluations) {
     rerun,
     pitchOk,
     pitchHint,
-    pitchNote,
-    showPitchNote: () => setPitchNote(true),
+    pitchHref: `#/student/projects/${project.id}/pitch`,
     sentAt,
     sentText: sentAt ? t('act.sentOn', { date: date(sentAt) }) : '',
     sending,
@@ -103,17 +101,14 @@ export function ActionsPanel({
         {!a.canSend && <p className={styles.caption}>{t('act.sendNeedsAi')}</p>}
         {a.sentText && <p className={styles.caption} role="status">{a.sentText}</p>}
         {a.sendError && <p role="alert" className={styles.noticeError}>{t('act.sendError')}</p>}
-        <Button
-          variant="secondary"
-          disabled={!a.pitchOk}
-          aria-describedby="pitch-hint"
-          onClick={a.showPitchNote}
-        >
-          {t('act.pitch')}
-        </Button>
-        <p id="pitch-hint" className={styles.caption} role="status">
-          {a.pitchOk ? (a.pitchNote ? t('act.pitchSoon') : '') : a.pitchHint}
-        </p>
+        {a.pitchOk ? (
+          <ButtonLink href={a.pitchHref} variant="secondary">{t('act.pitch')}</ButtonLink>
+        ) : (
+          <>
+            <Button variant="secondary" disabled aria-describedby="pitch-hint">{t('act.pitch')}</Button>
+            <p id="pitch-hint" className={styles.caption}>{a.pitchHint}</p>
+          </>
+        )}
       </div>
     </Card>
   )
@@ -123,7 +118,7 @@ export function ActionsPanel({
 export function ActionsBar({ project, ev }: { project: Project; ev: Evaluations }) {
   const a = useActions(project, ev)
   const { t } = a
-  const note = a.pitchOk ? (a.pitchNote ? t('act.pitchSoon') : '') : a.pitchHint
+  const note = a.pitchOk ? '' : a.pitchHint
   return (
     <div className={styles.actionsBar}>
       {(note || a.sendError) && <p className={styles.caption} role="status">{a.sendError ? t('act.sendError') : note}</p>}
@@ -134,9 +129,11 @@ export function ActionsBar({ project, ev }: { project: Project; ev: Evaluations 
         <Button variant="secondary" loading={a.sending} disabled={!a.canSend || !!a.sentAt} onClick={a.send}>
           {a.sentAt ? t('act.short.sent') : t('act.short.mentor')}
         </Button>
-        <Button variant="secondary" disabled={!a.pitchOk} onClick={a.showPitchNote} aria-label={t('act.pitch')}>
-          {t('act.short.pitch')}
-        </Button>
+        {a.pitchOk ? (
+          <ButtonLink href={a.pitchHref} variant="secondary" aria-label={t('act.pitch')}>{t('act.short.pitch')}</ButtonLink>
+        ) : (
+          <Button variant="secondary" disabled aria-label={t('act.pitch')}>{t('act.short.pitch')}</Button>
+        )}
       </div>
     </div>
   )
