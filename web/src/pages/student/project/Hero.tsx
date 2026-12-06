@@ -56,7 +56,6 @@ function Progress({ startedAt }: { startedAt: string }) {
       <div className={styles.progressTrack} role="progressbar" aria-label={t('ai.progressLabel')}>
         <span className={styles.progressFill} />
       </div>
-      <p className={styles.caption}>{t('ai.pendingText')}</p>
     </div>
   )
 }
@@ -157,13 +156,7 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
             <RecList evaluation={latestDone} />
           </div>
         </div>
-      ) : pending ? (
-        <div className={styles.pendingBody} aria-busy="true">
-          <Skeleton height={14} />
-          <Skeleton width="80%" height={14} />
-          <Skeleton width="60%" height={14} />
-        </div>
-      ) : (
+      ) : pending ? null : (
         <div>
           <h3 className={styles.h3}>{failed ? t('ai.failedTitle') : t('ai.emptyTitle')}</h3>
           <p className={styles.muted}>{failed ? t('ai.failedText') : t('ai.emptyText')}</p>

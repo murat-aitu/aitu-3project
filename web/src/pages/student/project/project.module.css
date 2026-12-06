@@ -382,42 +382,46 @@
   line-height: 1.5;
 }
 
+/* Ход экспертизы: одна строка и тонкая линия, без плашки */
 .progress {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-soft);
-  color: var(--color-primary-dark);
 }
 
 .progressTop {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+
+.progressTop strong {
+  font-weight: 500;
 }
 
 .progressTrack {
-  height: 6px;
+  height: 2px;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background: var(--color-border);
   overflow: hidden;
 }
 
 .progressFill {
   display: block;
   height: 100%;
-  width: 0;
-  border-radius: var(--radius-pill);
+  width: 100%;
   background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left;
   animation: fill 16s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
 }
 
 @keyframes fill {
   to {
-    width: 92%;
+    transform: scaleX(0.92);
   }
 }
 
@@ -971,7 +975,7 @@ li:first-child > .historyRow {
 @media (prefers-reduced-motion: reduce) {
   .progressFill {
     animation: none;
-    width: 60%;
+    transform: scaleX(0.6);
   }
 }
 
