@@ -6,10 +6,79 @@
   min-height: 0;
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding-left: var(--space-3);
+}
+
+.headTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* «Новый чат»: строка списка, без рамки и заливки. Акцент один: синий круг с плюсом. */
 .newChat {
-  justify-content: flex-start;
-  gap: var(--space-2);
-  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.newChat:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.newChat:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.newChat:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.newChat:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.plus {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  transition:
+    transform var(--duration-base) var(--ease-spring),
+    background var(--duration-fast) var(--ease);
+}
+
+.newChat:hover:not(:disabled) .plus {
+  transform: rotate(90deg);
+}
+
+.newChat:disabled .plus {
+  background: var(--color-border);
+  color: var(--color-text-muted);
 }
 
 .empty {
@@ -177,9 +246,21 @@
     display: flex;
     flex-direction: column;
     width: 272px;
-    padding: var(--space-6) var(--space-4);
+    padding: var(--space-4);
     border-right: 1px solid var(--color-border);
     background: var(--color-bg);
+    transition:
+      transform var(--duration-slow) var(--ease-spring),
+      visibility 0s linear 0s;
+  }
+
+  /* Колонка спрятана: уезжает влево, из порядка табуляции выпадает */
+  .sidebar[data-collapsed] {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform var(--duration-slow) var(--ease-spring),
+      visibility 0s linear var(--duration-slow);
   }
 }
 
@@ -194,6 +275,10 @@
   transition:
     opacity var(--duration-base) var(--ease),
     visibility 0s linear var(--duration-base);
+}
+
+.drawer:focus {
+  outline: none;
 }
 
 .drawer {
@@ -227,16 +312,6 @@
   transform: none;
   visibility: visible;
   transition-delay: 0s;
-}
-
-.drawerHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 36px;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
 }
 
 .close {
@@ -285,9 +360,14 @@
   }
 }
 
+/* На широком экране кнопки над чатом нужны, только когда колонка истории спрятана */
 @media (min-width: 1360px) {
   .toolbar {
     display: none;
+  }
+
+  .toolbar[data-show] {
+    display: flex;
   }
 }
 
@@ -313,6 +393,11 @@
   color: var(--color-primary);
 }
 
+.tool .plus,
+.tool .plus svg {
+  color: var(--color-surface);
+}
+
 .tool:hover:not(:disabled) {
   border-color: var(--color-primary);
 }
@@ -330,6 +415,15 @@
   color: inherit;
 }
 
+.tool:disabled .plus {
+  background: var(--color-border);
+}
+
+.tool:disabled .plus,
+.tool:disabled .plus svg {
+  color: var(--color-text-muted);
+}
+
 .tool:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
@@ -337,7 +431,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scrim,
-  .drawer {
+  .drawer,
+  .sidebar,
+  .plus {
     transition: none;
   }
 }

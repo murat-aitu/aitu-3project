@@ -289,6 +289,7 @@ export const ru = {
   'assist.newChat': 'Новый чат',
   'assist.history': 'История',
   'assist.closeHistory': 'Закрыть историю',
+  'assist.hideHistory': 'Скрыть историю',
   'assist.historyEmpty': 'Здесь появятся ваши чаты.',
   'assist.today': 'Сегодня',
   'assist.yesterday': 'Вчера',

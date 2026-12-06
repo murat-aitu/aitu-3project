@@ -290,6 +290,7 @@ export const en: Record<TranslationKey, string> = {
   'assist.newChat': 'New chat',
   'assist.history': 'History',
   'assist.closeHistory': 'Close history',
+  'assist.hideHistory': 'Hide history',
   'assist.historyEmpty': 'Your chats will appear here.',
   'assist.today': 'Today',
   'assist.yesterday': 'Yesterday',

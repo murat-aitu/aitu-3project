@@ -27,7 +27,7 @@ import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
 import { navigate } from '../../../router/hash'
 import { DraftCard } from './DraftCard'
-import { HistoryDrawer, HistoryIcon, HistoryPanel, PlusIcon } from './HistoryPanel'
+import { HistoryDrawer, HistoryIcon, HistoryPanel, PlusBadge } from './HistoryPanel'
 import {
   loadActive,
   loadChats,
@@ -51,6 +51,7 @@ const FIELD_LABEL: Record<DraftField, TranslationKey> = {
 }
 
 const ACCEPT = '.pdf,.docx,.doc,.pptx,.ppt,.txt,.md'
+const SIDEBAR_KEY = 'assist-sidebar-hidden'
 
 /** Создание проекта через чат с ИИ-помощником. Чаты хранятся и видны в истории слева; форма остаётся запасным путём. */
 export default function AssistantPage() {
@@ -65,11 +66,18 @@ export default function AssistantPage() {
     return saved && chats.some((c) => c.id === saved) ? saved : newChatId()
   })
   const [drawer, setDrawer] = useState(false)
+  // Широкий экран: колонку истории можно спрятать, выбор запоминается
+  const wide = useMedia('(min-width: 1360px)')
+  const [hidden, setHidden] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
 
   useEffect(() => saveChats(uid, chats), [uid, chats])
   useEffect(() => saveActive(uid, activeId), [uid, activeId])
 
   const closeDrawer = useCallback(() => setDrawer(false), [])
+  const setSidebarHidden = useCallback((value: boolean) => {
+    setHidden(value)
+    localStorage.setItem(SIDEBAR_KEY, value ? '1' : '0')
+  }, [])
   const upsert = useCallback(
     (rec: ChatRecord) => setChats((list) => [rec, ...list.filter((c) => c.id !== rec.id)]),
     [],
@@ -95,7 +103,7 @@ export default function AssistantPage() {
     if (id === activeId) setActiveId(newChatId())
   }
 
-  const panel = (
+  const panel = (kind: 'close' | 'collapse') => (
     <HistoryPanel
       chats={chats}
       activeId={activeId}
@@ -103,16 +111,18 @@ export default function AssistantPage() {
       onNew={startNew}
       onDelete={remove}
       newDisabled={!canNew}
+      onClose={kind === 'close' ? closeDrawer : () => setSidebarHidden(true)}
+      closeKind={kind}
     />
   )
 
   return (
     <>
-      <aside className={historyStyles.sidebar} aria-label={t('assist.history')}>
-        {panel}
+      <aside className={historyStyles.sidebar} data-collapsed={hidden || undefined} aria-label={t('assist.history')}>
+        {panel('collapse')}
       </aside>
       <HistoryDrawer open={drawer} onClose={closeDrawer}>
-        {panel}
+        {panel('close')}
       </HistoryDrawer>
       <ChatView
         key={activeId}
@@ -120,9 +130,10 @@ export default function AssistantPage() {
         initial={chats.find((c) => c.id === activeId)}
         onChange={upsert}
         onSaved={dropSaved}
-        onOpenHistory={() => setDrawer(true)}
+        onOpenHistory={() => (wide ? setSidebarHidden(false) : setDrawer(true))}
         onNewChat={startNew}
         canNew={canNew}
+        toolbarShown={wide && hidden}
       />
     </>
   )
@@ -153,6 +164,7 @@ function ChatView({
   onOpenHistory,
   onNewChat,
   canNew,
+  toolbarShown,
 }: {
   id: string
   initial: ChatRecord | undefined
@@ -161,6 +173,8 @@ function ChatView({
   onOpenHistory: () => void
   onNewChat: () => void
   canNew: boolean
+  /** Широкий экран со спрятанной колонкой: кнопки истории переезжают над чат. */
+  toolbarShown: boolean
 }) {
   const { t } = useI18n()
   const { user } = useAuth()
@@ -441,13 +455,13 @@ function ChatView({
 
   return (
     <div className={styles.page} data-started={started || undefined}>
-      <div className={historyStyles.toolbar}>
+      <div className={historyStyles.toolbar} data-show={toolbarShown || undefined}>
         <button type="button" className={historyStyles.tool} onClick={onOpenHistory}>
           <HistoryIcon />
           {t('assist.history')}
         </button>
         <button type="button" className={historyStyles.tool} onClick={onNewChat} disabled={!canNew}>
-          <PlusIcon />
+          <PlusBadge size={20} />
           {t('assist.newChat')}
         </button>
       </div>

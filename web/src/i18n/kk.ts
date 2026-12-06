@@ -291,6 +291,7 @@ export const kk: Record<TranslationKey, string> = {
   'assist.newChat': 'Жаңа чат',
   'assist.history': 'Тарих',
   'assist.closeHistory': 'Тарихты жабу',
+  'assist.hideHistory': 'Тарихты жасыру',
   'assist.historyEmpty': 'Чаттарыңыз осында көрінеді.',
   'assist.today': 'Бүгін',
   'assist.yesterday': 'Кеше',

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
-import { Button } from '../../../ui'
 import { chatTitle, groupChats, type ChatRecord } from './chatStore'
 import styles from './history.module.css'
 
@@ -23,9 +22,26 @@ const icon = {
   'aria-hidden': true,
 } as const
 
-export const PlusIcon = () => (
+/** Круг с плюсом: единственный акцент колонки истории и кнопки «Новый чат». */
+export const PlusBadge = ({ size = 28 }: { size?: number }) => (
+  <span className={styles.plus} style={{ width: size, height: size }} aria-hidden="true">
+    <svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  </span>
+)
+
+/** Знак «спрятать колонку»: рамка окна с левой панелью. */
+const CollapseIcon = () => (
   <svg {...icon}>
-    <path d="M12 5v14M5 12h14" />
+    <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+    <path d="M9.5 4.5v15" />
+  </svg>
+)
+
+const CloseIcon = () => (
+  <svg {...icon}>
+    <path d="M6 6l12 12M18 6 6 18" />
   </svg>
 )
 
@@ -44,7 +60,7 @@ const TrashIcon = () => (
 /** Выдвижная панель истории для узких экранов: затемнение, Escape и клик по фону закрывают её. */
 export function HistoryDrawer({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   const { t } = useI18n()
-  const closeRef = useRef<HTMLButtonElement>(null)
+  const drawerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -52,22 +68,14 @@ export function HistoryDrawer({ open, onClose, children }: { open: boolean; onCl
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
-    closeRef.current?.focus()
+    drawerRef.current?.focus()
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
   return (
     <div className={open ? styles.open : undefined}>
       <div className={styles.scrim} onClick={onClose} aria-hidden="true" />
-      <div className={styles.drawer} role="dialog" aria-modal="true" aria-label={t('assist.history')}>
-        <div className={styles.drawerHead}>
-          <span>{t('assist.history')}</span>
-          <button type="button" ref={closeRef} className={styles.close} aria-label={t('assist.closeHistory')} onClick={onClose}>
-            <svg {...icon}>
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-        </div>
+      <div ref={drawerRef} tabIndex={-1} className={styles.drawer} role="dialog" aria-modal="true" aria-label={t('assist.history')}>
         {children}
       </div>
     </div>
@@ -82,6 +90,8 @@ export function HistoryPanel({
   onNew,
   onDelete,
   newDisabled,
+  onClose,
+  closeKind,
 }: {
   chats: ChatRecord[]
   activeId: string
@@ -89,6 +99,9 @@ export function HistoryPanel({
   onNew: () => void
   onDelete: (id: string) => void
   newDisabled: boolean
+  /** Закрыть панель: на узком экране крестик, на широком «скрыть колонку». */
+  onClose: () => void
+  closeKind: 'close' | 'collapse'
 }) {
   const { t } = useI18n()
   const [confirmId, setConfirmId] = useState<string | null>(null)
@@ -96,10 +109,23 @@ export function HistoryPanel({
 
   return (
     <div className={styles.panel}>
-      <Button variant="secondary" size="lg" className={styles.newChat} onClick={onNew} disabled={newDisabled}>
-        <PlusIcon />
+      <div className={styles.head}>
+        <span className={styles.headTitle}>{t('assist.history')}</span>
+        <button
+          type="button"
+          className={styles.close}
+          aria-label={t(closeKind === 'close' ? 'assist.closeHistory' : 'assist.hideHistory')}
+          title={t(closeKind === 'close' ? 'assist.closeHistory' : 'assist.hideHistory')}
+          onClick={onClose}
+        >
+          {closeKind === 'close' ? <CloseIcon /> : <CollapseIcon />}
+        </button>
+      </div>
+
+      <button type="button" className={styles.newChat} onClick={onNew} disabled={newDisabled}>
+        <PlusBadge />
         {t('assist.newChat')}
-      </Button>
+      </button>
 
       {groups.length === 0 ? (
         <p className={styles.empty}>{t('assist.historyEmpty')}</p>
