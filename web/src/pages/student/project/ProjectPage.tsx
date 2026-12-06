@@ -134,7 +134,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
               !desktop && <Card padding="lg"><p className={styles.muted}>{t('ai.emptyText')}</p></Card>
             ))}
           {show('history') && <ScoreHistory items={ev.items} />}
-          {show('comments') && <CommentsCard comments={comments.data ?? []} users={allUsers} onReply={reply} />}
+          {show('comments') && <CommentsCard comments={comments.data ?? []} users={allUsers} onReply={reply} draftKey={projectId} />}
           {show('description') && <ProjectInfo project={p} />}
         </div>
         </SurfaceProvider>

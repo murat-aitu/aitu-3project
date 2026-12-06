@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useViewState } from '../../../hooks/useViewState'
 import type { Comment, ExpertReview, User } from '../../../domain/types'
 import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
@@ -29,14 +30,17 @@ export function CommentsCard({
   comments,
   users,
   onReply,
+  draftKey,
 }: {
   comments: Comment[]
   users: User[]
   onReply?: (text: string) => Promise<void>
+  /** Ключ черновика: набранный текст переживает уход в другую вкладку навигации. */
+  draftKey: string
 }) {
   const { t } = useI18n()
   const date = useFormatDate()
-  const [text, setText] = useState('')
+  const [text, setText] = useViewState<string>(`comment-draft:${draftKey}`, '')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 

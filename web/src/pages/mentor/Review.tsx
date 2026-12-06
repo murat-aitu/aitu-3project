@@ -127,7 +127,7 @@ export default function Review({ projectId }: { projectId: string }) {
               onDone={review.reload}
             />
           )}
-          <CommentsCard comments={comments.data ?? []} users={allUsers} />
+          <CommentsCard comments={comments.data ?? []} users={allUsers} draftKey={projectId} />
           <CommentForm projectId={projectId} authorId={user?.id ?? ''} onDone={comments.reload} />
         </div>
         </SurfaceProvider>
