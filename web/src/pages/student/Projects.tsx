@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useAuth } from '../../auth'
 import { STAGES, stageKey } from '../../domain/labels'
 import type { Project, Stage } from '../../domain/types'
+import { cacheSet } from '../../hooks/cache'
+import { evaluationsCacheKey, sortEvaluations } from '../../hooks/useEvaluations'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
 import type { TranslationKey } from '../../i18n/ru'
-import { listMyProjects } from '../../api'
+import { listEvaluations, listMyProjects } from '../../api'
 import { useTransitionReady } from '../../router/viewTransition'
 import { Button, ButtonLink, Card, PillTabs, Skeleton, type PillTab } from '../../ui'
 import { ProjectCard } from './ProjectCard'
@@ -37,14 +39,27 @@ function EmptyArt() {
   )
 }
 
+/** Пока студент смотрит список, подгружаем проекты и их оценки: экран проекта откроется сразу с данными. */
+function prefetchProjects(list: Project[]): Project[] {
+  for (const p of list) {
+    cacheSet(`project:${p.id}`, p)
+    listEvaluations(p.id).then(
+      (ev) => cacheSet(evaluationsCacheKey(p.id), sortEvaluations(ev)),
+      () => {},
+    )
+  }
+  return list
+}
+
 export default function Projects() {
   const { t } = useI18n()
   const { user } = useAuth()
   const [filter, setFilter] = useState<Filter>('ALL')
   const [hour] = useState(() => new Date().getHours())
   const { data, loading, error, reload } = useLoad(
-    () => listMyProjects(user?.id ?? ''),
+    () => listMyProjects(user?.id ?? '').then(prefetchProjects),
     user?.id ?? '',
+    `projects:${user?.id ?? ''}`,
   )
 
   // Возврат с экрана проекта ждёт список, чтобы балл и название перетекли обратно

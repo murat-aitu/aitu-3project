@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { cacheGet, cacheSet } from './cache'
 
 export interface Loaded<T> {
   data: T | null
@@ -14,8 +15,9 @@ interface Result<T> {
   error: boolean
 }
 
-/** Загружает данные при монтировании и при смене `key`; `reload` повторяет запрос. */
-export function useLoad<T>(load: () => Promise<T>, key: string): Loaded<T> {
+/** Загружает данные при монтировании и при смене `key`; `reload` повторяет запрос.
+ *  С `cacheKey` экран сразу показывает прошлые данные и обновляет их в фоне. */
+export function useLoad<T>(load: () => Promise<T>, key: string, cacheKey?: string): Loaded<T> {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<Result<T> | null>(null)
   const tag = `${key}#${attempt}`
@@ -23,7 +25,10 @@ export function useLoad<T>(load: () => Promise<T>, key: string): Loaded<T> {
   useEffect(() => {
     let cancelled = false
     load().then(
-      (data) => !cancelled && setResult({ tag, data, error: false }),
+      (data) => {
+        if (cacheKey) cacheSet(cacheKey, data)
+        if (!cancelled) setResult({ tag, data, error: false })
+      },
       () => !cancelled && setResult({ tag, data: null, error: true }),
     )
     return () => {
@@ -36,9 +41,10 @@ export function useLoad<T>(load: () => Promise<T>, key: string): Loaded<T> {
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
   // Результат чужого запроса (прошлый key или попытка) считается «ещё грузится».
   const current = result?.tag === tag ? result : null
+  const cached = current === null && cacheKey ? cacheGet<T>(cacheKey) : undefined
   return {
-    data: current?.data ?? null,
-    loading: current === null,
+    data: current?.data ?? cached ?? null,
+    loading: current === null && cached === undefined,
     error: current?.error ?? false,
     reload,
   }

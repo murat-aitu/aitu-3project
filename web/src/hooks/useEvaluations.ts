@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Evaluation } from '../domain/types'
 import { getEvaluation, listEvaluations, startEvaluation } from '../api'
+import { cacheGet, cacheSet } from './cache'
 
 const POLL_MS = 2000
+
+export const evaluationsCacheKey = (projectId: string) => `evals:${projectId}`
+export const sortEvaluations = (list: Evaluation[]) => [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 
 export interface Evaluations {
   /** От старых к новым. */
@@ -26,8 +30,9 @@ export interface Evaluations {
  * пока оценка в состоянии PENDING. Опрос останавливается при уходе со страницы.
  */
 export function useEvaluations(projectId: string): Evaluations {
-  const [items, setItems] = useState<Evaluation[]>([])
-  const [loading, setLoading] = useState(true)
+  const cached = cacheGet<Evaluation[]>(evaluationsCacheKey(projectId))
+  const [items, setItems] = useState<Evaluation[]>(cached ?? [])
+  const [loading, setLoading] = useState(cached === undefined)
   const [loadError, setLoadError] = useState(false)
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState(false)
@@ -39,7 +44,9 @@ export function useEvaluations(projectId: string): Evaluations {
     listEvaluations(projectId).then(
       (list) => {
         if (cancelled) return
-        setItems([...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt)))
+        const sorted = sortEvaluations(list)
+        cacheSet(evaluationsCacheKey(projectId), sorted)
+        setItems(sorted)
         setLoadError(false)
         setLoading(false)
       },

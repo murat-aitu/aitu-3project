@@ -30,7 +30,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const desktop = useMedia('(min-width: 1000px)')
   const [tab, setTab] = useState<Tab>('overview')
   const [patch, setPatch] = useState<Project | null>(null)
-  const project = useLoad(() => getProject(projectId), projectId)
+  const project = useLoad(() => getProject(projectId), projectId, `project:${projectId}`)
   const ev = useEvaluations(projectId)
   const comments = useLoad(() => listComments(projectId), projectId)
   const review = useLoad(() => getExpertReview(projectId), projectId)
