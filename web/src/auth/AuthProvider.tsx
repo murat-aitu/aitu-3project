@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { resetNavMemory } from '../router/hash'
 import { hasStoredSession, login as sessionLogin, logout as sessionLogout, restore } from '../api/session'
 import type { DemoRole, User } from '../domain/types'
 import { AuthContext, type Auth } from './context'
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const logout = useCallback(() => {
+    resetNavMemory()
     sessionLogout()
     setUser(null)
   }, [])

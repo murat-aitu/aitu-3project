@@ -10,7 +10,7 @@ import { useI18n } from '../../../i18n'
 import { addComment, getExpertReview, getProject, listComments, listDemoUsers } from '../../../api'
 import { useTransitionReady } from '../../../router/viewTransition'
 import { ButtonLink, Card, PillTabs, Skeleton, Stepper, SurfaceProvider, type PillTab } from '../../../ui'
-import { ActionsBar, ActionsPanel } from './Actions'
+import { ActionsList, ActionsPanel } from './Actions'
 import { CriteriaList } from './CriteriaList'
 import { CommentsCard, ExpertReviewCard } from './Discussion'
 import { Hero } from './Hero'
@@ -118,6 +118,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
                 />
               )}
               <Hero project={p} ev={ev} />
+              {!desktop && <ActionsList project={p} ev={ev} />}
             </>
           )}
           {show('track') && <Track project={p} onChange={setPatch} />}
@@ -140,7 +141,6 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
         )}
       </div>
 
-      {!desktop && <ActionsBar project={p} ev={ev} />}
     </div>
   )
 }

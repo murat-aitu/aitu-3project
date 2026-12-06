@@ -5,6 +5,7 @@ import type { TranslationKey } from '../i18n/ru'
 import { Avatar, Logo } from '../ui'
 import { ChartIcon, QueueIcon, ShowcaseIcon, UserIcon } from './icons'
 import styles from './MentorShell.module.css'
+import { sectionTarget } from '../router/hash'
 
 type Item = { path: string; label: TranslationKey; icon: ReactNode }
 
@@ -59,7 +60,7 @@ export function MentorShell({
               path.startsWith(`${to}/`) ||
               (to === '/mentor/queue' && path.startsWith('/mentor/review/'))
             return (
-              <a key={to} href={`#${to}`} className={styles.item} aria-current={active ? 'page' : undefined}>
+              <a key={to} href={`#${sectionTarget(to, path)}`} className={styles.item} aria-current={active ? 'page' : undefined}>
                 <span className={styles.icon}>{icon}</span>
                 <span>{t(label)}</span>
               </a>

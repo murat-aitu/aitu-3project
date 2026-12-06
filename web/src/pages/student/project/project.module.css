@@ -211,8 +211,8 @@
 
 /* ---------- композиция ---------- */
 .pageMobile {
-  /* место под нижнюю панель действий */
-  padding-bottom: 112px;
+  /* место под нижнюю навигацию */
+  padding-bottom: var(--space-8);
 }
 
 .layout {
@@ -968,35 +968,6 @@ li:first-child > .historyRow {
   width: 100%;
 }
 
-.actionsBar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(64px + env(safe-area-inset-bottom));
-  z-index: 9;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border-top: 1px solid var(--color-border);
-  /* Своя группа перехода: панель не гаснет и не сдвигается вместе со всей страницей */
-  view-transition-name: student-actions;
-}
-
-.actionsRow {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 0.8fr;
-  gap: var(--space-2);
-}
-
-.actionsRow > button {
-  min-height: var(--tap-min);
-  padding-inline: var(--space-2);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .progressFill {
     animation: none;
@@ -1234,4 +1205,81 @@ li:first-child > .historyRow {
 }
 .summary_high {
   background: var(--score-high);
+}
+
+/* Что дальше (телефон): строки с линиями, главное действие синим */
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.nextList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.nextList > li {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.nextRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-spring);
+}
+
+.nextRow:active:not(:disabled) {
+  transform: scale(var(--press-scale, 0.97));
+}
+
+.nextRow:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-md);
+}
+
+.nextRow:disabled {
+  cursor: default;
+  color: var(--color-text-muted);
+}
+
+.nextRow svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.nextText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nextText strong {
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.nextText span {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.nextText .nextMain {
+  color: var(--color-primary);
 }

@@ -5,6 +5,7 @@ import type { TranslationKey } from '../i18n/ru'
 import { Avatar, Logo } from '../ui'
 import { BellIcon, ProjectsIcon, UserIcon } from './icons'
 import styles from './StudentShell.module.css'
+import { sectionTarget } from '../router/hash'
 
 const ITEMS: Array<{ path: string; label: TranslationKey; icon: ReactNode }> = [
   { path: '/student/projects', label: 'nav.projects', icon: <ProjectsIcon /> },
@@ -36,7 +37,7 @@ export function StudentShell({ path, wide, children }: { path: string; wide?: 'l
           return (
             <a
               key={to}
-              href={`#${to}`}
+              href={`#${sectionTarget(to, path)}`}
               className={styles.item}
               aria-current={active ? 'page' : undefined}
             >

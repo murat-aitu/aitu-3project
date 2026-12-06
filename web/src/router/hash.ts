@@ -16,19 +16,42 @@ if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'm
 
 const depth = (p: string) => p.split('/').filter(Boolean).length
 
+/** Раздел нижней навигации: «/student/projects/p-1/pitch» это раздел «/student/projects». */
+export function sectionOf(path: string): string {
+  if (path.startsWith('/mentor/review/')) return '/mentor/queue'
+  return '/' + path.split('/').filter(Boolean).slice(0, 2).join('/')
+}
+
+/** Последний открытый экран каждого раздела: возврат во вкладку приводит туда, где вы были. */
+const sectionMemory = new Map<string, string>()
+
+/** Адрес для вкладки: из другого раздела ведёт на последний экран этого раздела, с него самого на корень раздела. */
+export function sectionTarget(root: string, current: string): string {
+  if (sectionOf(current) === root) return root
+  return sectionMemory.get(root) ?? root
+}
+
+/** Забыть пройденное (смена пользователя). */
+export function resetNavMemory(): void {
+  sectionMemory.clear()
+  scrolls.clear()
+}
+
 export function usePath(): string {
   const [path, setPath] = useState(currentPath)
   useEffect(() => {
     let last = currentPath()
+    sectionMemory.set(sectionOf(last), last)
     const on = () => {
       const next = currentPath()
       // Повторное событие с тем же адресом не анимируем
       if (next === last) return
       scrolls.set(last, window.scrollY)
-      // Прежнее место возвращаем только при шаге «наверх» (из проекта в список);
-      // вход на экран всегда с начала, даже если его уже прокручивали раньше
-      const restore = depth(next) < depth(last) ? scrolls.get(next) ?? 0 : 0
+      // Прежнее место возвращаем при шаге «наверх» (из проекта в список) и при возврате в раздел через вкладку;
+      // вход глубже всегда с начала, даже если экран уже прокручивали
+      const restore = depth(next) < depth(last) || sectionOf(next) !== sectionOf(last) ? scrolls.get(next) ?? 0 : 0
       last = next
+      sectionMemory.set(sectionOf(next), next)
       // navigate(replace) шлёт событие синхронно, иногда из эффекта React:
       // flushSync там запрещён, поэтому переход начинаем в микрозадаче.
       // Прокрутку ставим внутри перехода: новый экран открывается с начала (или с прежнего места при возврате).
