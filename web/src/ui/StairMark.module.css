@@ -1,0 +1,19 @@
+/* Ступени вырастают снизу одна за другой, на пружине */
+.rise .step {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: step-rise 700ms var(--ease-spring) both;
+  animation-delay: calc(120ms + var(--i) * 90ms);
+}
+
+@keyframes step-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise .step {
+    animation: none;
+  }
+}

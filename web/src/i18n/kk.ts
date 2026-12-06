@@ -18,7 +18,6 @@ export const kk: Record<TranslationKey, string> = {
   'color.primary': 'Негізгі көк',
   'color.primaryDark': 'Қою көк',
   'color.primarySoft': 'Ашық көк',
-  'color.accent': 'Янтарь түсі',
   'color.bg': 'Фон',
   'color.border': 'Жиек',
   'color.text': 'Мәтін',

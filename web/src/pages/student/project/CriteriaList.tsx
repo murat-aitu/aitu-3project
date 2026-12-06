@@ -54,7 +54,7 @@ export function CriteriaList({ evaluation, previous }: { evaluation: Evaluation;
               <div className={styles.criterionHead}>
                 <span className={styles.criterionName}>
                   {t(`crit.${c.key}` as TranslationKey)}
-                  {c.key === weakest && <Badge tone="warning">{t('crit.weak')}</Badge>}
+                  {c.key === weakest && <Badge tone="info">{t('crit.weak')}</Badge>}
                   {c.key === strongest && <Badge tone="success">{t('crit.strong')}</Badge>}
                 </span>
                 <span className={styles.criterionNum}>

@@ -24,28 +24,29 @@
 
 .track {
   grid-area: track;
-  height: 10px;
-  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
-  background: var(--color-primary-soft);
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-tint);
   overflow: hidden;
 }
 
 .fill {
   display: block;
   height: 100%;
-  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
-  transition: width 600ms var(--ease);
+  transition: width 900ms var(--ease-spring);
 }
 
 .row:hover .fill {
-  background: var(--color-primary-dark);
+  background: var(--color-primary-hover);
 }
 
 .value {
   grid-area: value;
   text-align: right;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-weight: 400;
 }
 
 .note {

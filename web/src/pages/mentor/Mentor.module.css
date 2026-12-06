@@ -1,17 +1,39 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 
-.page h1 {
-  font-size: var(--text-xl);
+/* ---------- очередь ---------- */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--space-4);
+.title {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* Показатель строкой: крупная тонкая цифра и подпись, без плитки */
+.metric {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.metric b {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-2xl);
+  line-height: 1;
+  color: var(--color-text);
 }
 
 .muted {
@@ -29,42 +51,57 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .rows {
   list-style: none;
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--color-border);
 }
 
-.row + .row {
-  border-top: 1px solid var(--color-border);
+.row {
+  border-bottom: 1px solid var(--color-border);
 }
 
 .rowLink {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto 104px 88px;
+  grid-template-columns: minmax(0, 1fr) auto 88px auto;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-6);
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-3);
+  margin: 0 calc(var(--space-3) * -1);
   color: inherit;
   text-decoration: none;
   border-radius: var(--radius-md);
+  transition:
+    background var(--duration-fast) var(--ease),
+    transform var(--duration-base) var(--ease-spring);
 }
 
 .rowLink:hover {
-  background: var(--color-primary-soft);
+  background: var(--color-tint);
+}
+
+.rowLink:active {
+  transform: scale(0.99);
 }
 
 .rowMain {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .rowTitle {
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  width: fit-content;
 }
 
 .rowMeta {
@@ -73,46 +110,78 @@
 }
 
 .rowScore {
-  white-space: nowrap;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1;
 }
 
-.rowOpen {
+.rowScore b {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-2xl);
+  color: var(--color-text);
+}
+
+.rowScore small {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.rowEnd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.chev {
+  display: grid;
+  color: var(--color-text-muted);
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.rowLink:hover .chev {
+  transform: translateX(3px);
   color: var(--color-primary);
-  font-weight: 600;
-  text-align: right;
 }
 
 @media (max-width: 760px) {
   .rowLink {
     grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3);
   }
   .rowMain {
     grid-column: 1 / -1;
   }
-  .rowLink > :nth-child(2) {
-    justify-self: start;
-  }
   .rowScore {
-    text-align: left;
+    align-items: flex-start;
+  }
+  .rowEnd {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .chev {
+    display: none;
   }
 }
 
+/* ---------- экран оценки ---------- */
 .review {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-8);
   align-items: start;
 }
 
 @media (min-width: 1100px) {
   .review {
     grid-template-columns: minmax(0, 1fr) 380px;
+    gap: var(--space-16);
   }
   .side {
     position: sticky;
-    top: var(--space-4);
+    top: var(--space-8);
   }
 }
 
@@ -120,8 +189,14 @@
 .side {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-8);
   min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .main {
+    gap: var(--space-12);
+  }
 }
 
 .form {
@@ -130,9 +205,9 @@
   gap: var(--space-4);
 }
 
-.form h2,
-.commentForm h3 {
-  font-size: var(--text-lg);
+.form h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
 }
 
 .commentForm {

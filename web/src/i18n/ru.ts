@@ -16,7 +16,6 @@ export const ru = {
   'color.primary': 'Основной синий',
   'color.primaryDark': 'Синий тёмный',
   'color.primarySoft': 'Синий светлый',
-  'color.accent': 'Янтарный',
   'color.bg': 'Фон',
   'color.border': 'Граница',
   'color.text': 'Текст',

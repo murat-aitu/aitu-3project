@@ -3,12 +3,15 @@ import { directionKey, stageKey } from '../../domain/labels'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
+import { ChevronRightIcon } from '../../layout/icons'
 import { mentorQueue, type QueueItem } from '../../api'
-import { AvatarStack, Badge, Button, ButtonLink, Card, PillTabs, Skeleton, StatCard, type PillTab } from '../../ui'
+import { useTransitionReady } from '../../router/viewTransition'
+import { AvatarStack, Badge, Button, PillTabs, Skeleton, type PillTab } from '../../ui'
 import styles from './Mentor.module.css'
 
 type Tab = 'WAITING' | 'REVIEWED'
 
+/** Строка реестра очереди: суть слева, балл ИИ крупной тонкой цифрой справа. */
 function Row({ item }: { item: QueueItem }) {
   const { t } = useI18n()
   const date = useFormatDate()
@@ -17,22 +20,21 @@ function Row({ item }: { item: QueueItem }) {
     <li className={styles.row}>
       <a className={styles.rowLink} href={`#/mentor/review/${p.id}`}>
         <span className={styles.rowMain}>
-          <span className={styles.rowTitle}>{p.title}</span>
+          <span className={styles.rowTitle} style={{ viewTransitionName: `title-${p.id}` }}>{p.title}</span>
           <span className={styles.rowMeta}>
-            {t(directionKey(p.direction))} · {t('projects.version', { n: p.version })} ·{' '}
+            {t(directionKey(p.direction))}, {t(stageKey(p.stage))}, {t('projects.version', { n: p.version })},{' '}
             {t('projects.updated', { date: date(p.updatedAt) })}
           </span>
         </span>
-        <Badge tone="info">{t(stageKey(p.stage))}</Badge>
         <AvatarStack names={p.team.map((m) => m.fullName)} />
-        <span className={`${styles.rowScore} tabular`}>
-          {p.latestScore !== undefined ? `${t('mentor.queue.aiScore')} ${p.latestScore}` : t('mentor.queue.noAi')}
+        <span className={styles.rowScore}>
+          <b className="tabular">{p.latestScore ?? '—'}</b>
+          <small>{p.latestScore !== undefined ? t('projects.aiScoreSmall') : t('projects.noScoreShort')}</small>
         </span>
-        {review ? (
-          <Badge tone="success">{t('mentor.queue.reviewedBadge', { n: review.finalScore })}</Badge>
-        ) : (
-          <span className={styles.rowOpen}>{t('mentor.queue.open')}</span>
-        )}
+        <span className={styles.rowEnd}>
+          {review && <Badge tone="success">{t('mentor.queue.reviewedBadge', { n: review.finalScore })}</Badge>}
+          <span className={styles.chev} aria-hidden="true"><ChevronRightIcon /></span>
+        </span>
       </a>
     </li>
   )
@@ -43,6 +45,7 @@ export default function Queue() {
   const { t } = useI18n()
   const { data, loading, error, reload } = useLoad(mentorQueue, 'queue')
   const [tab, setTab] = useState<Tab>('WAITING')
+  useTransitionReady(!loading)
 
   const items = data ?? []
   const waiting = items.filter((i) => !i.review)
@@ -55,42 +58,42 @@ export default function Queue() {
 
   return (
     <div className={styles.page}>
-      <h1>{t('mentor.queue.title')}</h1>
+      <header className={styles.head}>
+        <h1 className={styles.title}>{t('mentor.queue.title')}</h1>
+        {!loading && !error && (
+          <p className={styles.metric}>
+            <b className="tabular">{waiting.length}</b>
+            <span>{t('mentor.queue.waiting')}</span>
+          </p>
+        )}
+      </header>
 
-      {!loading && !error && (
-        <div className={styles.stats}>
-          <StatCard label={t('mentor.queue.waiting')} value={waiting.length} />
-        </div>
-      )}
-
-      <PillTabs tabs={tabs} value={tab} onChange={setTab} aria-label={t('mentor.queue.filter')} />
+      <PillTabs tabs={tabs} value={tab} onChange={setTab} aria-label={t('mentor.queue.filter')} quiet />
 
       {loading ? (
-        <Card aria-busy="true" className={styles.skeletons}>
-          {[0, 1, 2].map((i) => <Skeleton key={i} height={44} radius={12} />)}
-        </Card>
+        <div aria-busy="true" className={styles.skeletons}>
+          {[0, 1, 2].map((i) => <Skeleton key={i} height={56} radius={10} />)}
+        </div>
       ) : error ? (
-        <Card padding="lg" className={styles.state}>
+        <div className={styles.state}>
           <p role="alert">{t('projects.loadError')}</p>
           <Button variant="secondary" onClick={reload}>{t('projects.retry')}</Button>
-        </Card>
+        </div>
       ) : shown.length === 0 ? (
-        <Card padding="lg" className={styles.state}>
+        <div className={styles.state}>
           <p className={styles.muted}>
             {tab === 'WAITING' ? t('mentor.queue.empty') : t('mentor.queue.emptyReviewed')}
           </p>
           {tab === 'REVIEWED' && waiting.length > 0 && (
-            <ButtonLink href="#/mentor/queue" variant="secondary" onClick={() => setTab('WAITING')}>
+            <Button variant="secondary" onClick={() => setTab('WAITING')}>
               {t('mentor.queue.tabWaiting')}
-            </ButtonLink>
+            </Button>
           )}
-        </Card>
+        </div>
       ) : (
-        <Card padding="none">
-          <ul className={styles.rows}>
-            {shown.map((i) => <Row key={i.project.id} item={i} />)}
-          </ul>
-        </Card>
+        <ul className={styles.rows}>
+          {shown.map((i) => <Row key={i.project.id} item={i} />)}
+        </ul>
       )}
     </div>
   )

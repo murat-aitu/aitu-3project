@@ -4,8 +4,8 @@ import type { Direction, Program, Project, Stage } from '../../domain/types'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
 import { showcase, toggleProgram } from '../../api'
-import { Badge, Button, Card, DirectionTile, PillTabs, Select, Skeleton, type PillTab } from '../../ui'
-import { badgeToneFor, scoreTone } from '../../ui/scoreTone'
+import { Badge, Button, DirectionTile, PillTabs, Select, Skeleton, type PillTab } from '../../ui'
+import { scoreTone } from '../../ui/scoreTone'
 import styles from './Management.module.css'
 
 type StageFilter = 'ALL' | Stage
@@ -98,7 +98,7 @@ export default function Showcase() {
 
   return (
     <div className={styles.page}>
-      <h1>{t('showcase.title')}</h1>
+      <h1 className={styles.title}>{t('showcase.title')}</h1>
 
       <div className={styles.filters} role="group" aria-label={t('showcase.filters')}>
         <Select
@@ -121,47 +121,53 @@ export default function Showcase() {
       </div>
 
       {loading ? (
-        <div className={styles.cards} aria-busy="true">
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} height={200} radius={20} />)}
+        <div className={styles.skeletons} aria-busy="true">
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} height={96} radius={10} />)}
         </div>
       ) : error ? (
-        <Card padding="lg" className={styles.state}>
+        <div className={styles.state}>
           <p role="alert">{t('mgmt.error')}</p>
           <Button variant="secondary" onClick={reload}>{t('projects.retry')}</Button>
-        </Card>
+        </div>
       ) : list.length === 0 ? (
-        <Card padding="lg"><p className={styles.muted}>{t('showcase.empty')}</p></Card>
+        <div className={styles.state}><p className={styles.muted}>{t('showcase.empty')}</p></div>
       ) : (
         <>
           <p className={styles.muted} aria-live="polite">{t('showcase.found', { n: list.length })}</p>
-          <div className={styles.cards}>
+          <ul className={styles.registry}>
             {list.map((p) => (
-              <Card as="article" key={p.id} className={styles.projectCard}>
-                <div className={styles.cardHead}>
-                  <DirectionTile direction={p.direction} size={44} />
-                  <div className={styles.cardTitle}>
-                    <h2>{p.title}</h2>
-                    <p className={styles.muted}>{t(directionKey(p.direction))} · {p.school ?? '—'}</p>
-                  </div>
-                </div>
-                <p className={styles.problem}>{p.problem}</p>
-                <div className={styles.badges}>
-                  <Badge tone="info">{t(stageKey(p.stage))}</Badge>
-                  {p.latestScore !== undefined ? (
-                    <Badge tone={badgeToneFor(scoreTone(p.latestScore))} className="tabular">
-                      {t('projects.score')} {p.latestScore}
-                    </Badge>
-                  ) : (
-                    <Badge tone="neutral">{t('showcase.noScore')}</Badge>
+              <li key={p.id} className={styles.entry}>
+                <DirectionTile direction={p.direction} size={40} />
+                <div className={styles.entryMain}>
+                  <h2 className={styles.entryTitle}>{p.title}</h2>
+                  <p className={styles.muted}>
+                    {t(directionKey(p.direction))}, {t(stageKey(p.stage))}{p.school ? `, ${p.school}` : ''}
+                  </p>
+                  <p className={styles.problem}>{p.problem}</p>
+                  {(p.selectedPrograms ?? []).length > 0 && (
+                    <div className={styles.badges}>
+                      {(p.selectedPrograms ?? []).map((pr) => (
+                        <Badge key={pr} tone="success">{t(programKey(pr))}</Badge>
+                      ))}
+                    </div>
                   )}
-                  {(p.selectedPrograms ?? []).map((pr) => (
-                    <Badge key={pr} tone="success">{t(programKey(pr))}</Badge>
-                  ))}
                 </div>
-                <Button variant="secondary" onClick={() => setEditing(p.id)}>{t('showcase.select')}</Button>
-              </Card>
+                <div
+                  className={styles.entryScore}
+                  role="img"
+                  aria-label={p.latestScore !== undefined ? `${t('projects.score')}: ${p.latestScore} / 100` : t('showcase.noScore')}
+                >
+                  <b className="tabular">{p.latestScore ?? '—'}</b>
+                  {p.latestScore !== undefined && (
+                    <i className={`${styles.tone} ${styles[scoreTone(p.latestScore)]}`} style={{ width: `${p.latestScore}%` }} />
+                  )}
+                </div>
+                <Button variant="secondary" className={styles.entryAction} onClick={() => setEditing(p.id)}>
+                  {t('showcase.select')}
+                </Button>
+              </li>
             ))}
-          </div>
+          </ul>
           <p className={styles.muted}>{t('showcase.note')}</p>
         </>
       )}

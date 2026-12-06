@@ -2,7 +2,7 @@ import { useAuth } from '../auth'
 import type { Role } from '../domain/types'
 import { useI18n } from '../i18n'
 import type { TranslationKey } from '../i18n/ru'
-import { Avatar, Button, Card, LangSwitch } from '../ui'
+import { Avatar, LangSwitch } from '../ui'
 import styles from './Profile.module.css'
 
 const ROLE_KEY: Partial<Record<Role, TranslationKey>> = {
@@ -11,7 +11,7 @@ const ROLE_KEY: Partial<Record<Role, TranslationKey>> = {
   MANAGEMENT: 'login.roleManagement',
 }
 
-/** Профиль: общий для всех ролей. Имя, роль, школа и курс (если есть), язык, выход. */
+/** Профиль: общий для всех ролей. Как экран настроек iOS: человек сверху, ниже строки настроек. */
 export default function Profile() {
   const { t } = useI18n()
   const { user, logout } = useAuth()
@@ -25,22 +25,26 @@ export default function Profile() {
 
   return (
     <div className={styles.page}>
-      <h1>{t('nav.profile')}</h1>
-      <Card padding="lg" className={styles.profileCard}>
+      <h1 className={styles.title}>{t('nav.profile')}</h1>
+
+      <section className={styles.person}>
         <Avatar name={user.fullName} size="lg" />
-        <div>
+        <div className={styles.personText}>
           <p className={styles.name}>{user.fullName}</p>
-          <p className={styles.muted}>{details.join(' · ')}</p>
+          <p className={styles.muted}>{details.join(', ')}</p>
           <p className={styles.muted}>{user.email}</p>
         </div>
-      </Card>
+      </section>
 
-      <Card padding="lg" className={styles.row}>
-        <span>{t('lang.label')}</span>
-        <LangSwitch />
-      </Card>
-
-      <Button variant="secondary" onClick={logout}>{t('home.logout')}</Button>
+      <ul className={styles.settings}>
+        <li className={styles.row}>
+          <span>{t('lang.label')}</span>
+          <LangSwitch />
+        </li>
+        <li className={styles.row}>
+          <button type="button" className={styles.logout} onClick={logout}>{t('home.logout')}</button>
+        </li>
+      </ul>
     </div>
   )
 }

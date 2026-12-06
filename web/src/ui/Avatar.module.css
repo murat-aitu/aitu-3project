@@ -5,7 +5,7 @@
   flex: none;
   border-radius: 50%;
   font-family: var(--font-display);
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .sm {
@@ -24,21 +24,22 @@
   font-size: var(--text-lg);
 }
 
+/* Только холодные оттенки в пределах бело-синей палитры */
 .t0 {
-  background: #dbe6fa;
-  color: #142f66;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 .t1 {
-  background: #fdf0dc;
-  color: #8a5a06;
+  background: var(--cat-industry-bg);
+  color: var(--cat-industry-fg);
 }
 .t2 {
-  background: #dff1f1;
-  color: #135a5a;
+  background: var(--cat-health-bg);
+  color: var(--cat-health-fg);
 }
 .t3 {
-  background: #e7e6f6;
-  color: #3a3a7a;
+  background: var(--cat-fintech-bg);
+  color: var(--cat-fintech-fg);
 }
 
 .more {

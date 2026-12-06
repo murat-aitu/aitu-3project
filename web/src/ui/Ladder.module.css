@@ -18,7 +18,7 @@
 }
 
 .done {
-  background: color-mix(in srgb, var(--color-primary) 40%, #fff);
+  background: color-mix(in srgb, var(--color-primary) 40%, var(--color-surface));
 }
 
 .now {

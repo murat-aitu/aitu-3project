@@ -6,7 +6,7 @@
 
 .label {
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .control {
@@ -15,7 +15,7 @@
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font-size: var(--text-md); /* 16px: iOS не приближает страницу при фокусе */
   transition:
     border-color var(--duration-fast) var(--ease),
@@ -23,15 +23,17 @@
 }
 
 .control::placeholder {
-  color: #66758e;
+  color: var(--color-text-muted);
 }
 
 .control:hover {
-  border-color: #c3cfe0;
+  border-color: color-mix(in srgb, var(--color-text) 22%, var(--color-surface));
 }
 
+/* Фокус: синяя граница и мягкий ореол, как у полей iOS/macOS */
 .control:focus-visible {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
 }
 
 .textarea {

@@ -17,7 +17,6 @@ export const en: Record<TranslationKey, string> = {
   'color.primary': 'Primary blue',
   'color.primaryDark': 'Dark blue',
   'color.primarySoft': 'Light blue',
-  'color.accent': 'Amber',
   'color.bg': 'Background',
   'color.border': 'Border',
   'color.text': 'Text',

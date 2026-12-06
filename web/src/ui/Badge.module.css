@@ -10,7 +10,7 @@
 }
 
 .neutral {
-  background: #eaeef5;
+  background: var(--color-tint);
   color: var(--color-text-muted);
 }
 .info {
@@ -23,7 +23,7 @@
 }
 .warning {
   background: var(--color-warning-soft);
-  color: var(--color-accent-text);
+  color: var(--color-warning-text);
 }
 .danger {
   background: var(--color-danger-soft);

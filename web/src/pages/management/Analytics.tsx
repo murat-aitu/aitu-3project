@@ -2,7 +2,7 @@ import { directionKey, STAGES, stageKey } from '../../domain/labels'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
 import { getAnalytics } from '../../api'
-import { BarList, Button, Card, Skeleton, StatCard } from '../../ui'
+import { BarList, Button, Skeleton, StatCard } from '../../ui'
 import styles from './Management.module.css'
 
 /** Аналитическая панель руководства: охват, этапы, школы, направления, распределение баллов. */
@@ -13,7 +13,7 @@ export default function Analytics() {
   if (loading) {
     return (
       <div className={styles.page} aria-busy="true">
-        <h1>{t('mgmt.analytics.title')}</h1>
+        <h1 className={styles.title}>{t('mgmt.analytics.title')}</h1>
         <div className={styles.kpis}>
           {[0, 1, 2, 3].map((i) => <Skeleton key={i} height={120} radius={16} />)}
         </div>
@@ -27,11 +27,11 @@ export default function Analytics() {
   if (error || !data) {
     return (
       <div className={styles.page}>
-        <h1>{t('mgmt.analytics.title')}</h1>
-        <Card padding="lg" className={styles.state}>
+        <h1 className={styles.title}>{t('mgmt.analytics.title')}</h1>
+        <div className={styles.state}>
           <p role="alert">{t('mgmt.error')}</p>
           <Button variant="secondary" onClick={reload}>{t('projects.retry')}</Button>
-        </Card>
+        </div>
       </div>
     )
   }
@@ -46,7 +46,7 @@ export default function Analytics() {
 
   return (
     <div className={styles.page}>
-      <h1>{t('mgmt.analytics.title')}</h1>
+      <h1 className={styles.title}>{t('mgmt.analytics.title')}</h1>
 
       <div className={styles.kpis}>
         <StatCard label={t('mgmt.kpi.projects')} value={data.projects} caption={t('mgmt.kpi.evaluated', { n: data.evaluated })} />
@@ -56,15 +56,15 @@ export default function Analytics() {
       </div>
 
       <div className={styles.grid}>
-        <Card padding="lg" className={styles.panel}>
+        <section className={styles.panel}>
           <h2>{t('mgmt.stages.title')}</h2>
           <BarList
             label={t('mgmt.stages.title')}
             items={STAGES.map((s) => ({ key: s, label: t(stageKey(s)), value: data.byStage[s] }))}
           />
-        </Card>
+        </section>
 
-        <Card padding="lg" className={styles.panel}>
+        <section className={styles.panel}>
           <h2>{t('mgmt.schools.title')}</h2>
           <BarList
             label={t('mgmt.schools.title')}
@@ -75,17 +75,17 @@ export default function Analytics() {
               note: s.avg === null ? t('mgmt.schools.noAvg') : t('mgmt.schools.avg', { n: s.avg }),
             }))}
           />
-        </Card>
+        </section>
 
-        <Card padding="lg" className={styles.panel}>
+        <section className={styles.panel}>
           <h2>{t('mgmt.directions.title')}</h2>
           <BarList
             label={t('mgmt.directions.title')}
             items={data.byDirection.map((d) => ({ key: d.direction, label: t(directionKey(d.direction)), value: d.count }))}
           />
-        </Card>
+        </section>
 
-        <Card padding="lg" className={styles.panel}>
+        <section className={styles.panel}>
           <h2>{t('mgmt.bands.title')}</h2>
           <div className={styles.segments} role="img" aria-label={segments.map((s) => `${s.label}: ${s.n}`).join(', ')}>
             {segments.map((s) =>
@@ -104,7 +104,7 @@ export default function Analytics() {
             ))}
           </ul>
           <p className={styles.muted}>{t('mgmt.bands.note')}</p>
-        </Card>
+        </section>
       </div>
     </div>
   )

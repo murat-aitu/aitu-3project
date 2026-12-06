@@ -37,13 +37,19 @@ export function MentorShell({
     <div className={styles.shell}>
       <header className={styles.top}>
         <Logo size={32} />
-        <span className={styles.brand}>{t('app.name')}</span>
+        <span className={styles.brandBlock}>
+          <span className={styles.brand}>{t('app.name')}</span>
+          <span className={styles.owner}>Astana IT University</span>
+        </span>
       </header>
 
       <nav className={styles.nav} aria-label={t('nav.label')}>
         <div className={styles.sideBrand} aria-hidden="true">
           <Logo size={36} />
-          <span className={styles.brand}>{t('app.name')}</span>
+          <span className={styles.brandBlock}>
+            <span className={styles.brand}>{t('app.name')}</span>
+            <span className={styles.owner}>Astana IT University</span>
+          </span>
         </div>
 
         <div className={styles.items} style={{ ['--cols' as string]: ITEMS[role].length }}>

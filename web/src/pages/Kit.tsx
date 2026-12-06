@@ -21,7 +21,6 @@ const SWATCHES: Array<[TranslationKey, string]> = [
   ['color.primary', '--color-primary'],
   ['color.primaryDark', '--color-primary-dark'],
   ['color.primarySoft', '--color-primary-soft'],
-  ['color.accent', '--color-accent'],
   ['color.bg', '--color-bg'],
   ['color.border', '--color-border'],
   ['color.text', '--color-text'],

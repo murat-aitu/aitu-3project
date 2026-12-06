@@ -1,36 +1,52 @@
 .page {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-8);
+  max-width: 640px;
 }
 
-.page > * {
-  max-width: 100%;
+.title {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
-.page h1 {
-  font-size: var(--text-xl);
-}
-
-.page > :global(div) {
-  width: 100%;
+@media (min-width: 768px) {
+  .title {
+    font-size: 2.75rem;
+  }
 }
 
 .muted {
   color: var(--color-text-muted);
 }
 
-.profileCard {
+.person {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .name {
   font-family: var(--font-display);
-  font-weight: 650;
-  font-size: var(--text-lg);
+  font-weight: 500;
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+/* Строки настроек с тонкими линиями, как в iOS */
+.settings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .row {
@@ -39,4 +55,22 @@
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
+  min-height: 60px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.logout {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-danger);
+  cursor: pointer;
+  min-height: var(--tap-min);
+}
+
+.logout:hover {
+  text-decoration: underline;
 }

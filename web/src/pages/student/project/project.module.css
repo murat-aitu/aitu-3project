@@ -145,7 +145,7 @@
 
 .noticeWarn {
   background: var(--color-warning-soft);
-  color: var(--color-accent-text);
+  color: var(--color-warning-text);
 }
 
 .heroActions {
@@ -608,7 +608,7 @@ g:focus-visible {
 }
 
 g:focus-visible > .point {
-  stroke: var(--color-accent);
+  stroke: var(--color-primary-dark);
   stroke-width: 3;
 }
 

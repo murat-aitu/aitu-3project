@@ -127,7 +127,7 @@
   fill: var(--color-primary);
 }
 .artSun {
-  fill: var(--color-accent);
+  fill: var(--color-primary);
 }
 .artLine {
   fill: none;

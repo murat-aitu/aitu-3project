@@ -13,10 +13,10 @@
 .stepper::after {
   content: '';
   position: absolute;
-  top: 15px;
+  top: 13px;
   left: calc(100% / 8);
-  height: 3px;
-  border-radius: 2px;
+  height: 2px;
+  border-radius: 1px;
 }
 
 .stepper::before {
@@ -27,7 +27,7 @@
 .stepper::after {
   width: calc((100% - 100% / 4) * var(--progress, 0) / 100);
   background: var(--color-primary);
-  transition: width 500ms var(--ease);
+  transition: width 900ms var(--ease-spring);
 }
 
 .step {
@@ -41,15 +41,15 @@
 }
 
 .dot {
-  width: 33px;
-  height: 33px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: var(--text-sm);
-  font-weight: 650;
+  font-size: var(--text-caption);
+  font-weight: 500;
   background: var(--color-surface);
-  border: 2px solid var(--color-border);
+  border: 1.5px solid var(--color-border);
   color: var(--color-text-muted);
 }
 
@@ -73,7 +73,7 @@
 
 .current .label {
   color: var(--color-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -21,7 +21,10 @@ export function StudentShell({ path, wide, children }: { path: string; wide?: 'l
     <div className={styles.shell}>
       <header className={styles.top} data-noprint>
         <Logo size={32} />
-        <span className={styles.brand}>{t('app.name')}</span>
+        <span className={styles.brandBlock}>
+          <span className={styles.brand}>{t('app.name')}</span>
+          <span className={styles.owner}>Astana IT University</span>
+        </span>
       </header>
 
       <nav className={styles.nav} aria-label={t('nav.label')} data-noprint>

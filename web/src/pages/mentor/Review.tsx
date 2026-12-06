@@ -13,7 +13,8 @@ import {
   listEvaluations,
   submitExpertReview,
 } from '../../api'
-import { Badge, Button, ButtonLink, Card, ScoreRing, Skeleton, TextArea, TextInput } from '../../ui'
+import { useTransitionReady } from '../../router/viewTransition'
+import { Badge, Button, ButtonLink, Card, ScoreRing, Skeleton, SurfaceProvider, TextArea, TextInput } from '../../ui'
 import { CriteriaList } from '../student/project/CriteriaList'
 import { RecList } from '../student/project/Hero'
 import { CommentsCard, ExpertReviewCard } from '../student/project/Discussion'
@@ -33,6 +34,8 @@ export default function Review({ projectId }: { projectId: string }) {
   const review = useLoad(() => getExpertReview(projectId), projectId)
   const comments = useLoad(() => listComments(projectId), projectId)
   const users = useLoad(() => listDemoUsers(), 'users')
+  // Переход из очереди ждёт проект и оценки, чтобы название успело перетечь
+  useTransitionReady(!proj.loading && !evals.loading)
 
   if (proj.loading) {
     return (
@@ -58,15 +61,16 @@ export default function Review({ projectId }: { projectId: string }) {
   return (
     <div className={project.page}>
       <a href="#/mentor/queue" className={project.back}>{t('mentor.review.back')}</a>
-      <header>
-        <h1 className={project.title}>{p.title}</h1>
+      <header className={project.header}>
+        <h1 className={project.title} style={{ viewTransitionName: `title-${p.id}` }}>{p.title}</h1>
         <p className={project.meta}>
-          <Badge tone="info">{t(stageKey(p.stage))}</Badge> {t(directionKey(p.direction))} ·{' '}
-          {t('projects.version', { n: p.version })} · {t('projects.updated', { date: date(p.updatedAt) })}
+          {t(directionKey(p.direction))}, {t(stageKey(p.stage))}, {t('projects.version', { n: p.version })},{' '}
+          {t('projects.updated', { date: date(p.updatedAt) })}
         </p>
       </header>
 
       <div className={styles.review}>
+        <SurfaceProvider value="section">
         <div className={styles.main}>
           <Card padding="lg" className={project.hero}>
             <div className={project.heroHead}>
@@ -101,7 +105,9 @@ export default function Review({ projectId }: { projectId: string }) {
           {latest && <CriteriaList evaluation={latest} />}
           <ProjectInfo project={p} readOnly />
         </div>
+        </SurfaceProvider>
 
+        <SurfaceProvider value="section">
         <div className={styles.side}>
           {review.loading ? (
             <Skeleton height={200} radius={16} />
@@ -124,6 +130,7 @@ export default function Review({ projectId }: { projectId: string }) {
           <CommentsCard comments={comments.data ?? []} users={allUsers} />
           <CommentForm projectId={projectId} authorId={user?.id ?? ''} onDone={comments.reload} />
         </div>
+        </SurfaceProvider>
       </div>
     </div>
   )
@@ -166,7 +173,7 @@ function ReviewForm({
   }
 
   return (
-    <Card padding="lg">
+    <Card padding="lg" surface="card">
       <form className={styles.form} onSubmit={submit} noValidate>
         <h2>{t('mentor.review.formTitle')}</h2>
         <TextArea
@@ -223,8 +230,7 @@ function CommentForm({
   }
 
   return (
-    <Card padding="lg">
-      <form className={styles.commentForm} onSubmit={submit}>
+    <form className={styles.commentForm} onSubmit={submit}>
         <TextArea
           label={t('comments.label')}
           placeholder={t('comments.placeholder')}
@@ -236,7 +242,6 @@ function CommentForm({
         <Button type="submit" variant="secondary" loading={busy} disabled={!text.trim()}>
           {t('comments.send')}
         </Button>
-      </form>
-    </Card>
+    </form>
   )
 }

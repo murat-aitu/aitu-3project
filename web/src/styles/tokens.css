@@ -15,29 +15,25 @@
   --color-primary-dark: #0e1a3f;
   --color-primary-soft: #eef0fd;
 
-  /* Цвет: градиент фирменной панели входа (чуть светлее основного синего) */
-  --color-brand-from: #16246a;
-  --color-brand-to: #0e1a3f;
-
-  /* Цвет: янтарный акцент (баллы, прогресс, важные числа) */
-  --color-accent: #f2b520;
-  --color-accent-soft: #fdf4d9;
-  --color-accent-text: #7a5600;
+  /* Золотого акцента нет (решение 2026-12-06): палитра только белая и синяя.
+     Цвет состояния появляется лишь там, где он несёт смысл. */
 
   /* Цвет: состояния */
   --color-success: #11705a;
   --color-success-soft: #e2f3ee;
   --color-danger: #b32d2d;
   --color-danger-soft: #fbe4e4;
-  --color-warning-soft: #fdf4d9;
+  /* предупреждение (оценка устарела, срок близко): приглушённый, не золотой */
+  --color-warning-soft: #fbf3e2;
+  --color-warning-text: #7a4e00;
 
   /* Цвет: плитки категорий (оттенки в пределах палитры) */
   --cat-education-bg: #eef0fd;
   --cat-education-fg: #2f43e0;
   --cat-health-bg: #dff1f1;
   --cat-health-fg: #135a5a;
-  --cat-fintech-bg: #fdf4d9;
-  --cat-fintech-fg: #7a5600;
+  --cat-fintech-bg: #e6eef9;
+  --cat-fintech-fg: #1d4e89;
   --cat-ecology-bg: #e2f3ee;
   --cat-ecology-fg: #11705a;
   --cat-industry-bg: #eceff5;
@@ -45,9 +41,10 @@
   --cat-ai-bg: #0e1a3f;
   --cat-ai-fg: #ffffff;
 
-  /* Цвет: смысл балла (0-49, 50-74, 75-100) и лёгкий фон плашек */
+  /* Цвет: смысл балла (0-49, 50-74, 75-100) и лёгкий фон плашек.
+     Средняя зона синяя: «в работе», без тревоги и без золота. */
   --score-low: #b32d2d;
-  --score-mid: #f2b520;
+  --score-mid: #2f43e0;
   --score-high: #11705a;
   --color-tint: #f4f6fd;
 

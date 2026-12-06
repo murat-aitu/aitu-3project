@@ -6,7 +6,7 @@ import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
 import { createProject, getProject, updateProject } from '../../api'
 import { navigate } from '../../router/hash'
-import { Button, ButtonLink, Card, Checkbox, Select, Skeleton, TextArea, TextInput } from '../../ui'
+import { Button, ButtonLink, Card, Checkbox, Select, Skeleton, SurfaceProvider, TextArea, TextInput } from '../../ui'
 import styles from './ProjectForm.module.css'
 
 const MIN_TEXT = 20
@@ -180,7 +180,9 @@ function FormBody({
 
   return (
     <form className={styles.page} onSubmit={onSubmit} noValidate>
-      <h1>{project ? t('form.titleEdit') : t('form.titleNew')}</h1>
+      <h1 className={styles.title}>{project ? t('form.titleEdit') : t('form.titleNew')}</h1>
+
+      <SurfaceProvider value="section">
 
       <Card padding="lg" className={styles.section}>
         <TextInput
@@ -284,6 +286,7 @@ function FormBody({
           + {t('team.add')}
         </Button>
       </Card>
+      </SurfaceProvider>
 
       <Checkbox
         label={t('form.investors')}

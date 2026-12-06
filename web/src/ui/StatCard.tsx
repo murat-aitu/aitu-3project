@@ -1,5 +1,4 @@
 import { Badge, type BadgeTone } from './Badge'
-import { Card } from './Card'
 import styles from './StatCard.module.css'
 
 interface Props {
@@ -11,10 +10,10 @@ interface Props {
   delta?: { text: string; tone: BadgeTone }
 }
 
-/** Карточка показателя: крупное число, подпись и изменение к прошлому значению. */
+/** Показатель: крупная тонкая цифра над тонкой линией, подпись и изменение. Без коробки (Bastau 2). */
 export function StatCard({ label, value, max, caption, delta }: Props) {
   return (
-    <Card as="article" className={styles.stat}>
+    <article className={styles.stat}>
       <h3 className={styles.label}>{label}</h3>
       <p className={styles.value}>
         <span className="tabular">{value}</span>
@@ -26,6 +25,6 @@ export function StatCard({ label, value, max, caption, delta }: Props) {
           {delta && <Badge tone={delta.tone}>{delta.text}</Badge>}
         </div>
       )}
-    </Card>
+    </article>
   )
 }

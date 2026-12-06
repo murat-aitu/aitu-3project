@@ -2,7 +2,7 @@ import { useAuth } from '../../auth'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
 import { getProject } from '../../api'
-import { Button, ButtonLink, Logo, Skeleton } from '../../ui'
+import { Button, ButtonLink, Logo, Skeleton, StairMark } from '../../ui'
 import styles from './Certificate.module.css'
 
 const LOCALES = { ru: 'ru-RU', kk: 'kk-KZ', en: 'en-GB' } as const
@@ -47,11 +47,16 @@ export default function Certificate({ projectId }: { projectId: string }) {
 
       <article className={styles.cert} aria-label={t('cert.title')}>
         <p className={styles.sample}>{t('cert.sample')}</p>
-        <Logo size={56} />
-        <p className={styles.issuer}>{t('cert.issuer')} · {t('app.name')}</p>
-        <h1>{t('cert.title')}</h1>
+        <header className={styles.issuer}>
+          <Logo size={40} />
+          <span>Astana IT University</span>
+        </header>
+
+        <StairMark size={72} rise className={styles.mark} />
+        <h1 className={styles.heading}>{t('cert.title')}</h1>
         <p className={styles.subtitle}>{t('cert.subtitle')}</p>
-        <p>{t('cert.confirms')}</p>
+
+        <p className={styles.confirms}>{t('cert.confirms')}</p>
         <p className={styles.project}>«{p.title}»</p>
         <ul className={styles.team}>
           {p.team.map((m) => (
@@ -61,8 +66,12 @@ export default function Certificate({ projectId }: { projectId: string }) {
             </li>
           ))}
         </ul>
-        <p>{t('cert.passed')}</p>
-        <p className={styles.date}>{t('cert.date', { date: issued })}</p>
+        <p className={styles.confirms}>{t('cert.passed')}</p>
+
+        <footer className={styles.foot}>
+          <span>{t('cert.date', { date: issued })}</span>
+          <span>{t('app.name')}</span>
+        </footer>
       </article>
     </div>
   )
