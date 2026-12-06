@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useViewState } from '../../../hooks/useViewState'
 import type { Project } from '../../../domain/types'
 import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
@@ -17,7 +17,9 @@ const LONG = 240
 
 function Block({ label, text }: { label: string; text: string }) {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [openState, setOpenState] = useViewState<'' | '1'>(`info-open:${label}`, '')
+  const open = openState === '1'
+  const setOpen = (v: boolean) => setOpenState(v ? '1' : '')
   const long = text.length > LONG
   return (
     <section className={styles.infoBlock}>

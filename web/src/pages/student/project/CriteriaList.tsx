@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useViewState } from '../../../hooks/useViewState'
 import type { Evaluation } from '../../../domain/types'
 import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
@@ -13,7 +14,7 @@ type View = 'bars' | 'radar'
 /** Все критерии в одном формате; самый слабый и самый сильный подписаны. Вид: полосы или радар. */
 export function CriteriaList({ evaluation, previous }: { evaluation: Evaluation; previous?: Evaluation | null }) {
   const { t } = useI18n()
-  const [view, setView] = useState<View>('bars')
+  const [view, setView] = useViewState<View>(`criteria-view:${evaluation.projectId}`, 'bars')
   const [shown, setShown] = useState(false)
   useEffect(() => {
     const id = requestAnimationFrame(() => setShown(true))
