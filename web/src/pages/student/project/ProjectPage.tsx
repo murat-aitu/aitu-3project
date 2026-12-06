@@ -21,16 +21,20 @@ import { ScoreSummary } from './ScoreSummary'
 import { Track } from './Track'
 import styles from './project.module.css'
 
-type Tab = 'overview' | 'track' | 'expertise' | 'history' | 'comments' | 'description'
-const TABS: Tab[] = ['overview', 'track', 'expertise', 'history', 'comments', 'description']
+type Tab = 'overview' | 'track' | 'expertise' | 'comments' | 'description'
+const TABS: Tab[] = ['overview', 'track', 'expertise', 'comments', 'description']
 
-/** Экран проекта студента. Десктоп: основной контент и липкая панель действий; телефон: табы и нижняя панель. */
+/** Экран проекта студента: пять вкладок. Десктоп: справа липкая панель действий; телефон: действия под баллом. */
 export default function ProjectPage({ projectId }: { projectId: string }) {
   const { t } = useI18n()
   const { user } = useAuth()
   const date = useFormatDate()
   const desktop = useMedia('(min-width: 1000px)')
-  const [tab, setTabState] = useState<Tab>(() => (getViewState(`tab:${projectId}`) as Tab | undefined) ?? 'overview')
+  const [tab, setTabState] = useState<Tab>(() => {
+    // Сохранённая вкладка могла остаться от прежнего набора (например, «История»)
+    const saved = getViewState(`tab:${projectId}`) as Tab | undefined
+    return saved && TABS.includes(saved) ? saved : 'overview'
+  })
   const setTab = (v: Tab) => {
     setTabState(v)
     setViewState(`tab:${projectId}`, v)
@@ -68,7 +72,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const allUsers = users.data ?? []
   const done = ev.items.filter((e) => e.status === 'DONE')
   const previous = done.length >= 2 ? done[done.length - 2] : null
-  const show = (name: Tab) => desktop || tab === name
+  const show = (name: Tab) => tab === name
 
   const tabs: PillTab<Tab>[] = TABS.map((value) => ({ value, label: t(`project.tab.${value}`) }))
 
@@ -92,25 +96,26 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
       {!desktop && <ScoreSummary ev={ev} />}
       {!desktop && tab === 'overview' && <ActionsTop project={p} ev={ev} />}
 
-      <Stepper
-        label={t('stepper.label')}
-        current={STAGES.indexOf(p.stage)}
-        steps={STAGES.map((s) => ({ key: s, label: t(stageKey(s)) }))}
-      />
-
-      {!desktop && (
-        <div className={styles.tabs}>
-          <PillTabs
-            tabs={tabs}
-            value={tab}
-            onChange={(v) => {
-              setTab(v)
-              window.scrollTo({ top: 0 })
-            }}
-            aria-label={t('project.tabs')}
-          />
-        </div>
+      {/* На телефоне шкала этапов живёт во вкладке «Трек», чтобы вкладки были на первом экране */}
+      {(desktop || tab === 'track') && (
+        <Stepper
+          label={t('stepper.label')}
+          current={STAGES.indexOf(p.stage)}
+          steps={STAGES.map((s) => ({ key: s, label: t(stageKey(s)) }))}
+        />
       )}
+
+      <div className={desktop ? styles.tabsWide : styles.tabs}>
+        <PillTabs
+          tabs={tabs}
+          value={tab}
+          onChange={(v) => {
+            setTab(v)
+            if (!desktop) window.scrollTo({ top: 0 })
+          }}
+          aria-label={t('project.tabs')}
+        />
+      </div>
 
       <div className={styles.layout}>
         <SurfaceProvider value="section">
@@ -127,13 +132,16 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
             </>
           )}
           {show('track') && <Track project={p} onChange={setPatch} />}
-          {show('expertise') &&
-            (ev.latestDone ? (
-              <CriteriaList evaluation={ev.latestDone} previous={previous} />
-            ) : (
-              !desktop && <Card padding="lg"><p className={styles.muted}>{t('ai.emptyText')}</p></Card>
-            ))}
-          {show('history') && <ScoreHistory items={ev.items} />}
+          {show('expertise') && (
+            <>
+              {ev.latestDone ? (
+                <CriteriaList evaluation={ev.latestDone} previous={previous} />
+              ) : (
+                <Card padding="lg"><p className={styles.muted}>{t('ai.emptyText')}</p></Card>
+              )}
+              <ScoreHistory items={ev.items} />
+            </>
+          )}
           {show('comments') && <CommentsCard comments={comments.data ?? []} users={allUsers} onReply={reply} draftKey={projectId} />}
           {show('description') && <ProjectInfo project={p} />}
         </div>
