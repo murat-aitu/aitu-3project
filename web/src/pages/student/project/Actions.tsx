@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { stageKey } from '../../../domain/labels'
 import { PITCH_MIN_SCORE } from '../../../domain/thresholds'
 import type { ExpertReview, Project } from '../../../domain/types'
 import type { Evaluations } from '../../../hooks/useEvaluations'
@@ -7,7 +6,6 @@ import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
 import { sendToMentor } from '../../../api'
 import { Badge, Button, ButtonLink, Card } from '../../../ui'
-import { badgeToneFor, scoreTone } from '../../../ui/scoreTone'
 import styles from './project.module.css'
 
 /** Действия над проектом: повторить экспертизу, отправить ментору, скачать питч. */
@@ -75,38 +73,34 @@ export function ActionsPanel({
   return (
     <Card padding="lg" className={styles.actionsPanel}>
       <h2 className={styles.h2}>{t('act.title')}</h2>
-      <dl className={styles.summary}>
-        <div><dt>{t('act.sumStage')}</dt><dd>{t(stageKey(project.stage))}</dd></div>
-        <div><dt>{t('act.sumVersion')}</dt><dd className="tabular">{project.version}</dd></div>
-        <div>
-          <dt>{t('act.sumAi')}</dt>
-          <dd>
-            {a.score !== undefined ? (
-              <Badge tone={badgeToneFor(scoreTone(a.score))} className="tabular">{a.score}</Badge>
-            ) : '—'}
-          </dd>
-        </div>
-        {review && (
+      {review && (
+        <dl className={styles.summary}>
           <div><dt>{t('act.sumMentor')}</dt><dd><Badge tone="success" className="tabular">{review.finalScore}</Badge></dd></div>
-        )}
-      </dl>
+        </dl>
+      )}
 
       <div className={styles.actionList}>
         <Button size="lg" loading={a.running} onClick={a.run}>
           {a.pending ? t('btn.aiRunning') : a.rerun ? t('ai.rerun') : t('ai.run')}
         </Button>
-        <Button variant="secondary" loading={a.sending} disabled={!a.canSend || !!a.sentAt} onClick={a.send}>
-          {t('act.sendMentor')}
-        </Button>
-        {!a.canSend && <p className={styles.caption}>{t('act.sendNeedsAi')}</p>}
-        {a.sentText && <p className={styles.caption} role="status">{a.sentText}</p>}
-        {a.sendError && <p role="alert" className={styles.noticeError}>{t('act.sendError')}</p>}
-        {a.pitchOk ? (
-          <ButtonLink href={a.pitchHref} variant="secondary">{t('act.pitch')}</ButtonLink>
+        {/* До первой оценки остальные действия закрыты: вместо двух серых кнопок одна строка */}
+        {!a.canSend ? (
+          <p className={styles.caption}>{t('act.afterAi')}</p>
         ) : (
           <>
-            <Button variant="secondary" disabled aria-describedby="pitch-hint">{t('act.pitch')}</Button>
-            <p id="pitch-hint" className={styles.caption}>{a.pitchHint}</p>
+            <Button variant="secondary" loading={a.sending} disabled={!!a.sentAt} onClick={a.send}>
+              {t('act.sendMentor')}
+            </Button>
+            {a.sentText && <p className={styles.caption} role="status">{a.sentText}</p>}
+            {a.sendError && <p role="alert" className={styles.noticeError}>{t('act.sendError')}</p>}
+            {a.pitchOk ? (
+              <ButtonLink href={a.pitchHref} variant="secondary">{t('act.pitch')}</ButtonLink>
+            ) : (
+              <>
+                <Button variant="secondary" disabled aria-describedby="pitch-hint">{t('act.pitch')}</Button>
+                <p id="pitch-hint" className={styles.caption}>{a.pitchHint}</p>
+              </>
+            )}
           </>
         )}
       </div>

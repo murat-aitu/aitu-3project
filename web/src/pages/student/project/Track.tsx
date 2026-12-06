@@ -57,7 +57,6 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
     <Card padding="lg" className={styles.block}>
       <div className={styles.heroHead}>
         <h2 className={styles.h2}>{t('track.title')}</h2>
-        <Badge tone="info">{t('track.stageOf', { n: current + 1, total: STAGES.length })}</Badge>
       </div>
 
       {completed && (
@@ -86,24 +85,20 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
                 {state === 'done' && <Badge tone="success">{t('track.done')}</Badge>}
                 {state === 'future' && (
                   <span className={styles.caption}>
-                    {t('track.itemsCount', { n: total })} · {t('track.planned', { date: date(deadline.toISOString()) })}
+                    {t('track.itemsCount', { n: total })}, {t('track.planned', { date: date(deadline.toISOString()) })}
                   </span>
                 )}
                 {state === 'current' && (
-                  <>
-                    <Badge tone="info">{t('track.current')}</Badge>
-                    <Badge tone={left < 0 ? 'danger' : left <= 7 ? 'warning' : 'neutral'}>
-                      {left < 0 ? t('track.overdue', { n: Math.abs(left) }) : t('track.daysLeft', { n: left })}
-                    </Badge>
-                  </>
+                  <Badge tone={left < 0 ? 'danger' : left <= 7 ? 'warning' : 'neutral'}>
+                    {left < 0 ? t('track.overdue', { n: Math.abs(left) }) : t('track.daysLeft', { n: left })}
+                  </Badge>
                 )}
               </div>
 
               {state === 'current' && (
                 <div className={styles.stageBody}>
                   <p className={styles.caption}>
-                    {t('track.deadline', { date: date(deadline.toISOString()) })} · {t('track.checklist')}:{' '}
-                    {t('track.progress', { done, total })}
+                    {t('track.deadline', { date: date(deadline.toISOString()) })}
                   </p>
                   <div className={styles.thresholdTrack} aria-hidden="true">
                     <span className={`${styles.thresholdFill} ${styles.high}`} style={{ width: `${(done / total) * 100}%` }} />

@@ -127,9 +127,7 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
                   {delta > 0 ? `+${delta}` : `−${Math.abs(delta)}`}
                 </Badge>
               )}
-              <p className={styles.caption}>
-                {t('ai.forVersion', { n: latestDone.projectVersion, date: date(latestDone.createdAt) })}
-              </p>
+              <p className={styles.caption}>{date(latestDone.createdAt)}</p>
             </div>
 
             {threshold !== undefined && nextStage ? (
