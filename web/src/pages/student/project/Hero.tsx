@@ -109,7 +109,10 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
       {latestDone ? (
         <div className={styles.heroBody}>
           <div className={styles.ringCol}>
-            <ScoreRing score={score} label={t('stat.aiScore')} />
+            {/* общий элемент с баллом строки «Мои проекты»: перетекает при переходе */}
+            <div style={{ viewTransitionName: `score-${project.id}` }}>
+              <ScoreRing score={score} label={t('stat.aiScore')} />
+            </div>
             <div className={styles.ringMeta}>
               {delta === null ? (
                 <Badge tone="info">{t('ai.first')}</Badge>

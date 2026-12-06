@@ -25,3 +25,28 @@
     padding: var(--space-8);
   }
 }
+
+/* Секция: без коробки, отделена от предыдущей линией и воздухом.
+   Селекторы удвоены, чтобы перекрыть отступы .md/.lg. */
+.card.section {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: var(--space-8) 0 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.card.section:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+@media (min-width: 768px) {
+  .card.section {
+    padding-top: var(--space-12);
+  }
+  .card.section:first-child {
+    padding-top: 0;
+  }
+}

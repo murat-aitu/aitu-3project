@@ -8,7 +8,7 @@
 }
 
 .arc {
-  transition: stroke-dashoffset 900ms var(--ease);
+  transition: stroke-dashoffset 1100ms var(--ease-spring);
 }
 
 .low {
@@ -33,10 +33,11 @@
 
 .value {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 3.25rem;
+  font-weight: 300;
+  font-size: 3.5rem;
   line-height: 1;
-  color: var(--color-primary-dark);
+  letter-spacing: -0.03em;
+  color: var(--color-text);
 }
 
 .max {

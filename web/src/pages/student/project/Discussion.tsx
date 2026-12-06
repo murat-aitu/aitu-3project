@@ -10,14 +10,14 @@ export function ExpertReviewCard({ review, mentor }: { review: ExpertReview; men
   const { t } = useI18n()
   const date = useFormatDate()
   return (
-    <Card padding="lg" className={styles.expert}>
+    <Card padding="lg" surface="card" className={styles.expert}>
       <div className={styles.heroHead}>
         <h2 className={styles.h2}>{t('expert.title')}</h2>
         <Badge tone="success">{t('expert.final')}: {review.finalScore}</Badge>
       </div>
       <p>{review.conclusion}</p>
       <p className={styles.caption}>
-        {mentor?.fullName ?? ''} · {date(review.createdAt)}
+        {mentor?.fullName ? `${mentor.fullName}, ` : ''}{date(review.createdAt)}
       </p>
       <p className={styles.caption}>{t('expert.priority')}</p>
     </Card>

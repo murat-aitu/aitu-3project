@@ -19,6 +19,7 @@ export function ProjectCard({ project }: { project: Project; index?: number }) {
     <a className={styles.row} href={`#/student/projects/${project.id}`}>
       <div
         className={styles.score}
+        style={{ viewTransitionName: `score-${project.id}` }}
         role="img"
         aria-label={score !== undefined ? `${t('projects.score')}: ${score} / 100` : t('projects.noScore')}
       >
@@ -28,7 +29,7 @@ export function ProjectCard({ project }: { project: Project; index?: number }) {
       </div>
 
       <div className={styles.main}>
-        <h2 className={styles.title}>{project.title}</h2>
+        <h2 className={styles.title} style={{ viewTransitionName: `title-${project.id}` }}>{project.title}</h2>
         <p className={styles.meta}>
           {t(directionKey(project.direction))}, {t('projects.version', { n: project.version })},{' '}
           {t('projects.updated', { date: date(project.updatedAt) })}

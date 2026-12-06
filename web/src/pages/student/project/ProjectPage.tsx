@@ -8,7 +8,8 @@ import { useLoad } from '../../../hooks/useLoad'
 import { useMedia } from '../../../hooks/useMedia'
 import { useI18n } from '../../../i18n'
 import { addComment, getExpertReview, getProject, listComments, listDemoUsers } from '../../../api'
-import { ButtonLink, Card, PillTabs, Skeleton, Stepper, type PillTab } from '../../../ui'
+import { useTransitionReady } from '../../../router/viewTransition'
+import { ButtonLink, Card, PillTabs, Skeleton, Stepper, SurfaceProvider, type PillTab } from '../../../ui'
 import { ActionsBar, ActionsPanel } from './Actions'
 import { CriteriaList } from './CriteriaList'
 import { CommentsCard, ExpertReviewCard } from './Discussion'
@@ -34,6 +35,8 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const comments = useLoad(() => listComments(projectId), projectId)
   const review = useLoad(() => getExpertReview(projectId), projectId)
   const users = useLoad(() => listDemoUsers(), 'users')
+  // Переход из списка ждёт проект и оценки, чтобы балл и название успели перетечь
+  useTransitionReady(!project.loading && !ev.loading)
 
   if (project.loading) {
     return (
@@ -72,10 +75,10 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
     <div className={desktop ? styles.page : `${styles.page} ${styles.pageMobile}`}>
       <a href="#/student/projects" className={styles.back}>{t('project.back')}</a>
 
-      <header>
-        <h1 className={styles.title}>{p.title}</h1>
+      <header className={styles.header}>
+        <h1 className={styles.title} style={{ viewTransitionName: `title-${p.id}` }}>{p.title}</h1>
         <p className={styles.meta}>
-          {t(directionKey(p.direction))} · {t('projects.version', { n: p.version })} ·{' '}
+          {t(directionKey(p.direction))}, {t('projects.version', { n: p.version })},{' '}
           {t('projects.updated', { date: date(p.updatedAt) })}
         </p>
       </header>
@@ -101,6 +104,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
       )}
 
       <div className={styles.layout}>
+        <SurfaceProvider value="section">
         <div className={styles.mainCol}>
           {show('overview') && (
             <>
@@ -124,6 +128,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
           {show('comments') && <CommentsCard comments={comments.data ?? []} users={allUsers} onReply={reply} />}
           {show('description') && <ProjectInfo project={p} />}
         </div>
+        </SurfaceProvider>
 
         {desktop && (
           <aside className={styles.side}>

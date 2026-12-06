@@ -6,6 +6,7 @@ import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
 import type { TranslationKey } from '../../i18n/ru'
 import { listMyProjects } from '../../api'
+import { useTransitionReady } from '../../router/viewTransition'
 import { Button, ButtonLink, Card, PillTabs, Skeleton, type PillTab } from '../../ui'
 import { ProjectCard } from './ProjectCard'
 import styles from './Projects.module.css'
@@ -45,6 +46,9 @@ export default function Projects() {
     () => listMyProjects(user?.id ?? ''),
     user?.id ?? '',
   )
+
+  // Возврат с экрана проекта ждёт список, чтобы балл и название перетекли обратно
+  useTransitionReady(!loading)
 
   const projects = data ?? []
   const tabs: PillTab<Filter>[] = [

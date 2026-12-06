@@ -51,6 +51,35 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Переходы между экранами (View Transitions) ----------
+   Старый экран коротко гаснет, новый проявляется и чуть поднимается на пружине.
+   Общие элементы (балл, название) перетекают с той же кривой. */
+::view-transition-group(*) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-spring);
+}
+
+::view-transition-old(root) {
+  animation: vt-out var(--duration-fast) ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: vt-in var(--duration-slow) var(--ease-spring) both;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
 @media print {
   [data-noprint] {
     display: none !important;

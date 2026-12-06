@@ -12,9 +12,31 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--color-border);
   color: var(--color-primary);
+  /* шапка и панель не участвуют в переходе экранов: остаются на месте */
+  view-transition-name: student-top;
+}
+
+/* Линия под шапкой появляется только после прокрутки, как в iOS */
+@supports (animation-timeline: scroll()) {
+  .top {
+    animation: hairline linear both;
+    animation-timeline: scroll();
+    animation-range: 0 24px;
+  }
+}
+
+@keyframes hairline {
+  from {
+    border-bottom-color: transparent;
+  }
+  to {
+    border-bottom-color: var(--color-border);
+  }
 }
 
 .brand {
@@ -34,8 +56,11 @@
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
-  background: var(--color-surface);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-top: 1px solid var(--color-border);
+  view-transition-name: student-nav;
 }
 
 .railLogo,

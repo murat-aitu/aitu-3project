@@ -13,11 +13,13 @@
   transition:
     background var(--duration-fast) var(--ease),
     border-color var(--duration-fast) var(--ease),
-    transform var(--duration-fast) var(--ease);
+    transform var(--duration-base) var(--ease-spring);
 }
 
+/* Нажатие: кнопка чуть сжимается и пружинит обратно */
 .button:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(var(--press-scale));
+  transition-duration: 80ms;
 }
 
 .button:disabled {

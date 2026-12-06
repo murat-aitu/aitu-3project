@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { withViewTransition } from './viewTransition'
 
 /** Текущий путь из `location.hash`: `#/student/projects` даёт `/student/projects`. Пустой хэш даёт `/`. */
 function currentPath(): string {
@@ -9,7 +11,16 @@ function currentPath(): string {
 export function usePath(): string {
   const [path, setPath] = useState(currentPath)
   useEffect(() => {
-    const on = () => setPath(currentPath())
+    let last = currentPath()
+    const on = () => {
+      const next = currentPath()
+      // Повторное событие с тем же адресом не анимируем
+      if (next === last) return
+      last = next
+      // navigate(replace) шлёт событие синхронно, иногда из эффекта React:
+      // flushSync там запрещён, поэтому переход начинаем в микрозадаче
+      queueMicrotask(() => withViewTransition(() => flushSync(() => setPath(next))))
+    }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])

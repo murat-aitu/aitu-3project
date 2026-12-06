@@ -90,6 +90,13 @@
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1); /* как у листов iOS */
+  --duration-slow: 500ms;
+  --press-scale: 0.97;
+
+  /* Стекло: шапка и нижняя панель */
+  --glass-bg: rgba(251, 252, 254, 0.72);
+  --glass-blur: saturate(180%) blur(20px);
 
   /* Минимальная высота цели касания (мобильные экраны студента) */
   --tap-min: 44px;
@@ -101,5 +108,7 @@
   :root {
     --duration-fast: 0ms;
     --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --press-scale: 1;
   }
 }
