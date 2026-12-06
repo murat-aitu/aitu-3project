@@ -5,7 +5,7 @@ import { useLayoutEffect } from 'react'
    пока они загрузятся, чтобы общие элементы успели «перетечь».
    Ожидание ограничено, иначе медленный API заморозит интерфейс. */
 
-const MAX_WAIT = 450
+const MAX_WAIT = 150
 
 let hold: { promise: Promise<void>; resolve: () => void } | null = null
 
