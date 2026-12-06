@@ -83,13 +83,8 @@ export default function Projects() {
   const attention = projects.filter(needsAttention).length
   const firstName = user?.fullName.split(' ')[0] ?? ''
 
-  const context = loading || error
-    ? ''
-    : projects.length === 0
-      ? t('projects.ctxEmpty')
-      : attention > 0
-        ? t('projects.ctx', { n: projects.length, m: attention })
-        : t('projects.ctxAllGood', { n: projects.length })
+  // Числа уже в ряду метрик, поэтому подзаголовок нужен только пустому списку
+  const context = !loading && !error && projects.length === 0 ? t('projects.ctxEmpty') : ''
 
   return (
     <div className={styles.page}>
