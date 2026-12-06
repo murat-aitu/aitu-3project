@@ -255,6 +255,7 @@ export const ru = {
   'project.tab.comments': 'Комментарии',
   'project.tab.description': 'Описание',
   'project.tab.track': 'Трек',
+  'project.toTop': 'Наверх',
   'track.title': 'Трек инкубации',
   'track.done': 'Пройден',
   'track.future': 'Впереди',

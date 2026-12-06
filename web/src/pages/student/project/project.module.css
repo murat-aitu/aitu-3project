@@ -246,14 +246,9 @@
   }
 }
 
-/* На ПК вкладки над основной колонкой, без липкости: страница стала короткой */
-.tabsWide {
-  margin-top: var(--space-2);
-}
-
+/* Вкладки-якоря: липкая полоса и на телефоне (под шапкой), и на ПК (у верха окна) */
 .tabs {
   position: sticky;
-  /* высота верхней шапки студента на телефоне */
   top: 57px;
   z-index: 4;
   margin: 0 calc(var(--space-4) * -1);
@@ -261,6 +256,39 @@
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
+}
+
+/* Раздел страницы: внутри секции те же отступы, что были в общей колонке; следующий отделён линией */
+.anchor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  /* раздел встаёт под шапкой и полосой вкладок */
+  scroll-margin-top: 130px;
+}
+
+.anchor + .anchor {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 1000px) {
+  .tabs {
+    top: 0;
+    margin: 0;
+    padding: var(--space-2) 0;
+  }
+  .anchor {
+    gap: var(--space-12);
+    scroll-margin-top: 80px;
+  }
+  .anchor + .anchor {
+    padding-top: var(--space-12);
+  }
+  /* панель действий не заезжает под липкую полосу вкладок */
+  .side {
+    top: 72px;
+  }
 }
 
 /* ---------- герой ---------- */

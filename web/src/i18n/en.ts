@@ -256,6 +256,7 @@ export const en: Record<TranslationKey, string> = {
   'project.tab.comments': 'Comments',
   'project.tab.description': 'Description',
   'project.tab.track': 'Track',
+  'project.toTop': 'Back to top',
   'track.title': 'Incubation track',
   'track.done': 'Completed',
   'track.future': 'Ahead',

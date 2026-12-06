@@ -257,6 +257,7 @@ export const kk: Record<TranslationKey, string> = {
   'project.tab.comments': 'Пікірлер',
   'project.tab.description': 'Сипаттама',
   'project.tab.track': 'Трек',
+  'project.toTop': 'Жоғары',
   'track.title': 'Инкубация трегі',
   'track.done': 'Өтілді',
   'track.future': 'Алда',
