@@ -386,6 +386,7 @@ export const kk: Record<TranslationKey, string> = {
   'login.tagline': 'Студенттік жобаларды инкубациялау платформасы',
 
   'app.name': 'Bastau',
+  'app.owner': 'Astana IT University платформасы',
   'login.heading': 'Кіру',
   'login.demoNote': 'Демо-режим: MyDU арқылы кірудің орнына рөлді таңдаңыз.',
   'login.roleStudent': 'Студент',

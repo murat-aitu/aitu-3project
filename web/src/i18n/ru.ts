@@ -384,6 +384,7 @@ export const ru = {
   'login.tagline': 'Платформа инкубации студенческих проектов',
 
   'app.name': 'Bastau',
+  'app.owner': 'Платформа Astana IT University',
   'login.heading': 'Вход',
   'login.demoNote': 'Демо-режим: вместо входа через MyDU выберите роль.',
   'login.roleStudent': 'Студент',

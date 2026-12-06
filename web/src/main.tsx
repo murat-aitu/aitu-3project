@@ -1,8 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 // Шрифты лежат в проекте (пакеты @fontsource, лицензия OFL-1.1), с чужих серверов не грузятся.
-import '@fontsource-variable/onest'
-import '@fontsource-variable/inter'
+import '@fontsource-variable/geologica'
+import '@fontsource-variable/golos-text'
 import './styles/tokens.css'
 import './styles/base.css'
 import { AuthProvider } from './auth'

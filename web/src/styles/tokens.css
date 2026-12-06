@@ -3,57 +3,57 @@
    только эти переменные, «сырых» цветов и размеров в них нет. */
 :root {
   /* Цвет: поверхности и текст */
-  --color-bg: #f4f7fb;
+  --color-bg: #fbfcfe;
   --color-surface: #ffffff;
-  --color-border: #dfe6f0;
-  --color-text: #14213a;
-  --color-text-muted: #55657f;
+  --color-border: #e3e8f1;
+  --color-text: #0e1a3f;
+  --color-text-muted: #5a6685;
 
   /* Цвет: основной синий */
-  --color-primary: #1f4fa8;
-  --color-primary-hover: #183f87;
-  --color-primary-dark: #142f66;
-  --color-primary-soft: #e5edfa;
+  --color-primary: #2f43e0;
+  --color-primary-hover: #2536bd;
+  --color-primary-dark: #0e1a3f;
+  --color-primary-soft: #eef0fd;
 
   /* Цвет: градиент фирменной панели входа (чуть светлее основного синего) */
-  --color-brand-from: #2f64c7;
-  --color-brand-to: #17387f;
+  --color-brand-from: #16246a;
+  --color-brand-to: #0e1a3f;
 
   /* Цвет: янтарный акцент (баллы, прогресс, важные числа) */
-  --color-accent: #f2a33a;
-  --color-accent-soft: #fdf0dc;
-  --color-accent-text: #8a5a06;
+  --color-accent: #f2b520;
+  --color-accent-soft: #fdf4d9;
+  --color-accent-text: #7a5600;
 
   /* Цвет: состояния */
-  --color-success: #17703c;
-  --color-success-soft: #e0f3e8;
+  --color-success: #11705a;
+  --color-success-soft: #e2f3ee;
   --color-danger: #b32d2d;
   --color-danger-soft: #fbe4e4;
-  --color-warning-soft: #fdf0dc;
+  --color-warning-soft: #fdf4d9;
 
   /* Цвет: плитки категорий (оттенки в пределах палитры) */
-  --cat-education-bg: #e5edfa;
-  --cat-education-fg: #1f4fa8;
+  --cat-education-bg: #eef0fd;
+  --cat-education-fg: #2f43e0;
   --cat-health-bg: #dff1f1;
   --cat-health-fg: #135a5a;
-  --cat-fintech-bg: #fdf0dc;
-  --cat-fintech-fg: #8a5a06;
-  --cat-ecology-bg: #e0f3e8;
-  --cat-ecology-fg: #17703c;
-  --cat-industry-bg: #e8edf3;
+  --cat-fintech-bg: #fdf4d9;
+  --cat-fintech-fg: #7a5600;
+  --cat-ecology-bg: #e2f3ee;
+  --cat-ecology-fg: #11705a;
+  --cat-industry-bg: #eceff5;
   --cat-industry-fg: #3d4f6b;
-  --cat-ai-bg: #142f66;
+  --cat-ai-bg: #0e1a3f;
   --cat-ai-fg: #ffffff;
 
   /* Цвет: смысл балла (0-49, 50-74, 75-100) и лёгкий фон плашек */
   --score-low: #b32d2d;
-  --score-mid: #f2a33a;
-  --score-high: #17703c;
-  --color-tint: #eef3fb;
+  --score-mid: #f2b520;
+  --score-high: #11705a;
+  --color-tint: #f4f6fd;
 
   /* Шрифты */
-  --font-display: 'Onest Variable', 'Inter Variable', system-ui, sans-serif;
-  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Geologica Variable', 'Golos Text Variable', system-ui, sans-serif;
+  --font-body: 'Golos Text Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Шкала текста */
   --text-xs: 0.75rem; /* 12 */
@@ -77,14 +77,14 @@
   --space-16: 4rem; /* 64 */
 
   /* Радиусы */
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
 
   /* Тени */
-  --shadow-sm: 0 1px 2px rgba(20, 33, 58, 0.06);
-  --shadow-md: 0 1px 2px rgba(20, 33, 58, 0.06), 0 6px 20px rgba(20, 33, 58, 0.07);
+  --shadow-sm: none;
+  --shadow-md: 0 8px 30px rgba(14, 26, 63, 0.08);
 
   /* Движение */
   --duration-fast: 150ms;
@@ -94,7 +94,7 @@
   /* Минимальная высота цели касания (мобильные экраны студента) */
   --tap-min: 44px;
 
-  --focus-ring: 0 0 0 3px rgba(31, 79, 168, 0.35);
+  --focus-ring: 0 0 0 3px rgba(47, 67, 224, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

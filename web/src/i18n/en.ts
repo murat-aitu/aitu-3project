@@ -385,6 +385,7 @@ export const en: Record<TranslationKey, string> = {
   'login.tagline': 'Student project incubation platform',
 
   'app.name': 'Bastau',
+  'app.owner': 'An Astana IT University platform',
   'login.heading': 'Sign in',
   'login.demoNote': 'Demo mode: pick a role instead of signing in with MyDU.',
   'login.roleStudent': 'Student',
