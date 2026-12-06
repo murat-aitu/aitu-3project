@@ -16,6 +16,7 @@ import { CommentsCard, ExpertReviewCard } from './Discussion'
 import { Hero } from './Hero'
 import { ProjectInfo } from './ProjectInfo'
 import { ScoreHistory } from './ScoreHistory'
+import { ScoreSummary } from './ScoreSummary'
 import { Track } from './Track'
 import styles from './project.module.css'
 
@@ -82,6 +83,8 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
           {t('projects.updated', { date: date(p.updatedAt) })}
         </p>
       </header>
+
+      {!desktop && <ScoreSummary ev={ev} />}
 
       <Stepper
         label={t('stepper.label')}

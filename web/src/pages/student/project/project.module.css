@@ -1153,3 +1153,66 @@ li:first-child > .historyRow {
 .trackDone p {
   font-size: var(--text-sm);
 }
+
+/* Сводка балла под названием (телефон): крупная цифра, прирост и пометка об автоматической оценке */
+.summaryScore {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.summaryRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.summaryNum {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 3.5rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+
+.summaryOf {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.summaryMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  margin-left: auto;
+  text-align: right;
+}
+
+.summaryTrack {
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.summaryFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+}
+
+.summary_low {
+  background: var(--score-low);
+}
+.summary_mid {
+  background: var(--score-mid);
+}
+.summary_high {
+  background: var(--score-high);
+}
