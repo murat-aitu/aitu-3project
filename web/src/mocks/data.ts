@@ -1,6 +1,7 @@
 // Моковые данные: придуманные проекты и люди. Реальных студентов здесь нет.
 // Названия школ условные, их нужно заменить на реальные после ответа заказчика.
 import type {
+  CriterionKey,
   Comment,
   Evaluation,
   ExpertReview,
@@ -240,6 +241,46 @@ export const evaluations: Evaluation[] = [
     automatic: true,
   },
 ]
+
+/* У проектов с историей баллов, но без записанных оценок (всё, кроме p-1 и p-4), создаём завершённые оценки:
+   иначе список показывает балл, а экран проекта пишет «экспертизы не было». Как и у бэкенда, балл берётся из оценок. */
+const CRITERIA_SPREAD: Array<[CriterionKey, number]> = [
+  ['relevance', 6],
+  ['novelty', -4],
+  ['market', 2],
+  ['feasibility', -6],
+  ['competitors', 2],
+]
+const DAY = 86_400_000
+for (const p of projects) {
+  const history = p.scoreHistory ?? []
+  if (history.length === 0 || evaluations.some((e) => e.projectId === p.id)) continue
+  history.forEach((total, i) => {
+    const criteria = CRITERIA_SPREAD.map(([key, d]) => {
+      const score = Math.max(0, Math.min(100, total + d))
+      return {
+        key,
+        score,
+        rationale: score < 55 ? 'Описание слишком краткое: добавьте факты, цифры и примеры.' : 'Описано конкретно, критерий выполнен.',
+      }
+    })
+    const last = i === history.length - 1
+    evaluations.push({
+      id: `e-${p.id}-${i + 1}`,
+      projectId: p.id,
+      projectVersion: i + 1,
+      status: 'DONE',
+      createdAt: new Date(Date.parse(p.updatedAt) - (history.length - 1 - i) * 7 * DAY).toISOString(),
+      totalScore: total,
+      criteria,
+      recommendations: last && p.nextStep ? [p.nextStep.text] : ['Доработайте описание проблемы и рынка.'],
+      recommendationGains: last && p.nextStep?.gain ? [p.nextStep.gain] : [6],
+      modelVersion: 'claude-sonnet-5-5',
+      promptVersion: 'expert-v1',
+      automatic: true,
+    })
+  })
+}
 
 export const comments: Comment[] = [
   {
