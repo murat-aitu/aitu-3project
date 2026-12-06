@@ -8,6 +8,9 @@ function currentPath(): string {
   return h.startsWith('#/') ? h.slice(1) : '/'
 }
 
+/** Прокрутка каждого экрана: при возврате назад список остаётся там, где его оставили. */
+const scrolls = new Map<string, number>()
+
 export function usePath(): string {
   const [path, setPath] = useState(currentPath)
   useEffect(() => {
@@ -16,10 +19,17 @@ export function usePath(): string {
       const next = currentPath()
       // Повторное событие с тем же адресом не анимируем
       if (next === last) return
+      scrolls.set(last, window.scrollY)
       last = next
       // navigate(replace) шлёт событие синхронно, иногда из эффекта React:
-      // flushSync там запрещён, поэтому переход начинаем в микрозадаче
-      queueMicrotask(() => withViewTransition(() => flushSync(() => setPath(next))))
+      // flushSync там запрещён, поэтому переход начинаем в микрозадаче.
+      // Прокрутку ставим внутри перехода: новый экран открывается с начала (или с прежнего места при возврате).
+      queueMicrotask(() =>
+        withViewTransition(() => {
+          flushSync(() => setPath(next))
+          window.scrollTo(0, scrolls.get(next) ?? 0)
+        }),
+      )
     }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
