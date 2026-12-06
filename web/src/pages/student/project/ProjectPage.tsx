@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Project } from '../../../domain/types'
 import { useAuth } from '../../../auth'
@@ -8,6 +9,7 @@ import { useLoad } from '../../../hooks/useLoad'
 import { useMedia } from '../../../hooks/useMedia'
 import { useI18n } from '../../../i18n'
 import { addComment, getExpertReview, getProject, listComments, listDemoUsers } from '../../../api'
+import { savedScroll } from '../../../router/hash'
 import { useTransitionReady } from '../../../router/viewTransition'
 import { ButtonLink, Card, PillTabs, Skeleton, Stepper, SurfaceProvider, ToTopButton, type PillTab } from '../../../ui'
 import { ActionsPanel, ActionsTop } from './Actions'
@@ -38,6 +40,15 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const date = useFormatDate()
   const desktop = useMedia('(min-width: 1000px)')
   const [tab, setTab] = useState<Tab>('overview')
+  // Первым кадром рисуем только «Обзор»: вся длинная страница разом подвешивает телефон при открытии.
+  // Остальные разделы достраиваем по одному после перехода; при возврате из питча (прокрутка не с начала) строим всё сразу.
+  const [built, setBuilt] = useState(() => (savedScroll(`/student/projects/${projectId}`) > 0 ? TABS.length : 1))
+  useEffect(() => {
+    if (built >= TABS.length) return
+    const id = window.setTimeout(() => setBuilt(built + 1), built === 1 ? 650 : 120)
+    return () => clearTimeout(id)
+  }, [built])
+  const has = (name: Tab) => TABS.indexOf(name) < built
   const sections = useRef<Partial<Record<Tab, HTMLElement | null>>>({})
   const strip = useRef<HTMLDivElement>(null)
   // До этого момента подсветку ведёт нажатая вкладка, а не прокрутка (плавный переход не должен её перебивать)
@@ -70,7 +81,8 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
-    update()
+    // Измерения разделов заставляют браузер пересчитать раскладку: не на первом кадре, а на следующем
+    frame = requestAnimationFrame(update)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
@@ -91,6 +103,8 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
 
   const goTo = useCallback((name: Tab) => {
     const smooth = !prefersReducedMotion()
+    // Раздел ниже может быть ещё не построен: строим сразу, до прокрутки
+    flushSync(() => setBuilt(TABS.length))
     setTab(name)
     lockUntil.current = Date.now() + (smooth ? 900 : 100)
     if (name === 'overview') {
@@ -174,6 +188,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
             )}
             <Hero project={p} ev={ev} />
           </section>
+          {has('track') && (
           <section id="track" ref={anchor('track')} className={styles.anchor}>
             {!desktop && (
               <Stepper
@@ -184,6 +199,8 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
             )}
             <Track project={p} onChange={setPatch} />
           </section>
+          )}
+          {has('expertise') && (
           <section id="expertise" ref={anchor('expertise')} className={styles.anchor}>
             {ev.latestDone ? (
               <CriteriaList evaluation={ev.latestDone} previous={previous} />
@@ -192,12 +209,17 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
             )}
             <ScoreHistory items={ev.items} />
           </section>
+          )}
+          {has('comments') && (
           <section id="comments" ref={anchor('comments')} className={styles.anchor}>
             <CommentsCard comments={comments.data ?? []} users={allUsers} onReply={reply} draftKey={projectId} />
           </section>
+          )}
+          {has('description') && (
           <section id="description" ref={anchor('description')} className={styles.anchor}>
             <ProjectInfo project={p} />
           </section>
+          )}
         </div>
         </SurfaceProvider>
 

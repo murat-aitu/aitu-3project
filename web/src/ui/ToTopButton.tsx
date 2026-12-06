@@ -9,9 +9,14 @@ export function ToTopButton() {
 
   useEffect(() => {
     const update = () => setShown(window.scrollY > window.innerHeight * 0.8)
-    update()
+    // Первое чтение прокрутки заставляет браузер сразу пересчитать раскладку всего экрана:
+    // откладываем его на кадр после показа, иначе открытие проекта на телефоне подвисает
+    const first = requestAnimationFrame(update)
     window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
+    return () => {
+      cancelAnimationFrame(first)
+      window.removeEventListener('scroll', update)
+    }
   }, [])
 
   const up = () => {

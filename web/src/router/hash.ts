@@ -11,6 +11,9 @@ function currentPath(): string {
 /** Прокрутка каждого экрана: при возврате назад список остаётся там, где его оставили. */
 const scrolls = new Map<string, number>()
 
+/** Сохранённая прокрутка экрана: нужна, чтобы экран знал, что его откроют не с начала. */
+export const savedScroll = (path: string): number => scrolls.get(path) ?? 0
+
 // Прокруткой управляем сами: иначе браузер при «назад» возвращает её по-своему и спорит с нами
 if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
 
