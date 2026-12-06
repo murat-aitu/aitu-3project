@@ -362,7 +362,7 @@ export const kk: Record<TranslationKey, string> = {
   'act.pitch': 'Питчті жүктеу',
   'act.pitchLocked': 'Питч {n} баллдан ашылады, қазір {s}',
   'act.pitchNoScore': 'Питч сараптамадан кейін ашылады: {n} балл керек',
-  'act.next': 'Әрі қарай не істеу керек',
+  'act.more': 'Басқа әрекеттер',
   'act.row.rerunHint': 'Жетілдіргеннен кейін жобаны қайта тексеріңіз',
   'act.row.runHint': '10–20 секунд алады',
   'act.row.mentor': 'Менторға тексеруге жіберу',

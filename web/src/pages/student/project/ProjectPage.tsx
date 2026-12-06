@@ -8,9 +8,10 @@ import { useLoad } from '../../../hooks/useLoad'
 import { useMedia } from '../../../hooks/useMedia'
 import { useI18n } from '../../../i18n'
 import { addComment, getExpertReview, getProject, listComments, listDemoUsers } from '../../../api'
+import { getViewState, setViewState } from '../../../router/hash'
 import { useTransitionReady } from '../../../router/viewTransition'
 import { ButtonLink, Card, PillTabs, Skeleton, Stepper, SurfaceProvider, type PillTab } from '../../../ui'
-import { ActionsList, ActionsPanel } from './Actions'
+import { ActionsPanel, ActionsTop } from './Actions'
 import { CriteriaList } from './CriteriaList'
 import { CommentsCard, ExpertReviewCard } from './Discussion'
 import { Hero } from './Hero'
@@ -29,7 +30,11 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const { user } = useAuth()
   const date = useFormatDate()
   const desktop = useMedia('(min-width: 1000px)')
-  const [tab, setTab] = useState<Tab>('overview')
+  const [tab, setTabState] = useState<Tab>(() => (getViewState(`tab:${projectId}`) as Tab | undefined) ?? 'overview')
+  const setTab = (v: Tab) => {
+    setTabState(v)
+    setViewState(`tab:${projectId}`, v)
+  }
   const [patch, setPatch] = useState<Project | null>(null)
   const project = useLoad(() => getProject(projectId), projectId, `project:${projectId}`)
   const ev = useEvaluations(projectId)
@@ -85,6 +90,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
       </header>
 
       {!desktop && <ScoreSummary ev={ev} />}
+      {!desktop && tab === 'overview' && <ActionsTop project={p} ev={ev} />}
 
       <Stepper
         label={t('stepper.label')}
@@ -118,7 +124,6 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
                 />
               )}
               <Hero project={p} ev={ev} />
-              {!desktop && <ActionsList project={p} ev={ev} />}
             </>
           )}
           {show('track') && <Track project={p} onChange={setPatch} />}

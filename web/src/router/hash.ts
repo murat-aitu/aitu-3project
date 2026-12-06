@@ -31,10 +31,18 @@ export function sectionTarget(root: string, current: string): string {
   return sectionMemory.get(root) ?? root
 }
 
+/** Состояние вида внутри экрана (например, вкладка проекта): живёт, пока вы не вернётесь на корень раздела. */
+const viewState = new Map<string, string>()
+export const getViewState = (key: string): string | undefined => viewState.get(key)
+export const setViewState = (key: string, value: string): void => {
+  viewState.set(key, value)
+}
+
 /** Забыть пройденное (смена пользователя). */
 export function resetNavMemory(): void {
   sectionMemory.clear()
   scrolls.clear()
+  viewState.clear()
 }
 
 export function usePath(): string {
@@ -50,8 +58,12 @@ export function usePath(): string {
       // Прежнее место возвращаем при шаге «наверх» (из проекта в список) и при возврате в раздел через вкладку;
       // вход глубже всегда с начала, даже если экран уже прокручивали
       const restore = depth(next) < depth(last) || sectionOf(next) !== sectionOf(last) ? scrolls.get(next) ?? 0 : 0
+      const from = last
       last = next
       sectionMemory.set(sectionOf(next), next)
+      // Шаг из глубины раздела на его корень (проект → список): проекты откроются заново с обзора.
+      // Переход через другую вкладку (проект → профиль → проект) состояние сохраняет
+      if (next === sectionOf(next) && sectionOf(from) === next && from !== next) viewState.clear()
       // navigate(replace) шлёт событие синхронно, иногда из эффекта React:
       // flushSync там запрещён, поэтому переход начинаем в микрозадаче.
       // Прокрутку ставим внутри перехода: новый экран открывается с начала (или с прежнего места при возврате).

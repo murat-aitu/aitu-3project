@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { stageKey } from '../../../domain/labels'
 import { PITCH_MIN_SCORE } from '../../../domain/thresholds'
 import type { ExpertReview, Project } from '../../../domain/types'
@@ -115,60 +115,74 @@ export function ActionsPanel({
   )
 }
 
-/** Что дальше (телефон): три действия строками с пояснениями вместо нижней панели. */
-export function ActionsList({ project, ev }: { project: Project; ev: Evaluations }) {
+/** Действия на телефоне: одно главное под баллом, остальные в раскрывающемся списке. */
+export function ActionsTop({ project, ev }: { project: Project; ev: Evaluations }) {
   const a = useActions(project, ev)
   const { t } = a
+  type Id = 'ai' | 'mentor' | 'pitch'
+  // Главное действие зависит от того, где проект: нет оценки, оценка ниже порога питча или питч открыт
+  const main: Id = a.score === undefined && !a.rerun ? 'ai' : a.pitchOk ? 'pitch' : 'ai'
+  const aiLabel = a.pending ? t('btn.aiRunning') : a.rerun ? t('ai.rerun') : t('ai.run')
+  const aiHint = a.rerun ? t('act.row.rerunHint') : t('act.row.runHint')
+
+  const rows: Record<Id, ReactNode> = {
+    ai: (
+      <button type="button" className={styles.nextRow} disabled={a.running} onClick={a.run}>
+        <span className={styles.nextText}>
+          <strong>{aiLabel}</strong>
+          <span>{aiHint}</span>
+        </span>
+        <ChevronRightIcon />
+      </button>
+    ),
+    mentor: (
+      <>
+        <button type="button" className={styles.nextRow} disabled={!a.canSend || !!a.sentAt || a.sending} onClick={a.send}>
+          <span className={styles.nextText}>
+            <strong>{a.sentAt ? t('act.row.mentorSent') : t('act.row.mentor')}</strong>
+            <span>{a.sentAt ? a.sentText : a.canSend ? t('act.row.mentorHint') : t('act.sendNeedsAi')}</span>
+          </span>
+          <ChevronRightIcon />
+        </button>
+        {a.sendError && <p role="alert" className={styles.noticeError}>{t('act.sendError')}</p>}
+      </>
+    ),
+    pitch: a.pitchOk ? (
+      <a className={styles.nextRow} href={a.pitchHref}>
+        <span className={styles.nextText}>
+          <strong>{t('act.row.pitch')}</strong>
+          <span>{t('act.row.pitchHint')}</span>
+        </span>
+        <ChevronRightIcon />
+      </a>
+    ) : (
+      <button type="button" className={styles.nextRow} disabled>
+        <span className={styles.nextText}>
+          <strong>{t('act.row.pitch')}</strong>
+          <span>{a.pitchHint}</span>
+        </span>
+        <ChevronRightIcon />
+      </button>
+    ),
+  }
+  const others = (['ai', 'mentor', 'pitch'] as Id[]).filter((id) => id !== main)
+
   return (
-    <section className={styles.next} aria-labelledby="next-title">
-      <h2 id="next-title" className={styles.h2}>{t('act.next')}</h2>
-      <ul className={styles.nextList}>
-        <li>
-          <button type="button" className={styles.nextRow} disabled={a.running} onClick={a.run}>
-            <span className={styles.nextText}>
-              <strong className={styles.nextMain}>
-                {a.pending ? t('btn.aiRunning') : a.rerun ? t('ai.rerun') : t('ai.run')}
-              </strong>
-              <span>{a.rerun ? t('act.row.rerunHint') : t('act.row.runHint')}</span>
-            </span>
-            <ChevronRightIcon />
-          </button>
-        </li>
-        <li>
-          <button
-            type="button"
-            className={styles.nextRow}
-            disabled={!a.canSend || !!a.sentAt || a.sending}
-            onClick={a.send}
-          >
-            <span className={styles.nextText}>
-              <strong>{a.sentAt ? t('act.row.mentorSent') : t('act.row.mentor')}</strong>
-              <span>{a.sentAt ? a.sentText : a.canSend ? t('act.row.mentorHint') : t('act.sendNeedsAi')}</span>
-            </span>
-            <ChevronRightIcon />
-          </button>
-          {a.sendError && <p role="alert" className={styles.noticeError}>{t('act.sendError')}</p>}
-        </li>
-        <li>
-          {a.pitchOk ? (
-            <a className={styles.nextRow} href={a.pitchHref}>
-              <span className={styles.nextText}>
-                <strong>{t('act.row.pitch')}</strong>
-                <span>{t('act.row.pitchHint')}</span>
-              </span>
-              <ChevronRightIcon />
-            </a>
-          ) : (
-            <button type="button" className={styles.nextRow} disabled>
-              <span className={styles.nextText}>
-                <strong>{t('act.row.pitch')}</strong>
-                <span>{a.pitchHint}</span>
-              </span>
-              <ChevronRightIcon />
-            </button>
-          )}
-        </li>
-      </ul>
+    <section className={styles.top} aria-label={t('act.title')}>
+      {main === 'ai' ? (
+        <Button size="lg" loading={a.running} onClick={a.run}>{aiLabel}</Button>
+      ) : (
+        <ButtonLink size="lg" href={a.pitchHref}>{t('act.row.pitch')}</ButtonLink>
+      )}
+      <p className={styles.topHint}>{main === 'ai' ? aiHint : t('act.row.pitchHint')}</p>
+      <details className={styles.more}>
+        <summary>{t('act.more')}</summary>
+        <ul className={styles.nextList}>
+          {others.map((id) => (
+            <li key={id}>{rows[id]}</li>
+          ))}
+        </ul>
+      </details>
     </section>
   )
 }

@@ -1207,11 +1207,37 @@ li:first-child > .historyRow {
   background: var(--score-high);
 }
 
-/* Что дальше (телефон): строки с линиями, главное действие синим */
-.next {
+/* Главное действие под баллом (телефон) и остальные в раскрывающемся списке */
+.top {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.top > a,
+.top > button {
+  width: 100%;
+}
+
+.topHint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.more summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.more[open] summary {
+  margin-bottom: var(--space-2);
 }
 
 .nextList {

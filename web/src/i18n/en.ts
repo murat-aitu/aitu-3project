@@ -361,7 +361,7 @@ export const en: Record<TranslationKey, string> = {
   'act.pitch': 'Download pitch',
   'act.pitchLocked': 'Pitch unlocks at {n} points, now {s}',
   'act.pitchNoScore': 'Pitch unlocks after the review: {n} points needed',
-  'act.next': 'What next',
+  'act.more': 'Other actions',
   'act.row.rerunHint': 'Check the project again after your changes',
   'act.row.runHint': 'Takes 10–20 seconds',
   'act.row.mentor': 'Send to a mentor for review',
