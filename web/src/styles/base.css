@@ -80,6 +80,51 @@ select {
   }
 }
 
+/* Телефон: переход как в iOS. Только сдвиг и прозрачность, их считает видеокарта,
+   поэтому анимация идёт с частотой экрана, без рывков. Вглубь (список → проект) новый экран
+   въезжает справа, старый чуть уходит влево; назад наоборот. Переключение разделов оставляет проявление. */
+@media (max-width: 999px) {
+  :root[data-nav='forward']::view-transition-old(root) {
+    animation: vt-push-out 380ms var(--ease-spring) both;
+  }
+  :root[data-nav='forward']::view-transition-new(root) {
+    animation: vt-push-in 380ms var(--ease-spring) both;
+  }
+  :root[data-nav='back']::view-transition-old(root) {
+    z-index: 1;
+    animation: vt-pop-out 340ms var(--ease-spring) both;
+  }
+  :root[data-nav='back']::view-transition-new(root) {
+    animation: vt-pop-in 340ms var(--ease-spring) both;
+  }
+}
+
+@keyframes vt-push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vt-push-out {
+  to {
+    transform: translateX(-25%);
+    opacity: 0.6;
+  }
+}
+
+@keyframes vt-pop-in {
+  from {
+    transform: translateX(-25%);
+    opacity: 0.6;
+  }
+}
+
+@keyframes vt-pop-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 @media print {
   [data-noprint] {
     display: none !important;

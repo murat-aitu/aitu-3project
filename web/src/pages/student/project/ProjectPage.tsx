@@ -45,7 +45,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const [built, setBuilt] = useState(() => (savedScroll(`/student/projects/${projectId}`) > 0 ? TABS.length : 1))
   useEffect(() => {
     if (built >= TABS.length) return
-    const id = window.setTimeout(() => setBuilt(built + 1), built === 1 ? 650 : 120)
+    const id = window.setTimeout(() => setBuilt(built + 1), built === 1 ? 800 : 120)
     return () => clearTimeout(id)
   }, [built])
   const has = (name: Tab) => TABS.indexOf(name) < built
@@ -153,7 +153,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
       <a href="#/student/projects" className={styles.back}>{t('project.back')}</a>
 
       <header className={styles.header}>
-        <h1 className={styles.title} style={{ viewTransitionName: `title-${p.id}` }}>{p.title}</h1>
+        <h1 className={styles.title} style={desktop ? { viewTransitionName: `title-${p.id}` } : undefined}>{p.title}</h1>
         <p className={styles.meta}>
           {t(directionKey(p.direction))}, {t('projects.version', { n: p.version })},{' '}
           {t('projects.updated', { date: date(p.updatedAt) })}

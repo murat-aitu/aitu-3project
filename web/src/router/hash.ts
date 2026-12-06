@@ -70,6 +70,9 @@ export function usePath(): string {
       // navigate(replace) шлёт событие синхронно, иногда из эффекта React:
       // flushSync там запрещён, поэтому переход начинаем в микрозадаче.
       // Прокрутку ставим внутри перехода: новый экран открывается с начала (или с прежнего места при возврате).
+      // Направление для анимации на телефоне: вглубь экран въезжает справа, назад уезжает вправо
+      document.documentElement.dataset.nav =
+        sectionOf(next) !== sectionOf(from) ? 'swap' : depth(next) > depth(from) ? 'forward' : depth(next) < depth(from) ? 'back' : 'swap'
       queueMicrotask(() =>
         withViewTransition(
           () => flushSync(() => setPath(next)),

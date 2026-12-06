@@ -11,7 +11,8 @@ export function useCountUp(target: number, durationMs = 900): number {
     let frame = 0
     const start = performance.now()
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / durationMs)
+      // Время первого кадра бывает чуть раньше start: без нижней границы число на миг уходило в минус («-3»)
+      const p = Math.min(1, Math.max(0, (now - start) / durationMs))
       const eased = 1 - Math.pow(1 - p, 3)
       setValue(Math.round(target * eased))
       if (p < 1) frame = requestAnimationFrame(tick)

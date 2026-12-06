@@ -15,7 +15,8 @@ export function ProjectCard({ project }: { project: Project; index?: number }) {
   const date = useFormatDate()
   const history = project.scoreHistory ?? []
   const score = project.latestScore
-  // Общий элемент с кольцом балла только там, где кольцо видно сверху (десктоп); на телефоне оно ниже сгиба
+  // Общие элементы (балл, название) только на ПК. На телефоне название из 2 строк растягивалось в 4,
+  // размер блока анимировался в основном потоке и переход дёргался; там экран просто въезжает сбоку
   const shared = useMedia('(min-width: 1000px)')
 
   return (
@@ -32,7 +33,7 @@ export function ProjectCard({ project }: { project: Project; index?: number }) {
       </div>
 
       <div className={styles.main}>
-        <h2 className={styles.title} style={{ viewTransitionName: `title-${project.id}` }}>{project.title}</h2>
+        <h2 className={styles.title} style={shared ? { viewTransitionName: `title-${project.id}` } : undefined}>{project.title}</h2>
         <p className={styles.meta}>
           {t(directionKey(project.direction))}, {t('projects.version', { n: project.version })},{' '}
           {t('projects.updated', { date: date(project.updatedAt) })}
