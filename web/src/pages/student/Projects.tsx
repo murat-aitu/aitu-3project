@@ -138,8 +138,8 @@ export default function Projects() {
             <p className={styles.muted}>{t('projects.emptyFiltered')}</p>
           ) : (
             <div className={styles.list} key={filter}>
-              {shown.map((p, i) => (
-                <ProjectCard key={p.id} project={p} index={i} />
+              {shown.map((p) => (
+                <ProjectCard key={p.id} project={p} />
               ))}
             </div>
           )}

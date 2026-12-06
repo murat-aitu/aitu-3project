@@ -1,0 +1,33 @@
+.ladder {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.bar {
+  display: block;
+  width: 10px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.done {
+  background: color-mix(in srgb, var(--color-primary) 40%, #fff);
+}
+
+.now {
+  background: var(--color-primary);
+}
+
+.name {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: 1;
+}
