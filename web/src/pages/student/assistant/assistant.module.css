@@ -1,9 +1,17 @@
-/* Создание проекта через чат: приветствие по центру, переписка, карточка проекта, поле ввода внизу */
+/* Создание проекта через чат: до первого сообщения всё по центру, дальше переписка и поле ввода внизу */
 .page {
+  position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: var(--space-8);
   /* высота экрана без шапки и нижней панели на телефоне */
   min-height: calc(100dvh - 64px - 56px - var(--space-6) - var(--space-8));
+}
+
+.page[data-started] {
+  justify-content: flex-start;
+  gap: 0;
 }
 
 @media (min-width: 768px) {
@@ -12,19 +20,87 @@
   }
 }
 
-/* Приветствие */
-.hero {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  gap: var(--space-5);
-  padding: var(--space-12) 0 var(--space-8);
+/* Контент над фоном (фон position: fixed) */
+.heading,
+.chat {
+  position: relative;
+  z-index: 1;
+}
+
+/* До первого сообщения поле ввода стоит в центре, без стеклянной подложки */
+.page:not([data-started]) .dock {
+  position: relative;
+  bottom: auto;
+  padding-top: 0;
+  background: none;
+}
+
+/* Фон: линии-ступени за контентом */
+.backdrop {
+  position: fixed;
+  inset: 0 0 calc(64px + env(safe-area-inset-bottom)) 0;
+  z-index: 0;
+  pointer-events: none;
+  /* в центре, под текстом, линии растворяются, чтобы не перечёркивать слова */
+  mask-image: radial-gradient(ellipse 42% 46% at 50% 50%, transparent 35%, #000 100%);
+  -webkit-mask-image: radial-gradient(ellipse 42% 46% at 50% 50%, transparent 35%, #000 100%);
+  opacity: 0;
+  animation: fadeIn 1200ms var(--ease) 200ms forwards;
+}
+
+@media (min-width: 768px) {
+  .backdrop {
+    inset: 0 0 0 104px;
+  }
+}
+
+.backdrop svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-linejoin: round;
+  transition: opacity var(--duration-slow) var(--ease-spring);
+}
+
+.backdrop path {
+  vector-effect: non-scaling-stroke;
+}
+
+.stairsSharp {
+  stroke-width: 1.5px;
+  stroke-opacity: 0.22;
+}
+
+.stairsSharp .stairsEcho {
+  stroke-opacity: 0.1;
+}
+
+/* Размытый слой готов заранее: при первом сообщении меняется только opacity */
+.stairsSoft {
+  stroke-width: 10px;
+  stroke-opacity: 0.09;
+  filter: blur(14px);
+  opacity: 0;
+}
+
+.stairsSoft .stairsEcho {
+  stroke-opacity: 0.05;
+}
+
+.backdrop[data-blurred] .stairsSharp {
+  opacity: 0;
+}
+
+.backdrop[data-blurred] .stairsSoft {
+  opacity: 1;
 }
 
 .heading {
+  align-self: center;
+  text-align: center;
   font-family: var(--font-display);
   font-weight: 300;
   font-size: 2.25rem;
@@ -62,42 +138,36 @@
   }
 }
 
-.lead,
-.rules {
-  opacity: 0;
-  animation: fadeIn 700ms var(--ease) 700ms forwards;
-}
-
 @keyframes fadeIn {
   to {
     opacity: 1;
   }
 }
 
-.lead {
-  max-width: 46ch;
-  color: var(--color-text-muted);
-  font-size: var(--text-md);
-  line-height: 1.6;
-}
-
-.rules {
-  list-style: none;
+/* Короткая подсказка под полем ввода: один размер, один цвет */
+.notes {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  max-width: 60ch;
-  color: var(--color-text-muted);
-  font-size: var(--text-caption);
-  line-height: 1.5;
+  align-self: center;
+  max-width: 56ch;
+  text-align: center;
   text-wrap: balance;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
   opacity: 0;
+  animation: fadeIn 700ms var(--ease) 700ms forwards;
+}
+
+.chat {
+  flex: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .word,
-  .lead,
-  .rules {
+  .notes,
+  .backdrop {
     opacity: 1;
     transform: none;
     animation: none;
@@ -284,10 +354,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-3) 0 var(--space-3);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  padding: var(--space-6) 0 var(--space-3);
+  /* переписка уходит под поле ввода плавно, без резкой полосы поверх фона */
+  background: linear-gradient(to bottom, transparent, var(--color-bg) var(--space-6));
 }
 
 @media (min-width: 768px) {

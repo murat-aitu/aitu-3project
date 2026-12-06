@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from 'react'
 import {
   EMPTY_DRAFT,
   assistChat,
@@ -17,6 +17,7 @@ import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
 import { navigate } from '../../../router/hash'
 import { DraftCard } from './DraftCard'
+import { StairsBackdrop } from './StairsBackdrop'
 import styles from './assistant.module.css'
 
 interface Message {
@@ -65,6 +66,9 @@ export default function AssistantPage() {
   const cardRef = useRef<HTMLDivElement>(null)
   /** Число сообщений сразу после последнего push (state обновится только к следующему рендеру). */
   const countRef = useRef(0)
+  const dockRef = useRef<HTMLDivElement>(null)
+  /** Где было поле ввода до первого сообщения (для анимации спуска вниз). */
+  const flipFrom = useRef<number | null>(null)
 
   const started = messages.length > 0
   const cardShown = cardAt !== null
@@ -91,7 +95,22 @@ export default function AssistantPage() {
     el.style.height = `${el.scrollHeight}px`
   }, [input])
 
+  // Первое сообщение: поле ввода с кнопками опускается из центра вниз (FLIP через transform).
+  useLayoutEffect(() => {
+    const el = dockRef.current
+    const from = flipFrom.current
+    flipFrom.current = null
+    if (!started || !el || from === null || reduceMotion) return
+    const dy = from - el.getBoundingClientRect().top
+    if (Math.abs(dy) < 2) return
+    el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
+      duration: 500,
+      easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+    })
+  }, [started, reduceMotion])
+
   const push = (m: Omit<Message, 'id'>) => {
+    if (countRef.current === 0) flipFrom.current = dockRef.current?.getBoundingClientRect().top ?? null
     countRef.current += 1
     setMessages((list) => [...list, { ...m, id: ++idRef.current }])
   }
@@ -269,24 +288,17 @@ export default function AssistantPage() {
 
   return (
     <div className={styles.page} data-started={started || undefined}>
+      <StairsBackdrop blurred={started} />
       {!started ? (
-        <section className={styles.hero}>
-          <h1 className={styles.heading} aria-label={heading}>
-            {heading.split(' ').map((w, i) => (
-              <span key={i} className={styles.word} style={{ '--i': i } as CSSProperties} aria-hidden="true">
-                {w}
-              </span>
-            ))}
-          </h1>
-          <p className={styles.lead}>{t('assist.lead')}</p>
-          <ul className={styles.rules}>
-            <li>{t('assist.rule1')}</li>
-            <li>{t('assist.rule2')}</li>
-            <li>{t('assist.rule3')}</li>
-          </ul>
-        </section>
+        <h1 className={styles.heading} aria-label={heading}>
+          {heading.split(' ').map((w, i) => (
+            <span key={i} className={styles.word} style={{ '--i': i } as CSSProperties} aria-hidden="true">
+              {w}
+            </span>
+          ))}
+        </h1>
       ) : (
-        <>
+        <div className={styles.chat}>
           <h1 className={styles.srOnly}>{t('form.titleNew')}</h1>
           <ol className={styles.thread} aria-live="polite">
             {(cardAt === null ? messages : messages.slice(0, cardAt)).map(renderMessage)}
@@ -313,10 +325,10 @@ export default function AssistantPage() {
             </>
           )}
           <div ref={endRef} className={styles.end} />
-        </>
+        </div>
       )}
 
-      <div className={styles.dock}>
+      <div ref={dockRef} className={styles.dock}>
         <div className={styles.chips}>
           <button type="button" className={styles.chip} onClick={() => fileRef.current?.click()} disabled={thinking}>
             <FileIcon />
@@ -366,6 +378,12 @@ export default function AssistantPage() {
             </svg>
           </button>
         </form>
+        {!started && (
+          <div className={styles.notes}>
+            <p>{t('assist.lead')}</p>
+            <p>{t('assist.rule1')}</p>
+          </div>
+        )}
         <a className={styles.manual} href="#/student/projects/new/form">
           {t('assist.manual')}
         </a>
