@@ -51,8 +51,6 @@
   /* Шрифты */
   --font-display: 'Geologica Variable', 'Golos Text Variable', system-ui, sans-serif;
   --font-body: 'Golos Text Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* только приветствие на «Моих проектах» (решение 2026-12-06) */
-  --font-script: 'Bad Script', 'Segoe Script', cursive;
 
   /* Шкала текста */
   --text-xs: 0.75rem; /* 12 */

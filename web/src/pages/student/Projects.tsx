@@ -10,7 +10,6 @@ import type { TranslationKey } from '../../i18n/ru'
 import { listEvaluations, listMyProjects } from '../../api'
 import { useTransitionReady } from '../../router/viewTransition'
 import { Button, ButtonLink, Card, PillTabs, Skeleton, type PillTab } from '../../ui'
-import { Greeting } from './Greeting'
 import { ProjectCard } from './ProjectCard'
 import styles from './Projects.module.css'
 
@@ -95,7 +94,10 @@ export default function Projects() {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <Greeting userId={user?.id ?? ''} text={t(greetKey(hour), { name: firstName })} context={context} />
+        <div className={styles.greeting}>
+          <h1>{t(greetKey(hour), { name: firstName })}</h1>
+          <p className={styles.context} aria-live="polite">{context}</p>
+        </div>
         <ButtonLink href="#/student/projects/new" size="lg">{t('projects.create')}</ButtonLink>
       </header>
 
