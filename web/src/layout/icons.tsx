@@ -78,3 +78,29 @@ export const ShowcaseIcon = () => (
     <path d="M8 20h8M12 15v5" />
   </svg>
 )
+
+export const ClockIcon = () => (
+  <svg {...base} width={20} height={20}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </svg>
+)
+
+export const CheckCircleIcon = () => (
+  <svg {...base} width={20} height={20}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="m8.5 12.3 2.5 2.5 4.5-5" />
+  </svg>
+)
+
+export const ChatIcon = () => (
+  <svg {...base} width={20} height={20}>
+    <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5V16.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z" />
+  </svg>
+)
+
+export const FlagIcon = () => (
+  <svg {...base} width={20} height={20}>
+    <path d="M6 20.5V4M6 5h11l-2 4 2 4H6" />
+  </svg>
+)

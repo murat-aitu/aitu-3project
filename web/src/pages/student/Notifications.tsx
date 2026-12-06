@@ -1,17 +1,116 @@
+import { useState, type ReactNode } from 'react'
+import { useAuth } from '../../auth'
+import { stageKey } from '../../domain/labels'
+import { useFormatDate } from '../../hooks/useFormatDate'
+import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
-import { StairMark } from '../../ui'
-import styles from './Student.module.css'
+import { listMyProjects } from '../../api'
+import { ChatIcon, CheckCircleIcon, ClockIcon, FlagIcon } from '../../layout/icons'
+import { Skeleton, StairMark } from '../../ui'
+import { cx } from '../../ui/cx'
+import shared from './Student.module.css'
+import styles from './Notifications.module.css'
 
-/** Заглушка: уведомления по треку появятся вместе с треком инкубации. Пустое состояние со ступенями пути. */
+type Tone = 'info' | 'warn' | 'ok'
+
+interface Item {
+  id: string
+  tone: Tone
+  icon: ReactNode
+  title: string
+  projectId: string
+  project: string
+  /** Сколько дней назад пришло. */
+  daysAgo: number
+  unread: boolean
+}
+
+/**
+ * Образец уведомлений: настоящих пока нет (нужен бэкенд), поэтому список собран на месте из проектов студента,
+ * чтобы показать, как будет выглядеть экран.
+ */
 export default function Notifications() {
   const { t } = useI18n()
+  const { user } = useAuth()
+  const date = useFormatDate()
+  const projects = useLoad(() => listMyProjects(user?.id ?? ''), user?.id ?? '', `projects:${user?.id ?? ''}`)
+  const [read, setRead] = useState<Set<string>>(new Set())
+  const [now] = useState(() => Date.now())
+
+  const list = projects.data ?? []
+  const [a, b] = list
+  const items: Item[] = []
+  if (a) {
+    const score = a.latestScore ?? 78
+    items.push(
+      { id: 'deadline', tone: 'warn', icon: <ClockIcon />, title: t('notif.deadline', { stage: t(stageKey(a.stage)), n: 3 }), projectId: a.id, project: a.title, daysAgo: 0, unread: true },
+      { id: 'ai', tone: 'ok', icon: <CheckCircleIcon />, title: t('notif.aiDone', { score }), projectId: a.id, project: a.title, daysAgo: 1, unread: true },
+      { id: 'mentor', tone: 'info', icon: <ChatIcon />, title: t('notif.mentorComment'), projectId: a.id, project: a.title, daysAgo: 3, unread: false },
+    )
+  }
+  if (b) {
+    items.push({ id: 'first', tone: 'info', icon: <FlagIcon />, title: t('notif.firstReview'), projectId: b.id, project: b.title, daysAgo: 5, unread: false })
+  }
+
+  const isUnread = (n: Item) => n.unread && !read.has(n.id)
+  const fresh = items.filter(isUnread)
+  const older = items.filter((n) => !isUnread(n))
+
+  const when = (days: number) => {
+    if (days === 0) return t('notif.today')
+    if (days === 1) return t('notif.yesterday')
+    return date(new Date(now - days * 86_400_000).toISOString())
+  }
+
+  const group = (title: string, rows: Item[]) =>
+    rows.length > 0 && (
+      <section className={styles.group}>
+        <h2 className={styles.groupTitle}>{title}</h2>
+        <ul className={styles.list}>
+          {rows.map((n) => (
+            <li key={n.id}>
+              <a className={cx(styles.row, isUnread(n) && styles.unread)} href={`#/student/projects/${n.projectId}`}>
+                <span className={cx(styles.icon, n.tone === 'warn' && styles.warn, n.tone === 'ok' && styles.ok)}>{n.icon}</span>
+                <span className={styles.text}>
+                  <span className={styles.name}>{n.title}</span>
+                  <span className={styles.project}>{n.project}</span>
+                </span>
+                <span className={styles.when}>
+                  {when(n.daysAgo)}
+                  {isUnread(n) && <i className={styles.dot} aria-label={t('notif.new')} />}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>{t('student.notifications.title')}</h1>
-      <div className={styles.empty}>
-        <StairMark size={48} className={styles.emptyMark} />
-        <p className={styles.muted}>{t('student.notifications.empty')}</p>
-      </div>
+    <div className={shared.page}>
+      <header className={styles.head}>
+        <div>
+          <h1 className={shared.title}>{t('student.notifications.title')}</h1>
+          {items.length > 0 && <p className={styles.demo}>{t('notif.demo')}</p>}
+        </div>
+        {fresh.length > 0 && (
+          <button type="button" className={styles.markAll} onClick={() => setRead(new Set(items.map((n) => n.id)))}>
+            {t('notif.markAll')}
+          </button>
+        )}
+      </header>
+
+      {projects.loading && <Skeleton height={240} radius={16} />}
+
+      {!projects.loading && items.length === 0 && (
+        <div className={shared.empty}>
+          <StairMark size={48} className={shared.emptyMark} />
+          <p className={shared.muted}>{t('student.notifications.empty')}</p>
+        </div>
+      )}
+
+      {group(t('notif.new'), fresh)}
+      {group(t('notif.earlier'), older)}
     </div>
   )
 }
