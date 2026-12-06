@@ -17,7 +17,6 @@ import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
 import { navigate } from '../../../router/hash'
 import { DraftCard } from './DraftCard'
-import { StairsBackdrop } from './StairsBackdrop'
 import styles from './assistant.module.css'
 
 interface Message {
@@ -288,7 +287,6 @@ export default function AssistantPage() {
 
   return (
     <div className={styles.page} data-started={started || undefined}>
-      <StairsBackdrop blurred={started} />
       {!started ? (
         <h1 className={styles.heading} aria-label={heading}>
           {heading.split(' ').map((w, i) => (

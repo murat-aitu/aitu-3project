@@ -9,22 +9,23 @@
   min-height: calc(100dvh - 64px - 56px - var(--space-6) - var(--space-8));
 }
 
+/* В переписке страница занимает и нижний отступ main, чтобы поле ввода стояло у самого низа экрана */
 .page[data-started] {
   justify-content: flex-start;
   gap: 0;
+  min-height: calc(100dvh - 64px - 56px - var(--space-6));
+  margin-bottom: calc(-1 * var(--space-8));
 }
 
 @media (min-width: 768px) {
   .page {
     min-height: calc(100dvh - var(--space-8) - var(--space-12));
   }
-}
 
-/* Контент над фоном (фон position: fixed) */
-.heading,
-.chat {
-  position: relative;
-  z-index: 1;
+  .page[data-started] {
+    min-height: calc(100dvh - var(--space-8));
+    margin-bottom: calc(-1 * var(--space-12));
+  }
 }
 
 /* До первого сообщения поле ввода стоит в нижней части экрана, без подложки */
@@ -43,105 +44,7 @@
   margin-top: clamp(48px, 11vh, 112px);
   margin-bottom: clamp(8px, 5vh, 56px);
   padding-top: 0;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-/* Фон: ступени пути за контентом */
-.backdrop {
-  position: fixed;
-  inset: 0 0 calc(64px + env(safe-area-inset-bottom)) 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  animation: fadeIn 1200ms var(--ease) 200ms forwards;
-}
-
-@media (min-width: 768px) {
-  .backdrop {
-    inset: 0 0 0 104px;
-  }
-}
-
-.backdrop svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--color-primary);
-  stroke-linejoin: round;
-  transform-origin: 50% 100%;
-  transition:
-    opacity var(--duration-slow) var(--ease-spring),
-    transform 900ms var(--ease-spring);
-}
-
-.backdrop path {
-  vector-effect: non-scaling-stroke;
-}
-
-/* Плоскости ступеней: каждая следующая насыщеннее, как в знаке платформы */
-.backdrop rect {
-  fill: var(--color-primary);
-  stroke: none;
-}
-
-.step0 {
-  fill-opacity: 0.035;
-}
-
-.step1 {
-  fill-opacity: 0.055;
-}
-
-.step2 {
-  fill-opacity: 0.075;
-}
-
-.step3 {
-  fill-opacity: 0.1;
-}
-
-.stairsEdge {
-  stroke-width: 1.5px;
-  stroke-opacity: 0.4;
-}
-
-.stairsEcho {
-  stroke-width: 1px;
-  stroke-opacity: 0.14;
-  stroke-dasharray: 2 6;
-}
-
-/* Размытый слой готов заранее: при первом сообщении меняются только opacity и transform.
-   Размытие умеренное, чтобы очертания ступеней оставались видны. */
-.stairsSoft {
-  filter: blur(9px);
-  opacity: 0;
-}
-
-.stairsSoft .stairsEdge {
-  stroke-width: 4px;
-  stroke-opacity: 0.3;
-}
-
-.stairsSoft .stairsEcho {
-  stroke-opacity: 0;
-}
-
-.backdrop[data-blurred] svg {
-  transform: scale(1.06);
-}
-
-.backdrop[data-blurred] .stairsSharp {
-  opacity: 0;
-}
-
-.backdrop[data-blurred] .stairsSoft {
-  opacity: 0.85;
+  background: none;
 }
 
 .heading {
@@ -212,15 +115,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .word,
-  .notes,
-  .backdrop {
+  .notes {
     opacity: 1;
     transform: none;
     animation: none;
-  }
-
-  .backdrop svg {
-    transition: none;
   }
 }
 
@@ -403,20 +301,16 @@
   z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-6) 0 var(--space-3);
-  /* переписка уходит под поле ввода в размытие; фон и так размыт, поэтому шва не видно.
-     Маска растворяет верхний край (там только отступ). */
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--space-6));
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--space-6));
+  gap: var(--space-2);
+  padding: var(--space-6) 0 var(--space-2);
+  /* переписка плавно уходит под поле ввода, на белом фоне шва не видно */
+  background: linear-gradient(to bottom, transparent, var(--color-bg) var(--space-6));
 }
 
 @media (min-width: 768px) {
   .dock {
     bottom: 0;
-    padding-bottom: var(--space-6);
+    padding-bottom: var(--space-3);
   }
 }
 
