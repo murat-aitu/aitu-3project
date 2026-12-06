@@ -456,13 +456,24 @@ function ChatView({
   return (
     <div className={styles.page} data-started={started || undefined}>
       <div className={historyStyles.toolbar} data-show={toolbarShown || undefined}>
-        <button type="button" className={historyStyles.tool} onClick={onOpenHistory}>
+        <button
+          type="button"
+          className={historyStyles.tool}
+          onClick={onOpenHistory}
+          aria-label={t('assist.history')}
+          title={t('assist.history')}
+        >
           <HistoryIcon />
-          {t('assist.history')}
         </button>
-        <button type="button" className={historyStyles.tool} onClick={onNewChat} disabled={!canNew}>
-          <PlusBadge size={20} />
-          {t('assist.newChat')}
+        <button
+          type="button"
+          className={historyStyles.toolNew}
+          onClick={onNewChat}
+          disabled={!canNew}
+          aria-label={t('assist.newChat')}
+          title={t('assist.newChat')}
+        >
+          <PlusBadge size={36} />
         </button>
       </div>
 

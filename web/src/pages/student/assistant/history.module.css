@@ -343,7 +343,8 @@
   }
 }
 
-/* Панель действий над чатом на узких экранах: история и новый чат */
+/* Кнопки истории и нового чата над чатом (узкий экран или спрятанная колонка): две круглые иконки.
+   От 1100px они стоят в левом верхнем углу рабочей области, ниже остаются над чатом слева. */
 .toolbar {
   position: sticky;
   top: 56px;
@@ -360,6 +361,17 @@
   }
 }
 
+@media (min-width: 1100px) {
+  .toolbar {
+    position: fixed;
+    top: var(--space-4);
+    left: calc(104px + var(--space-4));
+    z-index: 6;
+    padding: 0;
+    background: none;
+  }
+}
+
 /* На широком экране кнопки над чатом нужны, только когда колонка истории спрятана */
 @media (min-width: 1360px) {
   .toolbar {
@@ -372,60 +384,65 @@
 }
 
 .tool {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 36px;
-  padding: 0 var(--space-4) 0 var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--color-surface);
   color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-sm);
   cursor: pointer;
   transition:
     border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
     transform var(--duration-fast) var(--ease-spring);
 }
 
-.tool svg {
-  color: var(--color-primary);
-}
-
-.tool .plus,
-.tool .plus svg {
-  color: var(--color-surface);
-}
-
-.tool:hover:not(:disabled) {
+.tool:hover {
   border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .tool:active:not(:disabled) {
   transform: scale(var(--press-scale));
 }
 
-.tool:disabled {
-  color: var(--color-text-muted);
+/* «Новый чат»: сам синий круг с плюсом, без внешней рамки */
+.toolNew {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-spring);
+}
+
+.toolNew:hover:not(:disabled) .plus {
+  transform: rotate(90deg);
+}
+
+.toolNew:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.toolNew:disabled {
   cursor: default;
 }
 
-.tool:disabled svg {
-  color: inherit;
-}
-
-.tool:disabled .plus {
+.toolNew:disabled .plus {
   background: var(--color-border);
-}
-
-.tool:disabled .plus,
-.tool:disabled .plus svg {
   color: var(--color-text-muted);
 }
 
-.tool:focus-visible {
+.tool:focus-visible,
+.toolNew:focus-visible {
   outline: none;
+  border-radius: 50%;
   box-shadow: var(--focus-ring);
 }
 
