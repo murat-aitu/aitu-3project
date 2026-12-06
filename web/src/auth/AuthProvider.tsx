@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { resetNavMemory } from '../router/hash'
+import { navigate, resetNavMemory } from '../router/hash'
 import { hasStoredSession, login as sessionLogin, logout as sessionLogout, restore } from '../api/session'
 import type { DemoRole, User } from '../domain/types'
 import { AuthContext, type Auth } from './context'
@@ -35,6 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     resetNavMemory()
     sessionLogout()
     setUser(null)
+    // Адрес сбрасываем: иначе следующий вход откроется там, где вы вышли (например, в профиле)
+    navigate('/', { replace: true })
   }, [])
 
   const value = useMemo<Auth>(() => ({ user, login, logout }), [user, login, logout])
