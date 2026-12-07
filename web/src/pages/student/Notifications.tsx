@@ -6,7 +6,6 @@ import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
 import { NOTIFICATIONS_CHANGED } from '../../hooks/useUnreadCount'
 import { useI18n } from '../../i18n'
-import type { TranslationKey } from '../../i18n/ru'
 import { listMyProjects, listNotifications, markNotificationsRead } from '../../api'
 import { ChatIcon, CheckCircleIcon, ClockIcon, FlagIcon } from '../../layout/icons'
 import { setPendingSection } from '../../router/hash'
@@ -55,13 +54,10 @@ export default function Notifications() {
 
   // Настоящие уведомления о решениях ментора идут первыми
   for (const n of notes.data ?? []) {
-    const item = n.itemKey ? t(`track.${n.itemKey}` as TranslationKey) : ''
     const stage = t(stageKey(n.stage))
-    const returned = n.kind === 'ITEM_RETURNED' || n.kind === 'STAGE_RETURNED'
+    const returned = n.kind === 'STAGE_RETURNED'
     const title =
-      n.kind === 'ITEM_ACCEPTED' ? t('notif.itemAccepted', { item })
-      : n.kind === 'ITEM_RETURNED' ? t('notif.itemReturned', { item })
-      : n.kind === 'STAGE_APPROVED' ? t('notif.stageApproved', { stage })
+      n.kind === 'STAGE_APPROVED' ? t('notif.stageApproved', { stage })
       : n.kind === 'STAGE_RETURNED' ? t('notif.stageReturned', { stage })
       : t('notif.trackCompleted')
     items.push({

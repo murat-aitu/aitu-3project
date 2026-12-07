@@ -104,6 +104,12 @@
   width: fit-content;
 }
 
+.rowReason {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
 .rowMeta {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
@@ -234,27 +240,22 @@
 }
 
 /* ---------- трек проекта на экране оценки ---------- */
-.trackList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--color-border);
-}
-
-.trackRow {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.trackBody {
+/* Решение ментора: единственный акцент блока, синяя линия слева */
+.needYou {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+
+.needTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 
 .trackNote {
@@ -266,50 +267,38 @@
 .trackActions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .trackForm {
-  grid-column: 2 / -1;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-3);
-}
-
-.trackForm > * {
-  width: 100%;
 }
 
 .trackForm .trackActions {
-  justify-content: flex-start;
+  margin-top: 0;
 }
 
-.trackForm button {
-  width: auto;
+.evidenceTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+  padding-top: var(--space-2);
 }
 
-.requestBox {
+.evidenceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-tint);
+  gap: var(--space-6);
 }
 
-.requestBox > * {
-  min-width: 0;
-}
-
-@media (max-width: 560px) {
-  .trackRow {
-    grid-template-columns: 20px minmax(0, 1fr);
-  }
-  .trackActions {
-    grid-column: 2;
-    justify-content: flex-start;
-  }
+.evidenceList > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }

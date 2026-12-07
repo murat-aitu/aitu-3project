@@ -9,7 +9,7 @@ import { useTransitionReady } from '../../router/viewTransition'
 import { AvatarStack, Badge, Button, PillTabs, Skeleton, type PillTab } from '../../ui'
 import styles from './Mentor.module.css'
 
-type Tab = 'WAITING' | 'REVIEWED'
+type Tab = 'DECIDE' | 'ALL'
 
 /** Строка реестра очереди: суть слева, балл ИИ крупной тонкой цифрой справа. */
 function Row({ item }: { item: QueueItem }) {
@@ -25,6 +25,9 @@ function Row({ item }: { item: QueueItem }) {
             {t(directionKey(p.direction))}, {t(stageKey(p.stage))}, {t('projects.version', { n: p.version })},{' '}
             {t('projects.updated', { date: date(p.updatedAt) })}
           </span>
+          {p.advanceRequestedAt && (
+            <span className={styles.rowReason}>{t('mentor.queue.reason', { stage: t(stageKey(p.stage)) })}</span>
+          )}
         </span>
         <AvatarStack names={p.team.map((m) => m.fullName)} />
         <span className={styles.rowScore}>
@@ -32,7 +35,6 @@ function Row({ item }: { item: QueueItem }) {
           <small>{p.latestScore !== undefined ? t('projects.aiScoreSmall') : t('projects.noScoreShort')}</small>
         </span>
         <span className={styles.rowEnd}>
-          {p.advanceRequestedAt && <Badge tone="warning">{t('mentor.queue.advanceBadge')}</Badge>}
           {review && <Badge tone="success">{t('mentor.queue.reviewedBadge', { n: review.finalScore })}</Badge>}
           <span className={styles.chev} aria-hidden="true"><ChevronRightIcon /></span>
         </span>
@@ -41,21 +43,20 @@ function Row({ item }: { item: QueueItem }) {
   )
 }
 
-/** Очередь ментора: сначала проекты без заключения, дольше всех ждущие идут выше. */
+/** Очередь ментора: сначала проекты, которые ждут его решения по этапу (с причиной в строке), затем все. */
 export default function Queue() {
   const { t } = useI18n()
   const { data, loading, error, reload } = useLoad(mentorQueue, 'queue')
-  const [tab, setTab] = useState<Tab>('WAITING')
+  const [tab, setTab] = useState<Tab>('DECIDE')
   useTransitionReady(!loading)
 
   const items = data ?? []
-  const waiting = items.filter((i) => !i.review)
-  const reviewed = items.filter((i) => i.review)
+  const decide = items.filter((i) => i.project.advanceRequestedAt)
   const tabs: PillTab<Tab>[] = [
-    { value: 'WAITING', label: t('mentor.queue.tabWaiting'), count: waiting.length },
-    { value: 'REVIEWED', label: t('mentor.queue.tabReviewed'), count: reviewed.length },
+    { value: 'DECIDE', label: t('mentor.queue.tabDecide'), count: decide.length },
+    { value: 'ALL', label: t('mentor.queue.tabAll'), count: items.length },
   ]
-  const shown = tab === 'WAITING' ? waiting : reviewed
+  const shown = tab === 'DECIDE' ? decide : items
 
   return (
     <div className={styles.page}>
@@ -63,7 +64,7 @@ export default function Queue() {
         <h1 className={styles.title}>{t('mentor.queue.title')}</h1>
         {!loading && !error && (
           <p className={styles.metric}>
-            <b className="tabular">{waiting.length}</b>
+            <b className="tabular">{decide.length}</b>
             <span>{t('mentor.queue.waiting')}</span>
           </p>
         )}
@@ -83,11 +84,11 @@ export default function Queue() {
       ) : shown.length === 0 ? (
         <div className={styles.state}>
           <p className={styles.muted}>
-            {tab === 'WAITING' ? t('mentor.queue.empty') : t('mentor.queue.emptyReviewed')}
+            {tab === 'DECIDE' ? t('mentor.queue.emptyDecide') : t('mentor.queue.empty')}
           </p>
-          {tab === 'REVIEWED' && waiting.length > 0 && (
-            <Button variant="secondary" onClick={() => setTab('WAITING')}>
-              {t('mentor.queue.tabWaiting')}
+          {tab === 'DECIDE' && items.length > 0 && (
+            <Button variant="secondary" onClick={() => setTab('ALL')}>
+              {t('mentor.queue.tabAll')}
             </Button>
           )}
         </div>

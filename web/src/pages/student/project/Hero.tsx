@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMedia } from '../../../hooks/useMedia'
 import { stageKey, STAGES } from '../../../domain/labels'
-import { STAGE_THRESHOLDS } from '../../../domain/thresholds'
+import { IDEA_MIN_SCORE } from '../../../domain/thresholds'
 import type { Evaluation, Project } from '../../../domain/types'
 import type { Evaluations } from '../../../hooks/useEvaluations'
 import { useFormatDate } from '../../../hooks/useFormatDate'
@@ -78,7 +78,8 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
   const tone = scoreTone(score)
 
   const nextStage = STAGES[STAGES.indexOf(project.stage) + 1]
-  const threshold = STAGE_THRESHOLDS[project.stage]
+  // Балл идеи нужен только чтобы уйти с «Идеи»; дальше трек ведёт готовность
+  const threshold = project.stage === 'IDEA' ? IDEA_MIN_SCORE : undefined
 
   if (ev.loading) {
     return (
@@ -144,9 +145,7 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
                   />
                 </div>
               </div>
-            ) : (
-              <p className={styles.caption}>{t('ai.thresholdFinal')}</p>
-            )}
+            ) : null}
           </div>
 
           <div className={styles.recsCol}>

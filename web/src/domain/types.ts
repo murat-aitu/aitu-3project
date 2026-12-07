@@ -68,18 +68,14 @@ export interface Project {
   scoreHistory?: number[]
   /** Главная рекомендация ИИ и ожидаемый прирост балла. */
   nextStep?: { text: string; gain?: number }
-  /** Когда студент отправил проект ментору. */
-  sentToMentorAt?: string
   /** Программы, в которые проект отобран. */
   selectedPrograms?: Program[]
-  /** Выполненные задания чек-листа: ключ `ЭТАП.номер`. */
-  checklist?: Record<string, boolean>
-  /** Что студент приложил к заданию (ссылка или пара слов): ключ `ЭТАП.номер`. */
-  trackProof?: Record<string, string>
-  /** Файлы, приложенные к заданию (необязательно): ключ `ЭТАП.номер`. */
-  trackFiles?: Record<string, AttachedFile[]>
-  /** Решения ментора по заданиям: ключ `ЭТАП.номер`. */
-  trackReview?: Record<string, TrackReview>
+  /** Доказательства готовности по этапам (одно на направление этапа). */
+  evidence?: Partial<Record<Stage, Evidence>>
+  /** Когда ментор подтвердил свою ступень этапа (Продукт 3, Питч 3). */
+  mentorConfirmed?: Partial<Record<Stage, string>>
+  /** Когда студент впервые скачал питч (засчитывает Питч 1). */
+  pitchBuiltAt?: string
   /** Когда студент отправил этап ментору на подтверждение (пока ждёт решения). */
   advanceRequestedAt?: string
   /** Ментор вернул этап на доработку: комментарий и время. */
@@ -95,19 +91,18 @@ export interface AttachedFile {
   size: number
 }
 
-export type TrackDecision ='ACCEPTED' | 'RETURNED'
+export type TrackDecision = 'ACCEPTED' | 'RETURNED'
 
-export interface TrackReview {
-  status: TrackDecision
-  /** Обязателен при возврате. */
-  comment?: string
+/** Доказательство студента: на какую ступень он претендует, что сделал (текст, ссылки) и файлы. */
+export interface Evidence {
+  claim: 1 | 2 | 3
+  text: string
+  files: AttachedFile[]
   at: string
 }
 
 /** События, о которых студента уведомляют; текст собирается при показе, чтобы следовать языку интерфейса. */
 export type NotificationKind =
-  | 'ITEM_ACCEPTED'
-  | 'ITEM_RETURNED'
   | 'STAGE_APPROVED'
   | 'STAGE_RETURNED'
   | 'TRACK_COMPLETED'
@@ -120,8 +115,6 @@ export interface AppNotification {
   kind: NotificationKind
   /** Этап, к которому относится событие. */
   stage: Stage
-  /** Ключ задания `ЭТАП.номер` (для событий по заданию). */
-  itemKey?: string
   /** Комментарий ментора при возврате. */
   comment?: string
   createdAt: string

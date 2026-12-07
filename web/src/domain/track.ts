@@ -1,17 +1,10 @@
 import { STAGES } from './labels'
-import { PITCH_MIN_SCORE, STAGE_THRESHOLDS } from './thresholds'
-import type { Project, Stage } from './types'
+import { IDEA_MIN_SCORE } from './thresholds'
+import type { AttachedFile, Evidence, Project, Stage } from './types'
 
-// Трек инкубации: конфигурация, а не логика. Задания и сроки нужно согласовать
-// с подразделением коммерциализации (этап 1 ТЗ), здесь стоят демонстрационные.
-
-/** Задания чек-листа по этапам. Текст берётся из словаря: \`track.ЭТАП.номер`. */
-export const TRACK_ITEMS: Record<Stage, number> = {
-  IDEA: 4,
-  VALIDATION: 5,
-  MVP: 4,
-  PITCH: 4,
-}
+// Трек инкубации на уровнях готовности. Всё здесь конфигурация: рубрику, способы засчёта,
+// пороги и сроки нужно согласовать с подразделением коммерциализации (этап 1 ТЗ).
+// В демо уровень считает правило; настоящую оценку готовности делает LLM на бэкенде (docs/track-api.md).
 
 /** Сколько дней отводится на этап. */
 export const STAGE_DAYS: Record<Stage, number> = {
@@ -21,62 +14,70 @@ export const STAGE_DAYS: Record<Stage, number> = {
   PITCH: 14,
 }
 
-const DAY = 24 * 60 * 60 * 1000
+/** Чем подтверждается ступень: платформа сама, описанием, ссылкой или файлом, ментором. */
+export type Proof = 'auto' | 'text' | 'attachment' | 'mentor'
+export type Level = 0 | 1 | 2 | 3
+export type Rung = 1 | 2 | 3
 
-export const itemKey = (stage: Stage, n: number) => `${stage}.${n}`
-
-export const stageItems = (stage: Stage): string[] =>
-  Array.from({ length: TRACK_ITEMS[stage] }, (_, i) => itemKey(stage, i + 1))
-
-/**
- * Кто отмечает задание: студент (с доказательством), платформа сама или ментор.
- * Это конфигурация: список нужно согласовать с подразделением коммерциализации.
- */
-export type ItemKind = 'student' | 'auto' | 'mentor'
-
-const ITEM_KINDS: Record<string, ItemKind> = {
-  'IDEA.1': 'auto',
-  'IDEA.3': 'auto',
-  'VALIDATION.2': 'auto',
-  'VALIDATION.4': 'mentor',
-  'MVP.1': 'mentor',
-  'PITCH.3': 'mentor',
-  'PITCH.4': 'mentor',
+/** Рубрика: у каждого этапа одно направление и три ступени (тексты в словаре `track.rung.ЭТАП.N`). */
+export const RUNGS: Record<Stage, [Proof, Proof, Proof]> = {
+  IDEA: ['auto', 'attachment', 'attachment'],
+  VALIDATION: ['text', 'attachment', 'attachment'],
+  MVP: ['attachment', 'attachment', 'mentor'],
+  PITCH: ['auto', 'attachment', 'mentor'],
 }
 
-export const itemKind = (key: string): ItemKind => ITEM_KINDS[key] ?? 'student'
-
-/** Поле проекта, по которому засчитывается автоматическое задание. */
-const AUTO_FIELDS: Record<string, 'problem' | 'solution' | 'businessModel'> = {
-  'IDEA.1': 'problem',
-  'IDEA.3': 'solution',
-  'VALIDATION.2': 'businessModel',
+/** Условие выхода с этапа: нужный уровень, иногда балл идеи, и кто пускает дальше. */
+export const GATES: Record<Stage, { level: Rung; minScore?: number; by: 'self' | 'mentor' }> = {
+  IDEA: { level: 2, minScore: IDEA_MIN_SCORE, by: 'self' },
+  VALIDATION: { level: 2, by: 'self' },
+  MVP: { level: 3, by: 'mentor' },
+  PITCH: { level: 3, by: 'mentor' },
 }
 
-/** Сколько символов в поле, чтобы автоматическое задание считалось выполненным. */
+/** Сколько символов в описании доказательства и в комментарии ментора. */
+export const NOTE_MIN_CHARS = 10
+/** Сколько символов в поле «Проблема», чтобы Проблема 1 засчиталась сама. */
 export const AUTO_MIN_CHARS = 30
-/** Сколько файлов можно приложить к заданию и какого размера (МБ). Вложения необязательны. */
+/** Сколько файлов можно приложить и какого размера (МБ). Файлы необязательны, если есть ссылка. */
 export const MAX_FILES = 3
 export const MAX_FILE_MB = 10
 
-/** Сколько символов должно быть в доказательстве студента и в комментарии ментора. */
-export const NOTE_MIN_CHARS = 5
+const DAY = 24 * 60 * 60 * 1000
+const URL_RE = /https?:\/\/\S+/i
 
-const autoDone = (project: Project, key: string) => {
-  const field = AUTO_FIELDS[key]
-  return !!field && project[field].trim().length >= AUTO_MIN_CHARS
+export const stageIndex = (stage: Stage) => STAGES.indexOf(stage)
+export const nextStage = (stage: Stage): Stage | undefined => STAGES[stageIndex(stage) + 1]
+
+export const hasAttachment = (e: Pick<Evidence, 'text' | 'files'>) => e.files.length > 0 || URL_RE.test(e.text)
+const textOk = (e: Pick<Evidence, 'text'>) => e.text.trim().length >= NOTE_MIN_CHARS
+
+/** Ступень, которую платформа засчитывает сама. */
+function autoDone(p: Project, stage: Stage): boolean {
+  if (stage === 'IDEA') return p.problem.trim().length >= AUTO_MIN_CHARS
+  if (stage === 'PITCH') return !!p.pitchBuiltAt
+  return false
 }
 
-/** Задание выполнено: у автоматических считается по проекту, у остальных по отметке. */
-export const isDone = (project: Project, key: string) =>
-  itemKind(key) === 'auto' ? autoDone(project, key) : !!project.checklist?.[key]
+/** Выполнена ли ступень: для «текста» и «вложения» студент должен заявить её или ступень выше. */
+export function rungDone(p: Project, stage: Stage, rung: Rung): boolean {
+  const proof = RUNGS[stage][rung - 1]
+  if (proof === 'auto') return autoDone(p, stage)
+  if (proof === 'mentor') return !!p.mentorConfirmed?.[stage]
+  const e = p.evidence?.[stage]
+  if (!e || e.claim < rung || !textOk(e)) return false
+  return proof === 'text' || hasAttachment(e)
+}
 
-export const doneCount = (project: Project, stage: Stage) =>
-  stageItems(stage).filter((k) => isDone(project, k)).length
+/** Уровень направления: высшая выполненная ступень (нижние отдельно заполнять не нужно). */
+export function levelOf(p: Project, stage: Stage): Level {
+  for (const r of [3, 2, 1] as Rung[]) if (rungDone(p, stage, r)) return r
+  return 0
+}
 
 /** Срок этапа: дата создания проекта плюс суммарная длительность этапов до этого включительно. */
 export function stageDeadline(project: Project, stage: Stage): Date {
-  const days = STAGES.slice(0, STAGES.indexOf(stage) + 1).reduce((s, x) => s + STAGE_DAYS[x], 0)
+  const days = STAGES.slice(0, stageIndex(stage) + 1).reduce((s, x) => s + STAGE_DAYS[x], 0)
   return new Date(Date.parse(project.createdAt) + days * DAY)
 }
 
@@ -84,30 +85,71 @@ export function stageDeadline(project: Project, stage: Stage): Date {
 export const daysLeft = (deadline: Date, now: number) => Math.ceil((deadline.getTime() - now) / DAY)
 
 export interface Gate {
-  /** Чек-лист этапа выполнен целиком. */
-  checklistOk: boolean
-  /** Нужный балл ИИ, либо null, если порога нет. */
-  need: number | null
+  stage: Stage
+  level: Level
+  need: Rung
+  /** Нужный балл идеи, если он есть у этапа. */
+  minScore?: number
   scoreOk: boolean
-  ok: boolean
+  levelOk: boolean
+  by: 'self' | 'mentor'
+  /** Студент может перейти сам (для этапов без ментора). */
+  canAdvance: boolean
+  /** Студент может отправить этап ментору (для этапов с ментором). */
+  canRequest: boolean
 }
 
-/** Условия перехода на следующий этап (или завершения трека на последнем). */
-export function gateFor(project: Project): Gate {
-  const checklistOk = doneCount(project, project.stage) === TRACK_ITEMS[project.stage]
-  const need = project.stage === 'PITCH' ? PITCH_MIN_SCORE : (STAGE_THRESHOLDS[project.stage] ?? null)
-  const scoreOk = need === null || (project.latestScore ?? 0) >= need
-  return { checklistOk, need, scoreOk, ok: checklistOk && scoreOk }
+/** Условия выхода с текущего этапа. Для этапов с ментором уровень 3 ставит сам ментор, поэтому заявку открывает уровень 2. */
+export function gateFor(p: Project): Gate {
+  const { stage } = p
+  const g = GATES[stage]
+  const level = levelOf(p, stage)
+  const scoreOk = g.minScore === undefined || (p.latestScore ?? 0) >= g.minScore
+  const levelOk = level >= g.level
+  const open = !p.trackCompletedAt && !p.advanceRequestedAt
+  // Продукт 3 ментор подтверждает по доказательству студента: оно должно быть заявлено на уровень 3 и с вложением
+  const e = p.evidence?.[stage]
+  const readyForMentor = stage === 'MVP' ? level >= 2 && !!e && e.claim === 3 && hasAttachment(e) : level >= 2
+  return {
+    stage,
+    level,
+    need: g.level,
+    minScore: g.minScore,
+    scoreOk,
+    levelOk,
+    by: g.by,
+    canAdvance: open && g.by === 'self' && levelOk && scoreOk,
+    canRequest: open && g.by === 'mentor' && readyForMentor && scoreOk,
+  }
 }
 
-/** Демо-чек-лист: прошлые этапы выполнены, на текущем сделана часть заданий. */
-export function seedChecklist(project: Pick<Project, 'stage' | 'version'>): Record<string, boolean> {
-  const cur = STAGES.indexOf(project.stage)
-  const checklist: Record<string, boolean> = {}
+// ---- Демо-данные ----
+
+const SAMPLE: Record<Stage, { claim: Rung; text: string }> = {
+  IDEA: { claim: 2, text: 'Поговорили с 7 студентами из общежития, все жалуются на одно и то же. Заметки: https://example.com/interviews' },
+  VALIDATION: { claim: 2, text: 'Опрос в двух потоках: 64 ответа, 41% готовы пользоваться. Результаты: https://example.com/survey' },
+  MVP: { claim: 3, text: 'Прототипом пользуются 23 студента, 9 заходят каждую неделю. Демо: https://example.com/demo' },
+  PITCH: { claim: 2, text: 'Записали репетицию питча на 3 минуты: https://example.com/pitch-video' },
+}
+
+/** Демо-трек: прошлые этапы пройдены с доказательствами, на текущем часть работы сделана. */
+export function seedTrack(p: Pick<Project, 'stage' | 'updatedAt'>): Pick<Project, 'evidence' | 'mentorConfirmed' | 'pitchBuiltAt'> {
+  const cur = stageIndex(p.stage)
+  const evidence: Partial<Record<Stage, Evidence>> = {}
+  const mentorConfirmed: Partial<Record<Stage, string>> = {}
+  const files: AttachedFile[] = []
   STAGES.forEach((stage, i) => {
-    const total = TRACK_ITEMS[stage]
-    const n = i < cur ? total : i === cur ? Math.min(total - 1, project.version) : 0
-    for (let k = 1; k <= n; k++) checklist[itemKey(stage, k)] = true
+    if (i < cur || (i === cur && (stage === 'MVP' || stage === 'PITCH'))) {
+      const s = SAMPLE[stage]
+      // На текущем MVP прототип уже есть (уровень 2), на текущем питче записана репетиция
+      const claim = i === cur && stage === 'MVP' ? 2 : s.claim
+      evidence[stage] = { claim, text: s.text, files, at: p.updatedAt }
+    }
+    if (i < cur && GATES[stage].by === 'mentor') mentorConfirmed[stage] = p.updatedAt
   })
-  return checklist
+  // На текущей валидации заявлена только гипотеза
+  if (p.stage === 'VALIDATION') {
+    evidence.VALIDATION = { claim: 1, text: 'Думаем, что пользоваться будут первокурсники: им сложнее всего найти свободную аудиторию.', files, at: p.updatedAt }
+  }
+  return { evidence, mentorConfirmed, pitchBuiltAt: p.stage === 'PITCH' ? p.updatedAt : undefined }
 }

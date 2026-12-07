@@ -144,8 +144,9 @@ export default function Showcase() {
                     {t(directionKey(p.direction))}, {t(stageKey(p.stage))}{p.school ? `, ${p.school}` : ''}
                   </p>
                   <p className={styles.problem}>{p.problem}</p>
-                  {(p.selectedPrograms ?? []).length > 0 && (
+                  {(p.trackCompletedAt || (p.selectedPrograms ?? []).length > 0) && (
                     <div className={styles.badges}>
+                      {p.trackCompletedAt && <Badge tone="info">{t('showcase.ready')}</Badge>}
                       {(p.selectedPrograms ?? []).map((pr) => (
                         <Badge key={pr} tone="success">{t(programKey(pr))}</Badge>
                       ))}

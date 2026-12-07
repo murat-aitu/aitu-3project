@@ -76,6 +76,8 @@ export default function Review({ projectId }: { projectId: string }) {
       <div className={styles.review}>
         <SurfaceProvider value="section">
         <div className={styles.main}>
+          {/* Решение ментора по этапу главнее всего на экране: если оно ждёт, трек идёт первым */}
+          {p.advanceRequestedAt && <TrackReview project={p} onChange={setPatch} />}
           <Card padding="lg" className={project.hero}>
             <div className={project.heroHead}>
               <h2 className={project.h2}>{t('ai.title')}</h2>
@@ -105,7 +107,7 @@ export default function Review({ projectId }: { projectId: string }) {
               <p className={project.muted}>{evals.error ? t('ai.loadError') : t('mentor.review.noAi')}</p>
             )}
           </Card>
-          <TrackReview project={p} onChange={setPatch} />
+          {!p.advanceRequestedAt && <TrackReview project={p} onChange={setPatch} />}
           {latest && (
             <Card padding="lg" className={project.block}>
               <h2 className={project.h2}>{t('ai.recommendations')}</h2>

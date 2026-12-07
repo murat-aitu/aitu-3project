@@ -355,3 +355,13 @@
     break-after: auto;
   }
 }
+
+/* Совет при балле идеи ниже рекомендуемого: не запрет, поэтому мягкий тон */
+.warn {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
+  font-size: var(--text-sm);
+  max-width: 72ch;
+}

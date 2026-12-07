@@ -1,21 +1,19 @@
 // Данные, которых пока нет в бэкенде (трек инкубации, уведомления, отбор в программы, «отправить ментору»).
 // В режиме реального API хранятся в localStorage браузера и накладываются на ответы сервера.
 // Когда друг добавит эндпоинты, этот слой заменяется запросами.
-import { seedChecklist } from '../domain/track'
+import { seedTrack } from '../domain/track'
 import type { Notice } from '../domain/trackFlow'
-import type { AppNotification, AttachedFile, Program, Project, Stage, TrackReview } from '../domain/types'
+import type { AppNotification, Evidence, Program, Project, Stage } from '../domain/types'
 
 export interface Extras {
   stage?: Stage
-  checklist?: Record<string, boolean>
-  trackProof?: Record<string, string>
-  trackFiles?: Record<string, AttachedFile[]>
-  trackReview?: Record<string, TrackReview>
+  evidence?: Partial<Record<Stage, Evidence>>
+  mentorConfirmed?: Partial<Record<Stage, string>>
+  pitchBuiltAt?: string
   advanceRequestedAt?: string
   advanceReturn?: { comment: string; at: string }
   trackCompletedAt?: string
   selectedPrograms?: Program[]
-  sentToMentorAt?: string
 }
 
 const KEY = 'incubator-extras'
@@ -35,22 +33,21 @@ export function patchExtras(projectId: string, patch: Extras): void {
   localStorage.setItem(KEY, JSON.stringify(all))
 }
 
-/** Накладывает локальные данные на проект с сервера. Без записи чек-лист заполняется демо-значениями. */
+/** Накладывает локальные данные на проект с сервера. Без записи трек заполняется демо-значениями. */
 export function withExtras<T extends Project>(p: T): T {
   const e = read()[p.id] ?? {}
   const stage = e.stage ?? p.stage
+  const seed = seedTrack({ stage, updatedAt: p.updatedAt })
   return {
     ...p,
     stage,
-    checklist: e.checklist ?? seedChecklist({ stage, version: p.version }),
-    trackProof: e.trackProof,
-    trackFiles: e.trackFiles,
-    trackReview: e.trackReview,
+    evidence: e.evidence ?? seed.evidence,
+    mentorConfirmed: e.mentorConfirmed ?? seed.mentorConfirmed,
+    pitchBuiltAt: 'pitchBuiltAt' in e ? e.pitchBuiltAt : seed.pitchBuiltAt,
     advanceRequestedAt: e.advanceRequestedAt,
     advanceReturn: e.advanceReturn,
     trackCompletedAt: e.trackCompletedAt,
     selectedPrograms: e.selectedPrograms,
-    sentToMentorAt: e.sentToMentorAt,
   }
 }
 

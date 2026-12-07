@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { getExpertReview, getProject } from '../../../api'
+import { getExpertReview, getProject, markPitchBuilt } from '../../../api'
 import { useAuth } from '../../../auth'
-import { PITCH_MIN_SCORE } from '../../../domain/thresholds'
+import { PITCH_ADVISED_SCORE } from '../../../domain/thresholds'
 import { useEvaluations } from '../../../hooks/useEvaluations'
 import { useLoad } from '../../../hooks/useLoad'
 import { useI18n } from '../../../i18n'
@@ -71,12 +71,11 @@ export default function PitchPage({ projectId }: { projectId: string }) {
     )
   }
   const score = evaluation?.totalScore
-  if (score === undefined || score < PITCH_MIN_SCORE) {
+  // Питч собирается после первой экспертизы; ниже рекомендуемого балла только совет
+  if (score === undefined) {
     return (
       <div className={styles.page}>
-        <p role="status">
-          {score === undefined ? t('pitch.lockedNone', { n: PITCH_MIN_SCORE }) : t('pitch.locked', { n: PITCH_MIN_SCORE, s: score })}
-        </p>
+        <p role="status">{t('pitch.lockedNone', { n: PITCH_ADVISED_SCORE })}</p>
         <ButtonLink href={back} variant="secondary">{t('pitch.back')}</ButtonLink>
       </div>
     )
@@ -97,10 +96,15 @@ export default function PitchPage({ projectId }: { projectId: string }) {
     saveEdits(projectId, next)
   }
   const fileName = `bastau-pitch-${p.title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'project'}`
+  // Скачанный питч засчитывает ступень «Питч собран» в треке
+  const built = () => {
+    if (!p.pitchBuiltAt) markPitchBuilt(projectId).catch(() => undefined)
+  }
   const exportPptx = () => {
     setExportError(false)
     try {
       download(buildPptx(slides, brand), `${fileName}.pptx`)
+      built()
     } catch {
       setExportError(true)
     }
@@ -118,10 +122,11 @@ export default function PitchPage({ projectId }: { projectId: string }) {
         </div>
         <div className={styles.exports}>
           <Button onClick={exportPptx}>{t('pitch.pptx')}</Button>
-          <Button variant="secondary" onClick={() => window.print()}>{t('pitch.pdf')}</Button>
+          <Button variant="secondary" onClick={() => { built(); window.print() }}>{t('pitch.pdf')}</Button>
         </div>
       </header>
       <p className={styles.hint}>{t('pitch.pdfHint')}</p>
+      {score < PITCH_ADVISED_SCORE && <p className={styles.warn} role="status">{t('pitch.warn', { n: PITCH_ADVISED_SCORE, s: score })}</p>}
       {exportError && <p role="alert" className={styles.error}>{t('pitch.exportError')}</p>}
 
       <div className={styles.workspace}>

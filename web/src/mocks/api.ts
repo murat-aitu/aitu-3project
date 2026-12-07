@@ -3,7 +3,6 @@
 // Данные живут в памяти и сбрасываются при перезагрузке страницы.
 import type {
   AppNotification,
-  AttachedFile,
   Comment,
   CriterionKey,
   DemoRole,
@@ -16,12 +15,14 @@ import type {
   TrackDecision,
   User,
 } from '../domain/types'
-import { seedChecklist } from '../domain/track'
+import { seedTrack } from '../domain/track'
 import {
+  advance as advanceFlow,
   decideAdvance as decideAdvanceFlow,
-  markItem,
+  markPitchBuilt as markPitchBuiltFlow,
   requestAdvance as requestAdvanceFlow,
-  reviewItem,
+  saveEvidence as saveEvidenceFlow,
+  type EvidenceInput,
   type FlowResult,
 } from '../domain/trackFlow'
 import {
@@ -34,7 +35,7 @@ import {
 
 const projects: Project[] = structuredClone(seedProjects)
 /** Заполняет демо-чек-листы: прошлые этапы выполнены, на текущем сделана часть заданий. */
-for (const p of projects) p.checklist = seedChecklist(p)
+for (const p of projects) Object.assign(p, seedTrack(p))
 
 const evaluations: Evaluation[] = structuredClone(seedEvaluations)
 const comments: Comment[] = structuredClone(seedComments)
@@ -96,7 +97,7 @@ export async function getProject(id: string): Promise<Project> {
 // POST /api/v1/projects
 export type NewProject = Omit<
   Project,
-  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore' | 'scoreHistory' | 'nextStep' | 'sentToMentorAt' | 'selectedPrograms' | 'checklist' | 'trackCompletedAt'
+  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore' | 'scoreHistory' | 'nextStep' | 'sentToMentorAt' | 'selectedPrograms' | 'evidence' | 'mentorConfirmed' | 'pitchBuiltAt' | 'trackCompletedAt'
 >
 export async function createProject(input: NewProject): Promise<Project> {
   await delay()
@@ -225,15 +226,6 @@ export async function startEvaluation(projectId: string): Promise<Evaluation> {
   return ev
 }
 
-// POST /api/v1/projects/{id}/send-to-mentor
-export async function sendToMentor(projectId: string): Promise<Project> {
-  await delay()
-  const p = projects.find((x) => x.id === projectId)
-  if (!p) throw new Error('Проект не найден')
-  p.sentToMentorAt = new Date().toISOString()
-  return { ...p }
-}
-
 // GET /api/v1/evaluations/{id}  (клиент опрашивает раз в 2 с, пока PENDING)
 export async function getEvaluation(id: string): Promise<Evaluation> {
   await delay(150)
@@ -262,6 +254,7 @@ export async function mentorQueue(): Promise<QueueItem[]> {
     .map((project) => ({ project, review: reviews.find((r) => r.projectId === project.id) }))
     .sort(
       (a, b) =>
+        Number(!b.project.advanceRequestedAt) - Number(!a.project.advanceRequestedAt) ||
         Number(!!a.review) - Number(!!b.review) ||
         a.project.updatedAt.localeCompare(b.project.updatedAt),
     )
@@ -395,20 +388,24 @@ function applyFlow(p: Project, { patch, notice }: FlowResult, now: string): Proj
   return structuredClone(p)
 }
 
-// PUT /api/v1/projects/{id}/checklist/{key}  (студент; proof обязателен при отметке)
-export async function setChecklistItem(
-  projectId: string,
-  key: string,
-  done: boolean,
-  proof?: string,
-  files?: AttachedFile[],
-): Promise<Project> {
-  await delay(150)
+// PUT /api/v1/projects/{id}/evidence/{stage}  (студент: доказательство для текущего или будущего этапа)
+export async function saveEvidence(projectId: string, stage: Stage, input: EvidenceInput): Promise<Project> {
+  await delay(200)
   const p = trackProject(projectId)
-  return applyFlow(p, markItem(p, key, done, proof, files), new Date().toISOString())
+  const now = new Date().toISOString()
+  return applyFlow(p, saveEvidenceFlow(p, stage, input, now), now)
 }
 
-// POST /api/v1/projects/{id}/advance-request  (студент: чек-лист этапа выполнен и балл ИИ не ниже порога)
+// POST /api/v1/projects/{id}/advance  (студент: переход там, где ментор не нужен)
+export async function advanceStage(projectId: string): Promise<Project> {
+  await delay()
+  const p = trackProject(projectId)
+  const now = new Date().toISOString()
+  p.updatedAt = now
+  return applyFlow(p, advanceFlow(p), now)
+}
+
+// POST /api/v1/projects/{id}/advance-request  (студент: отправить этап ментору)
 export async function requestAdvance(projectId: string): Promise<Project> {
   await delay()
   const p = trackProject(projectId)
@@ -416,20 +413,7 @@ export async function requestAdvance(projectId: string): Promise<Project> {
   return applyFlow(p, requestAdvanceFlow(p, now), now)
 }
 
-// PUT /api/v1/projects/{id}/checklist/{key}/review  (ментор: принять или вернуть задание)
-export async function reviewTrackItem(
-  projectId: string,
-  key: string,
-  decision: TrackDecision,
-  comment?: string,
-): Promise<Project> {
-  await delay(200)
-  const p = trackProject(projectId)
-  const now = new Date().toISOString()
-  return applyFlow(p, reviewItem(p, key, decision, comment, now), now)
-}
-
-// POST /api/v1/projects/{id}/advance-decision  (ментор: подтвердить переход этапа или вернуть)
+// POST /api/v1/projects/{id}/advance-decision  (ментор: подтвердить этап или вернуть)
 export async function decideAdvance(projectId: string, decision: TrackDecision, comment?: string): Promise<Project> {
   await delay()
   const p = trackProject(projectId)
@@ -437,6 +421,13 @@ export async function decideAdvance(projectId: string, decision: TrackDecision, 
   const result = decideAdvanceFlow(p, decision, comment, now)
   if (result.patch.stage) p.updatedAt = now
   return applyFlow(p, result, now)
+}
+
+// POST /api/v1/projects/{id}/pitch-built  (платформа: питч скачан, засчитывает Питч 1)
+export async function markPitchBuilt(projectId: string): Promise<Project> {
+  await delay(50)
+  const p = trackProject(projectId)
+  return applyFlow(p, markPitchBuiltFlow(p, new Date().toISOString()), '')
 }
 
 // GET /api/v1/notifications  (уведомления текущего пользователя, новые сверху)

@@ -3,15 +3,16 @@
 // оставлены для совместимости и не отправляются: пользователя сервер берёт из токена.
 import { PROGRAMS } from '../domain/labels'
 import {
+  advance as advanceFlow,
   decideAdvance as decideAdvanceFlow,
-  markItem,
+  markPitchBuilt as markPitchBuiltFlow,
   requestAdvance as requestAdvanceFlow,
-  reviewItem,
+  saveEvidence as saveEvidenceFlow,
+  type EvidenceInput,
   type FlowResult,
 } from '../domain/trackFlow'
 import type {
   AppNotification,
-  AttachedFile,
   Comment,
   DemoRole,
   Evaluation,
@@ -117,7 +118,10 @@ export async function mentorQueue(): Promise<QueueItem[]> {
   const withReview = await Promise.all(
     reviewed.map(async (project) => ({ project, review: await getExpertReview(project.id) })),
   )
-  return [...waiting.map((p) => ({ project: withExtras(p) })), ...withReview]
+  // Сверху те, кто ждёт решения ментора по этапу
+  return [...waiting.map((p) => ({ project: withExtras(p) })), ...withReview].sort(
+    (a, b) => Number(!b.project.advanceRequestedAt) - Number(!a.project.advanceRequestedAt),
+  )
 }
 
 export async function getAnalytics(): Promise<Analytics> {
@@ -171,15 +175,14 @@ function applyFlow(p: Project, { patch, notice }: FlowResult, now: string) {
   return getProject(p.id)
 }
 
-export async function setChecklistItem(
-  projectId: string,
-  key: string,
-  done: boolean,
-  proof?: string,
-  files?: AttachedFile[],
-): Promise<Project> {
+export async function saveEvidence(projectId: string, stage: Stage, input: EvidenceInput): Promise<Project> {
   const p = await getProject(projectId)
-  return applyFlow(p, markItem(p, key, done, proof, files), new Date().toISOString())
+  return applyFlow(p, saveEvidenceFlow(p, stage, input, new Date().toISOString()), '')
+}
+
+export async function advanceStage(projectId: string): Promise<Project> {
+  const p = await getProject(projectId)
+  return applyFlow(p, advanceFlow(p), '')
 }
 
 export async function requestAdvance(projectId: string): Promise<Project> {
@@ -188,21 +191,15 @@ export async function requestAdvance(projectId: string): Promise<Project> {
   return applyFlow(p, requestAdvanceFlow(p, now), now)
 }
 
-export async function reviewTrackItem(
-  projectId: string,
-  key: string,
-  decision: TrackDecision,
-  comment?: string,
-): Promise<Project> {
-  const p = await getProject(projectId)
-  const now = new Date().toISOString()
-  return applyFlow(p, reviewItem(p, key, decision, comment, now), now)
-}
-
 export async function decideAdvance(projectId: string, decision: TrackDecision, comment?: string): Promise<Project> {
   const p = await getProject(projectId)
   const now = new Date().toISOString()
   return applyFlow(p, decideAdvanceFlow(p, decision, comment, now), now)
+}
+
+export async function markPitchBuilt(projectId: string): Promise<Project> {
+  const p = await getProject(projectId)
+  return applyFlow(p, markPitchBuiltFlow(p, new Date().toISOString()), '')
 }
 
 export async function listNotifications(userId: string): Promise<AppNotification[]> {
@@ -217,11 +214,6 @@ export async function toggleProgram(projectId: string, program: Program): Promis
   const p = await getProject(projectId)
   const cur = (p.selectedPrograms ?? []).filter((x) => PROGRAMS.includes(x))
   patchExtras(projectId, { selectedPrograms: cur.includes(program) ? cur.filter((x) => x !== program) : [...cur, program] })
-  return getProject(projectId)
-}
-
-export async function sendToMentor(projectId: string): Promise<Project> {
-  patchExtras(projectId, { sentToMentorAt: new Date().toISOString() })
   return getProject(projectId)
 }
 

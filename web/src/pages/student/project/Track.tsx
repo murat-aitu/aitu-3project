@@ -1,35 +1,38 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { STAGES, stageKey } from '../../../domain/labels'
-import { daysLeft, doneCount, gateFor, stageDeadline, stageItems, TRACK_ITEMS } from '../../../domain/track'
-import type { AttachedFile, Project } from '../../../domain/types'
-import { useFormatDate, useFormatMoment } from '../../../hooks/useFormatDate'
+import { daysLeft, gateFor, hasAttachment, levelOf, nextStage, stageDeadline } from '../../../domain/track'
+import type { EvidenceInput } from '../../../domain/trackFlow'
+import type { Project, Stage } from '../../../domain/types'
+import { useFormatMoment } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
-import { requestAdvance, setChecklistItem } from '../../../api'
+import type { TranslationKey } from '../../../i18n/ru'
+import { advanceStage, requestAdvance, saveEvidence } from '../../../api'
 import { Badge, Button, ButtonLink, Card } from '../../../ui'
-import { TrackItem } from './TrackItem'
+import { cx } from '../../../ui/cx'
+import { Direction, LevelSteps } from './Direction'
 import styles from './project.module.css'
-import { itemLabel } from './trackText'
 
 /**
- * Трек инкубации: этапы идея → валидация → MVP → питч, чек-листы, сроки, сертификат.
- * Студент отмечает свои задания с пояснением, на этап его пускает ментор.
+ * Трек инкубации: этапы идея → валидация → MVP → питч. У каждого этапа одно направление готовности
+ * с тремя ступенями. Первые два перехода студент делает сам, MVP и питч подтверждает ментор.
  */
 export function Track({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
   const { t } = useI18n()
-  const date = useFormatDate()
   const moment = useFormatMoment()
   const [now] = useState(() => Date.now())
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [ahead, setAhead] = useState<Stage | null>(null)
   const current = STAGES.indexOf(project.stage)
-  const gate = gateFor(project)
   const completed = !!project.trackCompletedAt
-  const next = STAGES[current + 1]
+  const gate = gateFor(project)
+  const next = nextStage(project.stage)
+  const dir = (s: Stage) => t(`track.dir.${s}` as TranslationKey)
 
-  async function mark(key: string, done: boolean, proof?: string, files?: AttachedFile[]) {
+  async function save(stage: Stage, input: EvidenceInput) {
     setFailed(false)
     try {
-      onChange(await setChecklistItem(project.id, key, done, proof, files))
+      onChange(await saveEvidence(project.id, stage, input))
       return true
     } catch {
       setFailed(true)
@@ -37,11 +40,11 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
     }
   }
 
-  async function request() {
+  async function act(run: () => Promise<Project>) {
     setBusy(true)
     setFailed(false)
     try {
-      onChange(await requestAdvance(project.id))
+      onChange(await run())
     } catch {
       setFailed(true)
     } finally {
@@ -49,10 +52,20 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
     }
   }
 
+  const deadline = stageDeadline(project, project.stage)
+  const left = daysLeft(deadline, now)
+  const e = project.evidence?.[project.stage]
+  const mvpClaimOk = !!e && e.claim === 3 && hasAttachment(e)
+
   return (
     <Card padding="lg" className={styles.block}>
       <div className={styles.heroHead}>
         <h2 className={styles.h2}>{t('track.title')}</h2>
+        {!completed && (
+          <Badge tone={left < 0 ? 'danger' : left <= 7 ? 'warning' : 'neutral'}>
+            {left < 0 ? t('track.overdue', { n: Math.abs(left) }) : t('track.daysLeft', { n: left })}
+          </Badge>
+        )}
       </div>
 
       {completed && (
@@ -68,44 +81,24 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
       <ol className={styles.stages}>
         {STAGES.map((stage, i) => {
           const state = completed || i < current ? 'done' : i === current ? 'current' : 'future'
-          const total = TRACK_ITEMS[stage]
-          const done = doneCount(project, stage)
-          const deadline = stageDeadline(project, stage)
-          const left = daysLeft(deadline, now)
-
+          const level = levelOf(project, stage)
           return (
-            <li key={stage} className={`${styles.stageRow} ${styles[`stage_${state}`]}`} aria-current={state === 'current' ? 'step' : undefined}>
+            <li key={stage} className={cx(styles.stageRow, styles[`stage_${state}`])} aria-current={state === 'current' ? 'step' : undefined}>
               <div className={styles.stageHead}>
                 <span className={styles.stageDot} aria-hidden="true">{state === 'done' ? '✓' : i + 1}</span>
                 <h3 className={styles.stageName}>{t(stageKey(stage))}</h3>
-                {state === 'done' && <Badge tone="success">{t('track.done')}</Badge>}
-                {state === 'future' && (
-                  <span className={styles.caption}>
-                    {t('track.itemsCount', { n: total })}, {t('track.planned', { date: date(deadline.toISOString()) })}
-                  </span>
-                )}
-                {state === 'current' && (
-                  <Badge tone={left < 0 ? 'danger' : left <= 7 ? 'warning' : 'neutral'}>
-                    {left < 0 ? t('track.overdue', { n: Math.abs(left) }) : t('track.daysLeft', { n: left })}
-                  </Badge>
-                )}
+                {state === 'done' && <Badge tone="success">{t('track.passed', { n: level })}</Badge>}
+                {state !== 'current' && <span className={styles.stageLevel}><LevelSteps level={level} size="sm" /></span>}
               </div>
 
               {state === 'current' && (
                 <div className={styles.stageBody}>
-                  <p className={styles.caption}>
-                    {t('track.deadline', { date: date(deadline.toISOString()) })}
+                  <p className={styles.stagePurpose}>
+                    <strong>{t('track.now', { stage: t(stageKey(stage)) })}.</strong> {t(`track.purpose.${stage}` as TranslationKey)}{' '}
+                    <span className={styles.muted}>{t('track.deadline', { date: moment(deadline.toISOString()).date })}</span>
                   </p>
-                  <div className={styles.thresholdTrack} aria-hidden="true">
-                    <span className={`${styles.thresholdFill} ${styles.high}`} style={{ width: `${(done / total) * 100}%` }} />
-                  </div>
-                  <ul className={styles.checks}>
-                    {stageItems(stage).map((k) => (
-                      <li key={k}>
-                        <TrackItem project={project} k={k} onMark={mark} />
-                      </li>
-                    ))}
-                  </ul>
+
+                  <Direction project={project} stage={stage} onSave={save} />
 
                   {project.advanceReturn && !project.advanceRequestedAt && (
                     <p className={styles.noticeWarn} role="status">
@@ -118,40 +111,62 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
                       {next ? t('track.gate', { stage: t(stageKey(next)) }) : t('track.gateFinish')}
                     </p>
                     <ul className={styles.gateList}>
-                      <li className={gate.checklistOk ? styles.ok : undefined}>
-                        <span aria-hidden="true">{gate.checklistOk ? '✓' : '○'}</span>
-                        {t('track.gateChecklist', { done, total })}
-                      </li>
-                      {gate.need !== null && (
-                        <li className={gate.scoreOk ? styles.ok : undefined}>
-                          <span aria-hidden="true">{gate.scoreOk ? '✓' : '○'}</span>
+                      {gate.by === 'self' ? (
+                        <Cond ok={gate.levelOk}>{t('track.gateLevel', { dir: dir(stage), n: gate.need, s: gate.level })}</Cond>
+                      ) : (
+                        <Cond ok={gate.level >= 2}>{t('track.gateLevelMentor', { dir: dir(stage), s: gate.level })}</Cond>
+                      )}
+                      {stage === 'MVP' && <Cond ok={mvpClaimOk}>{t('track.gateMvpClaim')}</Cond>}
+                      {gate.minScore !== undefined && (
+                        <Cond ok={gate.scoreOk}>
                           {project.latestScore === undefined
-                            ? t('track.gateNoScore', { n: gate.need })
-                            : t('track.gateScore', { n: gate.need, s: project.latestScore })}
-                        </li>
+                            ? t('track.gateNoScore', { n: gate.minScore })
+                            : t('track.gateScore', { n: gate.minScore, s: project.latestScore })}
+                        </Cond>
                       )}
                     </ul>
-                    <p className={styles.caption}>{t('track.gateMentor')}</p>
+                    {gate.by === 'mentor' && <p className={styles.caption}>{t('track.gateMentor')}</p>}
                     {failed && <p role="alert" className={styles.noticeError}>{t('track.saveError')}</p>}
-                    {project.advanceRequestedAt ? (
+                    {gate.by === 'self' ? (
+                      <Button disabled={!gate.canAdvance} loading={busy} onClick={() => act(() => advanceStage(project.id))}>
+                        {next ? t('track.go', { stage: t(stageKey(next)) }) : t('track.gateFinish')}
+                      </Button>
+                    ) : project.advanceRequestedAt ? (
                       <p className={styles.notice} role="status">
                         {t('track.requested', moment(project.advanceRequestedAt))}
                       </p>
                     ) : (
-                      <Button disabled={!gate.ok} loading={busy} onClick={request}>{t('track.request')}</Button>
+                      <Button disabled={!gate.canRequest} loading={busy} onClick={() => act(() => requestAdvance(project.id))}>
+                        {t('track.request')}
+                      </Button>
                     )}
                   </div>
                 </div>
               )}
 
+              {state === 'future' && (
+                <div className={styles.stageFuture}>
+                  <p className={styles.caption}>{t(`track.purpose.${stage}` as TranslationKey)}</p>
+                  {ahead === stage ? (
+                    <>
+                      <p className={styles.caption}>{t('track.ahead.note')}</p>
+                      <Direction project={project} stage={stage} onSave={save} />
+                      <button type="button" className={styles.itemLink} onClick={() => setAhead(null)}>
+                        {t('track.evidence.cancel')}
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className={styles.itemLink} onClick={() => setAhead(stage)}>
+                      {t('track.ahead')}
+                    </button>
+                  )}
+                </div>
+              )}
+
               {state === 'done' && (
                 <details className={styles.doneItems}>
-                  <summary>{t('track.progress', { done: total, total })}</summary>
-                  <ul>
-                    {stageItems(stage).map((k) => (
-                      <li key={k}>✓ {t(itemLabel(k))}</li>
-                    ))}
-                  </ul>
+                  <summary>{t('track.evidence.yours')}</summary>
+                  <Direction project={project} stage={stage} readOnly />
                 </details>
               )}
             </li>
@@ -159,5 +174,14 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
         })}
       </ol>
     </Card>
+  )
+}
+
+function Cond({ ok, children }: { ok: boolean; children: ReactNode }) {
+  return (
+    <li className={ok ? styles.ok : undefined}>
+      <span aria-hidden="true">{ok ? '✓' : '○'}</span>
+      {children}
+    </li>
   )
 }

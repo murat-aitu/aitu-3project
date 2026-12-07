@@ -1,18 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import { STAGES, stageKey } from '../../domain/labels'
-import { gateFor, isDone, itemKind, NOTE_MIN_CHARS, stageItems } from '../../domain/track'
+import { NOTE_MIN_CHARS, nextStage, stageIndex } from '../../domain/track'
 import type { Project } from '../../domain/types'
 import { useFormatMoment } from '../../hooks/useFormatDate'
 import { useI18n } from '../../i18n'
-import { decideAdvance, reviewTrackItem } from '../../api'
+import type { TranslationKey } from '../../i18n/ru'
+import { decideAdvance } from '../../api'
 import { Badge, Button, Card, TextArea } from '../../ui'
-import { cx } from '../../ui/cx'
-import { FileChips } from '../student/project/Files'
-import { itemLabel } from '../student/project/trackText'
+import { Direction } from '../student/project/Direction'
 import project from '../student/project/project.module.css'
 import styles from './Mentor.module.css'
 
-/** Форма возврата: без комментария вернуть нельзя, студент должен знать, что доработать. */
+/** Возврат без комментария невозможен: студент должен знать, что доработать. */
 function ReturnForm({ busy, onSend, onCancel }: { busy: boolean; onSend: (text: string) => void; onCancel: () => void }) {
   const { t } = useI18n()
   const [text, setText] = useState('')
@@ -38,48 +37,40 @@ function ReturnForm({ busy, onSend, onCancel }: { busy: boolean; onSend: (text: 
       />
       <div className={styles.trackActions}>
         <Button type="submit" variant="danger" loading={busy}>{t('mentor.track.sendReturn')}</Button>
-        <Button type="button" variant="secondary" onClick={onCancel}>{t('track.proof.cancel')}</Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>{t('track.evidence.cancel')}</Button>
       </div>
     </form>
   )
 }
 
 /**
- * Трек проекта глазами ментора: задания текущего этапа с тем, что приложил студент, и заявка на переход.
- * Каждое решение сразу уходит студенту уведомлением.
+ * Трек проекта глазами ментора. Сверху то, что от него нужно (подтвердить этап или вернуть),
+ * ниже доказательства студента по пройденным и текущему этапам. Решение сразу уходит студенту уведомлением.
  */
 export function TrackReview({ project: p, onChange }: { project: Project; onChange: (updated: Project) => void }) {
   const { t } = useI18n()
   const moment = useFormatMoment()
-  // Что сейчас сохраняется (ключ задания или 'stage') и у чего открыта форма возврата
-  const [busy, setBusy] = useState<string | null>(null)
-  const [returning, setReturning] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [returning, setReturning] = useState(false)
   const [failed, setFailed] = useState(false)
   const [notified, setNotified] = useState(false)
+  const next = nextStage(p.stage)
+  const upTo = p.trackCompletedAt ? STAGES : STAGES.slice(0, stageIndex(p.stage) + 1)
 
-  const gate = gateFor(p)
-  const next = STAGES[STAGES.indexOf(p.stage) + 1]
-
-  async function run(id: string, action: () => Promise<Project>) {
-    setBusy(id)
+  async function decide(decision: 'ACCEPTED' | 'RETURNED', comment?: string) {
+    setBusy(true)
     setFailed(false)
     setNotified(false)
     try {
-      const updated = await action()
-      setReturning(null)
+      onChange(await decideAdvance(p.id, decision, comment))
+      setReturning(false)
       setNotified(true)
-      onChange(updated)
     } catch {
       setFailed(true)
     } finally {
-      setBusy(null)
+      setBusy(false)
     }
   }
-
-  const review = (key: string, decision: 'ACCEPTED' | 'RETURNED', comment?: string) =>
-    run(key, () => reviewTrackItem(p.id, key, decision, comment))
-  const decide = (decision: 'ACCEPTED' | 'RETURNED', comment?: string) =>
-    run('stage', () => decideAdvance(p.id, decision, comment))
 
   return (
     <Card padding="lg" className={project.block}>
@@ -90,88 +81,38 @@ export function TrackReview({ project: p, onChange }: { project: Project; onChan
 
       {p.trackCompletedAt ? (
         <p className={styles.success} role="status">{t('mentor.track.completed')}</p>
+      ) : p.advanceRequestedAt ? (
+        <div className={styles.needYou}>
+          <p className={styles.needTitle}>{t('mentor.track.needYou')}</p>
+          <p>{t(`mentor.track.check.${p.stage}` as TranslationKey)}</p>
+          <p className={styles.trackNote}>{t('mentor.track.requestedAt', moment(p.advanceRequestedAt))}</p>
+          {returning ? (
+            <ReturnForm busy={busy} onSend={(text) => decide('RETURNED', text)} onCancel={() => setReturning(false)} />
+          ) : (
+            <div className={styles.trackActions}>
+              <Button loading={busy} onClick={() => decide('ACCEPTED')}>
+                {next ? t('mentor.track.approve', { stage: t(stageKey(next)) }) : t('mentor.track.approveFinish')}
+              </Button>
+              <Button variant="secondary" onClick={() => setReturning(true)}>{t('mentor.track.returnStage')}</Button>
+            </div>
+          )}
+        </div>
       ) : (
-        <>
-          <ul className={styles.trackList}>
-            {stageItems(p.stage).map((k) => {
-              const kind = itemKind(k)
-              const done = isDone(p, k)
-              const proof = p.trackProof?.[k]
-              const rev = p.trackReview?.[k]
-              return (
-                <li key={k} className={styles.trackRow}>
-                  <span className={cx(project.mark, done && project.markOn)} aria-hidden="true">{done ? '✓' : '○'}</span>
-                  <div className={styles.trackBody}>
-                    <span>{t(itemLabel(k))}</span>
-                    {kind === 'auto' && (
-                      <span className={styles.trackNote}>{done ? t('mentor.track.autoDone') : t('mentor.track.autoWait')}</span>
-                    )}
-                    {kind === 'mentor' && done && <span className={styles.trackNote}>{t('mentor.track.confirmed')}</span>}
-                    {kind === 'student' && !done && (
-                      <span className={styles.trackNote}>
-                        {rev?.status === 'RETURNED'
-                          ? t('mentor.track.returned', { comment: rev.comment ?? '' })
-                          : t('mentor.track.notMarked')}
-                      </span>
-                    )}
-                    {kind === 'student' && done && (
-                      <>
-                        <span className={styles.trackNote}>
-                          {t('mentor.track.proof')}: {proof ?? t('track.review.noProof')}
-                        </span>
-                        <FileChips projectId={p.id} itemKey={k} files={p.trackFiles?.[k] ?? []} />
-                      </>
-                    )}
-                  </div>
-                  <div className={styles.trackActions}>
-                    {kind === 'mentor' && !done && (
-                      <Button loading={busy === k} onClick={() => review(k, 'ACCEPTED')}>{t('mentor.track.confirm')}</Button>
-                    )}
-                    {kind === 'student' && done && rev?.status === 'ACCEPTED' && (
-                      <Badge tone="success">{t('mentor.track.accepted')}</Badge>
-                    )}
-                    {kind === 'student' && done && rev?.status !== 'ACCEPTED' && returning !== k && (
-                      <>
-                        <Button variant="secondary" onClick={() => setReturning(k)}>{t('mentor.track.return')}</Button>
-                        <Button loading={busy === k} onClick={() => review(k, 'ACCEPTED')}>{t('mentor.track.accept')}</Button>
-                      </>
-                    )}
-                  </div>
-                  {returning === k && (
-                    <ReturnForm busy={busy === k} onSend={(text) => review(k, 'RETURNED', text)} onCancel={() => setReturning(null)} />
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-
-          <div className={styles.requestBox}>
-            {p.advanceRequestedAt ? (
-              <>
-                <div>
-                  <strong>{t('mentor.track.requestTitle')}</strong>
-                  <p className={styles.trackNote}>{t('mentor.track.requestedAt', moment(p.advanceRequestedAt))}</p>
-                </div>
-                {returning === 'stage' ? (
-                  <ReturnForm busy={busy === 'stage'} onSend={(text) => decide('RETURNED', text)} onCancel={() => setReturning(null)} />
-                ) : (
-                  <div className={styles.trackActions}>
-                    <Button loading={busy === 'stage'} disabled={!gate.ok} onClick={() => decide('ACCEPTED')}>
-                      {next ? t('mentor.track.approve', { stage: t(stageKey(next)) }) : t('mentor.track.approveFinish')}
-                    </Button>
-                    <Button variant="secondary" onClick={() => setReturning('stage')}>{t('mentor.track.returnStage')}</Button>
-                  </div>
-                )}
-              </>
-            ) : (
-              <p className={styles.trackNote}>{t('mentor.track.noRequest')}</p>
-            )}
-          </div>
-        </>
+        <p className={styles.trackNote}>{t('mentor.track.noRequest')}</p>
       )}
 
       {failed && <p role="alert" className={project.noticeError}>{t('track.saveError')}</p>}
       {notified && !failed && <p role="status" className={project.notice}>{t('mentor.track.notified')}</p>}
+
+      <h3 className={styles.evidenceTitle}>{t('mentor.track.evidence')}</h3>
+      <ul className={styles.evidenceList}>
+        {[...upTo].reverse().map((stage) => (
+          <li key={stage}>
+            <Direction project={p} stage={stage} readOnly />
+            {!p.evidence?.[stage] && <p className={styles.trackNote}>{t('mentor.track.none')}</p>}
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }
