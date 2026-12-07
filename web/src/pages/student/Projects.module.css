@@ -145,13 +145,44 @@
 
 @media (max-width: 640px) {
   .page {
-    gap: var(--space-6);
+    gap: var(--space-4);
+  }
+  .head {
+    gap: var(--space-3);
   }
   .greeting h1 {
     font-size: var(--text-xl);
   }
+  /* Пустая строка подзаголовка не должна занимать место */
+  .context {
+    margin-top: 0;
+    min-height: 0;
+  }
+  .context:empty {
+    display: none;
+  }
   .head > a {
     width: 100%;
+  }
+  /* Три числа в один ряд: цифра над подписью, без лишних отступов */
+  .metrics {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+  }
+  .metric {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .metric dd {
+    font-size: var(--text-xl);
+  }
+  .metric dt {
+    font-size: var(--text-xs);
+    line-height: 1.2;
   }
     .skeletonCard {
     padding: var(--space-4);
