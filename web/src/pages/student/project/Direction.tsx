@@ -172,7 +172,7 @@ function EvidenceForm({
       <p className={styles.formFor}>{t(`track.rung.${stage}.${rung}` as TranslationKey)}</p>
       <TextArea
         label={t('track.evidence.label')}
-        hint={t(`track.evidence.hint.${stage}` as TranslationKey)}
+        hint={t(`track.evidence.hint.${stage === 'PITCH' && rung === 3 ? 'PITCH3' : stage}` as TranslationKey)}
         error={tried && !ok ? t('track.evidence.error', { n: NOTE_MIN_CHARS }) : undefined}
         value={text}
         onChange={(e) => setText(e.target.value)}

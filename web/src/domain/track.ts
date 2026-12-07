@@ -27,7 +27,7 @@ export const RUNGS: Record<Stage, [Proof, Proof, Proof]> = {
   IDEA: ['auto', 'attachment', 'attachment'],
   VALIDATION: ['text', 'attachment', 'attachment'],
   MVP: ['attachment', 'attachment', 'review'],
-  PITCH: ['auto', 'attachment', 'mentor'],
+  PITCH: ['auto', 'attachment', 'review'],
 }
 
 /** Условие выхода с этапа: нужный уровень, иногда балл идеи, и кто пускает дальше. */
@@ -123,7 +123,8 @@ export function gateFor(p: Project): Gate {
   const open = !p.trackCompletedAt && !p.advanceRequestedAt
   // Продукт 3 ментор подтверждает по доказательству студента: оно должно быть заявлено на уровень 3 и с вложением
   const e3 = evidenceOf(p, stage, 3)
-  const readyForMentor = stage === 'MVP' ? level >= 2 && !!e3 && textOk(e3) && hasAttachment(e3) : level >= 2
+  // Ступень 3 студент описывает сам: на MVP нужна ссылка или файл, на питче хватает описания защиты
+  const readyForMentor = level >= 2 && !!e3 && textOk(e3) && (stage !== 'MVP' || hasAttachment(e3))
   return {
     stage,
     level,

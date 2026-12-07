@@ -56,6 +56,7 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
   const left = daysLeft(deadline, now)
   const e3 = evidenceOf(project, 'MVP', 3)
   const mvpClaimOk = !!e3 && hasAttachment(e3)
+  const pitchClaimOk = !!evidenceOf(project, 'PITCH', 3)
 
   return (
     <Card padding="lg" className={styles.block}>
@@ -117,6 +118,7 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
                         <Cond ok={gate.level >= 2}>{t('track.gateLevelMentor', { dir: dir(stage), s: gate.level })}</Cond>
                       )}
                       {stage === 'MVP' && <Cond ok={mvpClaimOk}>{t('track.gateMvpClaim')}</Cond>}
+                      {stage === 'PITCH' && <Cond ok={pitchClaimOk}>{t('track.gatePitchClaim')}</Cond>}
                       {gate.minScore !== undefined && (
                         <Cond ok={gate.scoreOk}>
                           {project.latestScore === undefined
