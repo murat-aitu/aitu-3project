@@ -1458,6 +1458,23 @@ li:first-child > .historyRow {
   background: var(--color-tint);
 }
 
+/* Кнопки блока перехода: длинная подпись переносится и не вылезает за блок */
+.gate > button,
+.gate > a {
+  max-width: 100%;
+  padding-block: var(--space-3);
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+
+@media (max-width: 560px) {
+  .gate > button,
+  .gate > a {
+    width: 100%;
+  }
+}
+
 .gateTitle {
   font-weight: 650;
   font-size: var(--text-sm);
@@ -1628,20 +1645,15 @@ li:first-child > .historyRow {
   width: 100%;
 }
 
+/* Второе действие той же ширины и размера, что и главное */
 .topRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
+  display: flex;
 }
 
 .topRow > a,
 .topRow > button {
+  width: 100%;
   min-width: 0;
-  padding-inline: var(--space-2);
-  font-size: var(--text-sm);
-  line-height: 1.25;
-  text-align: center;
-  white-space: normal;
 }
 
 .topHint {
