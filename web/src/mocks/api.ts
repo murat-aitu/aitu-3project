@@ -34,8 +34,26 @@ import {
 } from './data'
 
 const projects: Project[] = structuredClone(seedProjects)
-/** Заполняет демо-чек-листы: прошлые этапы выполнены, на текущем сделана часть заданий. */
+/** Заполняет демо-трек: прошлые этапы пройдены, на текущем есть часть доказательств. */
 for (const p of projects) Object.assign(p, seedTrack(p))
+
+/**
+ * Заглушки для вкладки «Нужно решение» у ментора: три студента уже отправили этап на подтверждение
+ * (у каждого приложено доказательство ступени 3), с разным временем ожидания.
+ */
+const HOUR = 3_600_000
+const waiting: Array<{ id: string; ago: number; stage3: string }> = [
+  { id: 'p-11', ago: 2 * HOUR, stage3: 'Защитили питч на репетиции перед группой из 12 человек, замечания по темпу учли. Запись: https://example.com/defense' },
+  { id: 'p-7', ago: 26 * HOUR, stage3: 'Прототипом пользуются 23 студента, 9 заходят каждую неделю. Демо: https://example.com/fintrack-usage' },
+  { id: 'p-10', ago: 50 * HOUR, stage3: 'Запустили на двух станках: 14 студентов записались на практику через приложение. Отчёт: https://example.com/robolab-pilot' },
+]
+for (const w of waiting) {
+  const p = projects.find((x) => x.id === w.id)
+  if (!p) continue
+  const stage = p.stage
+  p.evidence = { ...p.evidence, [stage]: { ...p.evidence?.[stage], 3: { text: w.stage3, files: [], at: p.updatedAt } } }
+  p.advanceRequestedAt = new Date(Date.now() - w.ago).toISOString()
+}
 
 const evaluations: Evaluation[] = structuredClone(seedEvaluations)
 const comments: Comment[] = structuredClone(seedComments)
@@ -255,6 +273,8 @@ export async function mentorQueue(): Promise<QueueItem[]> {
     .sort(
       (a, b) =>
         Number(!b.project.advanceRequestedAt) - Number(!a.project.advanceRequestedAt) ||
+        // дольше всех ждущие идут выше
+        (a.project.advanceRequestedAt ?? '').localeCompare(b.project.advanceRequestedAt ?? '') ||
         Number(!!a.review) - Number(!!b.review) ||
         a.project.updatedAt.localeCompare(b.project.updatedAt),
     )

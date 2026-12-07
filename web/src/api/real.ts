@@ -120,7 +120,9 @@ export async function mentorQueue(): Promise<QueueItem[]> {
   )
   // Сверху те, кто ждёт решения ментора по этапу
   return [...waiting.map((p) => ({ project: withExtras(p) })), ...withReview].sort(
-    (a, b) => Number(!b.project.advanceRequestedAt) - Number(!a.project.advanceRequestedAt),
+    (a, b) =>
+      Number(!b.project.advanceRequestedAt) - Number(!a.project.advanceRequestedAt) ||
+      (a.project.advanceRequestedAt ?? '').localeCompare(b.project.advanceRequestedAt ?? ''),
   )
 }
 
