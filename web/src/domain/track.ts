@@ -55,6 +55,10 @@ const AUTO_FIELDS: Record<string, 'problem' | 'solution' | 'businessModel'> = {
 
 /** Сколько символов в поле, чтобы автоматическое задание считалось выполненным. */
 export const AUTO_MIN_CHARS = 30
+/** Сколько файлов можно приложить к заданию и какого размера (МБ). Вложения необязательны. */
+export const MAX_FILES = 3
+export const MAX_FILE_MB = 10
+
 /** Сколько символов должно быть в доказательстве студента и в комментарии ментора. */
 export const NOTE_MIN_CHARS = 5
 

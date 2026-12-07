@@ -3,6 +3,7 @@
 // Данные живут в памяти и сбрасываются при перезагрузке страницы.
 import type {
   AppNotification,
+  AttachedFile,
   Comment,
   CriterionKey,
   DemoRole,
@@ -395,10 +396,16 @@ function applyFlow(p: Project, { patch, notice }: FlowResult, now: string): Proj
 }
 
 // PUT /api/v1/projects/{id}/checklist/{key}  (студент; proof обязателен при отметке)
-export async function setChecklistItem(projectId: string, key: string, done: boolean, proof?: string): Promise<Project> {
+export async function setChecklistItem(
+  projectId: string,
+  key: string,
+  done: boolean,
+  proof?: string,
+  files?: AttachedFile[],
+): Promise<Project> {
   await delay(150)
   const p = trackProject(projectId)
-  return applyFlow(p, markItem(p, key, done, proof), new Date().toISOString())
+  return applyFlow(p, markItem(p, key, done, proof, files), new Date().toISOString())
 }
 
 // POST /api/v1/projects/{id}/advance-request  (студент: чек-лист этапа выполнен и балл ИИ не ниже порога)

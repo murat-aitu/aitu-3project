@@ -1,6 +1,6 @@
 import { STAGES } from './labels'
-import { gateFor, itemKind, NOTE_MIN_CHARS, stageItems } from './track'
-import type { AppNotification, Project, TrackDecision } from './types'
+import { gateFor, itemKind, MAX_FILES, NOTE_MIN_CHARS, stageItems } from './track'
+import type { AppNotification, AttachedFile, Project, TrackDecision } from './types'
 
 // Правила переходов трека. Чистые функции: берут проект и действие, возвращают изменения проекта
 // и событие для уведомления студенту. Ими пользуются и моки, и локальный слой api/extras.ts;
@@ -25,11 +25,12 @@ function mustBeCurrent(p: Project, key: string) {
 const noteOk = (text?: string) => (text ?? '').trim().length >= NOTE_MIN_CHARS
 
 /** Студент отмечает своё задание (с доказательством) или снимает отметку. */
-export function markItem(p: Project, key: string, done: boolean, proof = ''): FlowResult {
+export function markItem(p: Project, key: string, done: boolean, proof = '', files: AttachedFile[] = []): FlowResult {
   mustBeOpen(p)
   mustBeCurrent(p, key)
   if (itemKind(key) !== 'student') throw new Error('Это задание отмечает ментор или платформа')
   if (done && !noteOk(proof)) throw new Error('Опишите, что сделано')
+  if (files.length > MAX_FILES) throw new Error('Слишком много файлов')
   // Новая отметка снимает прежнее решение ментора (в том числе «возвращено»)
   const review = { ...p.trackReview }
   delete review[key]
@@ -37,6 +38,7 @@ export function markItem(p: Project, key: string, done: boolean, proof = ''): Fl
     patch: {
       checklist: { ...p.checklist, [key]: done },
       trackProof: done ? { ...p.trackProof, [key]: proof.trim() } : p.trackProof,
+      trackFiles: done ? { ...p.trackFiles, [key]: files } : p.trackFiles,
       trackReview: review,
       // Любое изменение чек-листа отзывает отправленный этап: ментор должен смотреть актуальное
       advanceRequestedAt: undefined,

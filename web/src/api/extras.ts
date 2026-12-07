@@ -3,12 +3,13 @@
 // Когда друг добавит эндпоинты, этот слой заменяется запросами.
 import { seedChecklist } from '../domain/track'
 import type { Notice } from '../domain/trackFlow'
-import type { AppNotification, Program, Project, Stage, TrackReview } from '../domain/types'
+import type { AppNotification, AttachedFile, Program, Project, Stage, TrackReview } from '../domain/types'
 
 export interface Extras {
   stage?: Stage
   checklist?: Record<string, boolean>
   trackProof?: Record<string, string>
+  trackFiles?: Record<string, AttachedFile[]>
   trackReview?: Record<string, TrackReview>
   advanceRequestedAt?: string
   advanceReturn?: { comment: string; at: string }
@@ -43,6 +44,7 @@ export function withExtras<T extends Project>(p: T): T {
     stage,
     checklist: e.checklist ?? seedChecklist({ stage, version: p.version }),
     trackProof: e.trackProof,
+    trackFiles: e.trackFiles,
     trackReview: e.trackReview,
     advanceRequestedAt: e.advanceRequestedAt,
     advanceReturn: e.advanceReturn,

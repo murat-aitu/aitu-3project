@@ -2,11 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { STAGES, stageKey } from '../../domain/labels'
 import { gateFor, isDone, itemKind, NOTE_MIN_CHARS, stageItems } from '../../domain/track'
 import type { Project } from '../../domain/types'
-import { useFormatDate } from '../../hooks/useFormatDate'
+import { useFormatMoment } from '../../hooks/useFormatDate'
 import { useI18n } from '../../i18n'
 import { decideAdvance, reviewTrackItem } from '../../api'
 import { Badge, Button, Card, TextArea } from '../../ui'
 import { cx } from '../../ui/cx'
+import { FileChips } from '../student/project/Files'
 import { itemLabel } from '../student/project/trackText'
 import project from '../student/project/project.module.css'
 import styles from './Mentor.module.css'
@@ -49,7 +50,7 @@ function ReturnForm({ busy, onSend, onCancel }: { busy: boolean; onSend: (text: 
  */
 export function TrackReview({ project: p, onChange }: { project: Project; onChange: (updated: Project) => void }) {
   const { t } = useI18n()
-  const date = useFormatDate()
+  const moment = useFormatMoment()
   // Что сейчас сохраняется (ключ задания или 'stage') и у чего открыта форма возврата
   const [busy, setBusy] = useState<string | null>(null)
   const [returning, setReturning] = useState<string | null>(null)
@@ -114,9 +115,12 @@ export function TrackReview({ project: p, onChange }: { project: Project; onChan
                       </span>
                     )}
                     {kind === 'student' && done && (
-                      <span className={styles.trackNote}>
-                        {t('mentor.track.proof')}: {proof ?? t('track.review.noProof')}
-                      </span>
+                      <>
+                        <span className={styles.trackNote}>
+                          {t('mentor.track.proof')}: {proof ?? t('track.review.noProof')}
+                        </span>
+                        <FileChips projectId={p.id} itemKey={k} files={p.trackFiles?.[k] ?? []} />
+                      </>
                     )}
                   </div>
                   <div className={styles.trackActions}>
@@ -146,7 +150,7 @@ export function TrackReview({ project: p, onChange }: { project: Project; onChan
               <>
                 <div>
                   <strong>{t('mentor.track.requestTitle')}</strong>
-                  <p className={styles.trackNote}>{t('mentor.track.requestedAt', { date: date(p.advanceRequestedAt) })}</p>
+                  <p className={styles.trackNote}>{t('mentor.track.requestedAt', moment(p.advanceRequestedAt))}</p>
                 </div>
                 {returning === 'stage' ? (
                   <ReturnForm busy={busy === 'stage'} onSend={(text) => decide('RETURNED', text)} onCancel={() => setReturning(null)} />

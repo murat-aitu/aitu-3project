@@ -11,6 +11,7 @@ import {
 } from '../domain/trackFlow'
 import type {
   AppNotification,
+  AttachedFile,
   Comment,
   DemoRole,
   Evaluation,
@@ -170,9 +171,15 @@ function applyFlow(p: Project, { patch, notice }: FlowResult, now: string) {
   return getProject(p.id)
 }
 
-export async function setChecklistItem(projectId: string, key: string, done: boolean, proof?: string): Promise<Project> {
+export async function setChecklistItem(
+  projectId: string,
+  key: string,
+  done: boolean,
+  proof?: string,
+  files?: AttachedFile[],
+): Promise<Project> {
   const p = await getProject(projectId)
-  return applyFlow(p, markItem(p, key, done, proof), new Date().toISOString())
+  return applyFlow(p, markItem(p, key, done, proof, files), new Date().toISOString())
 }
 
 export async function requestAdvance(projectId: string): Promise<Project> {

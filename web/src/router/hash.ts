@@ -11,6 +11,9 @@ function currentPath(): string {
 /** Прокрутка каждого экрана: при возврате назад список остаётся там, где его оставили. */
 const scrolls = new Map<string, number>()
 
+/** Идёт ли переход по вкладке нижней навигации (только он возвращает прежнюю прокрутку при входе глубже). */
+let viaTab = false
+
 /** Сохранённая прокрутка экрана: нужна, чтобы экран знал, что его откроют не с начала. */
 export const savedScroll = (path: string): number => scrolls.get(path) ?? 0
 
@@ -46,6 +49,7 @@ export function resetNavMemory(): void {
   sectionMemory.clear()
   scrolls.clear()
   viewState.clear()
+  pendingSection.clear()
 }
 
 export function usePath(): string {
@@ -58,9 +62,9 @@ export function usePath(): string {
       // Повторное событие с тем же адресом не анимируем
       if (next === last) return
       scrolls.set(last, window.scrollY)
-      // Прежнее место возвращаем при шаге «наверх» (из проекта в список) и при возврате в раздел через вкладку;
-      // вход глубже всегда с начала, даже если экран уже прокручивали
-      const restore = depth(next) < depth(last) || sectionOf(next) !== sectionOf(last) ? scrolls.get(next) ?? 0 : 0
+      // Прежнее место возвращаем при шаге «наверх» (из проекта в список) и при клике по вкладке навигации;
+      // переход по ссылке (например, из уведомления) всегда с начала, даже если экран уже прокручивали
+      const restore = depth(next) < depth(last) || viaTab ? scrolls.get(next) ?? 0 : 0
       const from = last
       last = next
       sectionMemory.set(sectionOf(next), next)
@@ -90,7 +94,22 @@ export function usePath(): string {
 export function tabClick(e: MouseEvent<HTMLAnchorElement>, target: string): void {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   e.preventDefault()
+  // replace шлёт hashchange синхронно, поэтому флаг живёт только на время этого вызова
+  viaTab = true
   navigate(target, { replace: true })
+  viaTab = false
+}
+
+/** Раздел экрана проекта, к которому нужно прокрутить при открытии (ссылка из уведомления). */
+const pendingSection = new Map<string, string>()
+export const setPendingSection = (projectId: string, section: string): void => {
+  pendingSection.set(projectId, section)
+}
+/** Забирает отложенный раздел: срабатывает один раз. */
+export const takePendingSection = (projectId: string): string | undefined => {
+  const s = pendingSection.get(projectId)
+  pendingSection.delete(projectId)
+  return s
 }
 
 export function navigate(path: string, { replace = false } = {}): void {

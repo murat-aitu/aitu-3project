@@ -76,6 +76,8 @@ export interface Project {
   checklist?: Record<string, boolean>
   /** Что студент приложил к заданию (ссылка или пара слов): ключ `ЭТАП.номер`. */
   trackProof?: Record<string, string>
+  /** Файлы, приложенные к заданию (необязательно): ключ `ЭТАП.номер`. */
+  trackFiles?: Record<string, AttachedFile[]>
   /** Решения ментора по заданиям: ключ `ЭТАП.номер`. */
   trackReview?: Record<string, TrackReview>
   /** Когда студент отправил этап ментору на подтверждение (пока ждёт решения). */
@@ -87,7 +89,13 @@ export interface Project {
   school?: string
 }
 
-export type TrackDecision = 'ACCEPTED' | 'RETURNED'
+/** Приложенный файл. Содержимое хранит сервер; во фронтенд-демо сохраняются только имя и размер. */
+export interface AttachedFile {
+  name: string
+  size: number
+}
+
+export type TrackDecision ='ACCEPTED' | 'RETURNED'
 
 export interface TrackReview {
   status: TrackDecision

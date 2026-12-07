@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { STAGES, stageKey } from '../../../domain/labels'
 import { daysLeft, doneCount, gateFor, stageDeadline, stageItems, TRACK_ITEMS } from '../../../domain/track'
-import type { Project } from '../../../domain/types'
-import { useFormatDate } from '../../../hooks/useFormatDate'
+import type { AttachedFile, Project } from '../../../domain/types'
+import { useFormatDate, useFormatMoment } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
 import { requestAdvance, setChecklistItem } from '../../../api'
 import { Badge, Button, ButtonLink, Card } from '../../../ui'
@@ -17,6 +17,7 @@ import { itemLabel } from './trackText'
 export function Track({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
   const { t } = useI18n()
   const date = useFormatDate()
+  const moment = useFormatMoment()
   const [now] = useState(() => Date.now())
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -25,10 +26,10 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
   const completed = !!project.trackCompletedAt
   const next = STAGES[current + 1]
 
-  async function mark(key: string, done: boolean, proof?: string) {
+  async function mark(key: string, done: boolean, proof?: string, files?: AttachedFile[]) {
     setFailed(false)
     try {
-      onChange(await setChecklistItem(project.id, key, done, proof))
+      onChange(await setChecklistItem(project.id, key, done, proof, files))
       return true
     } catch {
       setFailed(true)
@@ -134,7 +135,7 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
                     {failed && <p role="alert" className={styles.noticeError}>{t('track.saveError')}</p>}
                     {project.advanceRequestedAt ? (
                       <p className={styles.notice} role="status">
-                        {t('track.requested', { date: date(project.advanceRequestedAt) })}
+                        {t('track.requested', moment(project.advanceRequestedAt))}
                       </p>
                     ) : (
                       <Button disabled={!gate.ok} loading={busy} onClick={request}>{t('track.request')}</Button>

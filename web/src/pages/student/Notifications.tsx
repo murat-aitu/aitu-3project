@@ -9,6 +9,7 @@ import { useI18n } from '../../i18n'
 import type { TranslationKey } from '../../i18n/ru'
 import { listMyProjects, listNotifications, markNotificationsRead } from '../../api'
 import { ChatIcon, CheckCircleIcon, ClockIcon, FlagIcon } from '../../layout/icons'
+import { setPendingSection } from '../../router/hash'
 import { Skeleton, StairMark } from '../../ui'
 import { cx } from '../../ui/cx'
 import shared from './Student.module.css'
@@ -30,7 +31,11 @@ interface Item {
   detail?: string
   /** Есть у настоящих уведомлений: по нему отмечаем прочитанным на сервере. */
   noteId?: string
+  /** Раздел экрана проекта, к которому ведёт уведомление. */
+  section: Section
 }
+
+type Section = 'overview' | 'track' | 'expertise' | 'comments' | 'description'
 
 /**
  * Уведомления студента. Решения ментора по треку настоящие (приходят из API); остальные пока образец:
@@ -70,6 +75,7 @@ export default function Notifications() {
       daysAgo: Math.max(0, Math.floor((now - Date.parse(n.createdAt)) / 86_400_000)),
       unread: !n.read,
       detail: n.comment,
+      section: 'track',
     })
   }
   // Срок этапа и балл берём настоящие из проектов; выдуманы только сами события и «когда они пришли»
@@ -84,16 +90,16 @@ export default function Notifications() {
     const title = left >= 0
       ? t('notif.deadline', { stage: t(stageKey(p.stage)), n: left })
       : t('notif.deadlineLate', { stage: t(stageKey(p.stage)), n: -left })
-    items.push({ id: 'deadline', tone: 'warn', icon: <ClockIcon />, title, projectId: p.id, project: p.title, daysAgo: 0, unread: true })
+    items.push({ id: 'deadline', tone: 'warn', icon: <ClockIcon />, title, projectId: p.id, project: p.title, daysAgo: 0, unread: true, section: 'track' })
   }
   if (scored) {
     items.push(
-      { id: 'ai', tone: 'ok', icon: <CheckCircleIcon />, title: t('notif.aiDone', { score: scored.latestScore ?? 0 }), projectId: scored.id, project: scored.title, daysAgo: 1, unread: true },
-      { id: 'mentor', tone: 'info', icon: <ChatIcon />, title: t('notif.mentorComment'), projectId: scored.id, project: scored.title, daysAgo: 3, unread: false },
+      { id: 'ai', tone: 'ok', icon: <CheckCircleIcon />, title: t('notif.aiDone', { score: scored.latestScore ?? 0 }), projectId: scored.id, project: scored.title, daysAgo: 1, unread: true, section: 'expertise' },
+      { id: 'mentor', tone: 'info', icon: <ChatIcon />, title: t('notif.mentorComment'), projectId: scored.id, project: scored.title, daysAgo: 3, unread: false, section: 'comments' },
     )
   }
   if (unscored) {
-    items.push({ id: 'first', tone: 'info', icon: <FlagIcon />, title: t('notif.firstReview'), projectId: unscored.id, project: unscored.title, daysAgo: 5, unread: false })
+    items.push({ id: 'first', tone: 'info', icon: <FlagIcon />, title: t('notif.firstReview'), projectId: unscored.id, project: unscored.title, daysAgo: 5, unread: false, section: 'overview' })
   }
 
   const isUnread = (n: Item) => n.unread && !read.has(n.id)
@@ -126,7 +132,10 @@ export default function Notifications() {
               <a
                 className={cx(styles.row, isUnread(n) && styles.unread)}
                 href={`#/student/projects/${n.projectId}`}
-                onClick={() => markRead([n.id])}
+                onClick={() => {
+                  setPendingSection(n.projectId, n.section)
+                  markRead([n.id])
+                }}
               >
                 <span className={cx(styles.icon, n.tone === 'warn' && styles.warn, n.tone === 'ok' && styles.ok)}>{n.icon}</span>
                 <span className={styles.text}>

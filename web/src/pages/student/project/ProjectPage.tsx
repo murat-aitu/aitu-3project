@@ -9,7 +9,7 @@ import { useLoad } from '../../../hooks/useLoad'
 import { useMedia } from '../../../hooks/useMedia'
 import { useI18n } from '../../../i18n'
 import { addComment, getExpertReview, getProject, listComments, listDemoUsers } from '../../../api'
-import { savedScroll } from '../../../router/hash'
+import { savedScroll, takePendingSection } from '../../../router/hash'
 import { useTransitionReady } from '../../../router/viewTransition'
 import { ButtonLink, Card, PillTabs, Skeleton, Stepper, SurfaceProvider, ToTopButton, type PillTab } from '../../../ui'
 import { ActionsPanel, ActionsTop } from './Actions'
@@ -42,7 +42,11 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const [tab, setTab] = useState<Tab>('overview')
   // Первым кадром рисуем только «Обзор»: вся длинная страница разом подвешивает телефон при открытии.
   // Остальные разделы достраиваем по одному после перехода; при возврате из питча (прокрутка не с начала) строим всё сразу.
-  const [built, setBuilt] = useState(() => (savedScroll(`/student/projects/${projectId}`) > 0 ? TABS.length : 1))
+  // Раздел, к которому просили прокрутить (ссылка из уведомления): забираем один раз при открытии
+  const [target] = useState(() => takePendingSection(projectId) as Tab | undefined)
+  const [built, setBuilt] = useState(() =>
+    target && target !== 'overview' || savedScroll(`/student/projects/${projectId}`) > 0 ? TABS.length : 1,
+  )
   useEffect(() => {
     if (built >= TABS.length) return
     const id = window.setTimeout(() => setBuilt(built + 1), built === 1 ? 800 : 120)
@@ -116,6 +120,15 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const anchor = (name: Tab) => (el: HTMLElement | null) => {
     sections.current[name] = el
   }
+
+  // Открыли из уведомления: после перехода между экранами прокручиваем к нужному разделу.
+  // Ждём окончания перехода и данных, иначе роутер поставит прокрутку в начало поверх нашей
+  const loaded = !project.loading
+  useEffect(() => {
+    if (!target || target === 'overview' || !loaded) return
+    const id = window.setTimeout(() => goTo(target), 450)
+    return () => clearTimeout(id)
+  }, [target, loaded, goTo])
 
   if (project.loading) {
     return (
