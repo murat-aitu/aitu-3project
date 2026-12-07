@@ -1092,6 +1092,104 @@ li:first-child > .historyRow {
   gap: var(--space-2);
 }
 
+/* Задание чек-листа: свои (с пояснением), автоматические и за ментором */
+.trackItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+}
+
+.markOn {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+/* Автоматические и «ментор» задания: значок слева, текст и пояснение справа, как у чекбокса */
+.trackItem:has(> .mark) {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemNote {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Всё, что относится к заданию студента, стоит под текстом и сдвинуто вровень с ним */
+.itemMeta,
+.itemReturned,
+.proofForm {
+  margin-left: 32px;
+}
+
+.itemMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.proofText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+}
+
+.itemLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.itemLink:hover {
+  text-decoration: underline;
+}
+
+.itemReturned {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.proofForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+}
+
+.proofActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .gate {
   display: flex;
   flex-direction: column;

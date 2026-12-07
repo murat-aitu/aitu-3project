@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../../auth'
 import { directionKey, stageKey } from '../../domain/labels'
+import type { Project } from '../../domain/types'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
@@ -21,6 +22,7 @@ import { CommentsCard, ExpertReviewCard } from '../student/project/Discussion'
 import { ProjectInfo } from '../student/project/ProjectInfo'
 import project from '../student/project/project.module.css'
 import styles from './Mentor.module.css'
+import { TrackReview } from './TrackReview'
 
 const isScore = (v: string) => /^\d{1,3}$/.test(v.trim()) && Number(v) <= 100
 
@@ -30,6 +32,8 @@ export default function Review({ projectId }: { projectId: string }) {
   const { user } = useAuth()
   const date = useFormatDate()
   const proj = useLoad(() => getProject(projectId), projectId)
+  // Решения по треку возвращают свежий проект: подменяем им загруженный, не перезагружая экран
+  const [patch, setPatch] = useState<Project | null>(null)
   const evals = useLoad(() => listEvaluations(projectId), projectId)
   const review = useLoad(() => getExpertReview(projectId), projectId)
   const comments = useLoad(() => listComments(projectId), projectId)
@@ -45,7 +49,7 @@ export default function Review({ projectId }: { projectId: string }) {
       </div>
     )
   }
-  const p = proj.data
+  const p = patch && patch.id === projectId ? patch : proj.data
   if (proj.error || !p) {
     return (
       <div className={project.page}>
@@ -101,6 +105,7 @@ export default function Review({ projectId }: { projectId: string }) {
               <p className={project.muted}>{evals.error ? t('ai.loadError') : t('mentor.review.noAi')}</p>
             )}
           </Card>
+          <TrackReview project={p} onChange={setPatch} />
           {latest && (
             <Card padding="lg" className={project.block}>
               <h2 className={project.h2}>{t('ai.recommendations')}</h2>

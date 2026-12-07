@@ -2,6 +2,7 @@
 // этот файл реальными запросами без правки экранов.
 // Данные живут в памяти и сбрасываются при перезагрузке страницы.
 import type {
+  AppNotification,
   Comment,
   CriterionKey,
   DemoRole,
@@ -11,10 +12,17 @@ import type {
   Program,
   Project,
   Stage,
+  TrackDecision,
   User,
 } from '../domain/types'
-import { gateFor, seedChecklist } from '../domain/track'
-import { STAGES } from '../domain/labels'
+import { seedChecklist } from '../domain/track'
+import {
+  decideAdvance as decideAdvanceFlow,
+  markItem,
+  requestAdvance as requestAdvanceFlow,
+  reviewItem,
+  type FlowResult,
+} from '../domain/trackFlow'
 import {
   comments as seedComments,
   evaluations as seedEvaluations,
@@ -30,6 +38,8 @@ for (const p of projects) p.checklist = seedChecklist(p)
 const evaluations: Evaluation[] = structuredClone(seedEvaluations)
 const comments: Comment[] = structuredClone(seedComments)
 const reviews: ExpertReview[] = structuredClone(seedReviews)
+/** Уведомления студентам о решениях ментора, новые сверху. */
+const notifications: AppNotification[] = []
 
 /** Имитация сетевой задержки. */
 const delay = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms))
@@ -362,29 +372,76 @@ export async function toggleProgram(projectId: string, program: Program): Promis
   return { ...p }
 }
 
-// PUT /api/v1/projects/{id}/checklist/{key}
-export async function setChecklistItem(projectId: string, key: string, done: boolean): Promise<Project> {
-  await delay(150)
+const trackProject = (projectId: string) => {
   const p = projects.find((x) => x.id === projectId)
   if (!p) throw new Error('Проект не найден')
-  p.checklist = { ...p.checklist, [key]: done }
+  return p
+}
+
+/** Применяет результат правила трека к проекту и, если нужно, кладёт уведомление владельцу. */
+function applyFlow(p: Project, { patch, notice }: FlowResult, now: string): Project {
+  Object.assign(p, patch)
+  if (notice) {
+    notifications.unshift({
+      ...notice,
+      id: nextId('n'),
+      userId: p.ownerId,
+      projectId: p.id,
+      createdAt: now,
+      read: false,
+    })
+  }
   return structuredClone(p)
 }
 
-// POST /api/v1/projects/{id}/advance-stage  (чек-лист этапа выполнен и балл ИИ не ниже порога)
-export async function advanceStage(projectId: string): Promise<Project> {
+// PUT /api/v1/projects/{id}/checklist/{key}  (студент; proof обязателен при отметке)
+export async function setChecklistItem(projectId: string, key: string, done: boolean, proof?: string): Promise<Project> {
+  await delay(150)
+  const p = trackProject(projectId)
+  return applyFlow(p, markItem(p, key, done, proof), new Date().toISOString())
+}
+
+// POST /api/v1/projects/{id}/advance-request  (студент: чек-лист этапа выполнен и балл ИИ не ниже порога)
+export async function requestAdvance(projectId: string): Promise<Project> {
   await delay()
-  const p = projects.find((x) => x.id === projectId)
-  if (!p) throw new Error('Проект не найден')
-  if (!gateFor(p).ok) throw new Error('Условия перехода не выполнены')
-  const next = STAGES[STAGES.indexOf(p.stage) + 1]
-  if (next) {
-    p.stage = next
-    p.updatedAt = new Date().toISOString()
-  } else {
-    p.trackCompletedAt = new Date().toISOString()
-  }
-  return structuredClone(p)
+  const p = trackProject(projectId)
+  const now = new Date().toISOString()
+  return applyFlow(p, requestAdvanceFlow(p, now), now)
+}
+
+// PUT /api/v1/projects/{id}/checklist/{key}/review  (ментор: принять или вернуть задание)
+export async function reviewTrackItem(
+  projectId: string,
+  key: string,
+  decision: TrackDecision,
+  comment?: string,
+): Promise<Project> {
+  await delay(200)
+  const p = trackProject(projectId)
+  const now = new Date().toISOString()
+  return applyFlow(p, reviewItem(p, key, decision, comment, now), now)
+}
+
+// POST /api/v1/projects/{id}/advance-decision  (ментор: подтвердить переход этапа или вернуть)
+export async function decideAdvance(projectId: string, decision: TrackDecision, comment?: string): Promise<Project> {
+  await delay()
+  const p = trackProject(projectId)
+  const now = new Date().toISOString()
+  const result = decideAdvanceFlow(p, decision, comment, now)
+  if (result.patch.stage) p.updatedAt = now
+  return applyFlow(p, result, now)
+}
+
+// GET /api/v1/notifications  (уведомления текущего пользователя, новые сверху)
+export async function listNotifications(userId: string): Promise<AppNotification[]> {
+  await delay(100)
+  return notifications.filter((n) => n.userId === userId).map((n) => ({ ...n }))
+}
+
+// POST /api/v1/notifications/read  (без ids: прочитать все)
+export async function markNotificationsRead(userId: string, ids?: string[]): Promise<void> {
+  await delay(50)
+  for (const n of notifications) if (n.userId === userId && (!ids || ids.includes(n.id))) n.read = true
 }
 
 // GET /api/v1/showcase?direction=&stage=&minScore=

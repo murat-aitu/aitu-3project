@@ -13,8 +13,8 @@ const impl: Omit<typeof mock, 'mock'> = USE_REAL_API ? real : mock
 
 export const {
   addComment,
-  advanceStage,
   createProject,
+  decideAdvance,
   demoLogin,
   getAnalytics,
   getEvaluation,
@@ -24,7 +24,11 @@ export const {
   listDemoUsers,
   listEvaluations,
   listMyProjects,
+  listNotifications,
+  markNotificationsRead,
   mentorQueue,
+  requestAdvance,
+  reviewTrackItem,
   sendToMentor,
   setChecklistItem,
   showcase,

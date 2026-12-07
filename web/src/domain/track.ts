@@ -28,8 +28,47 @@ export const itemKey = (stage: Stage, n: number) => `${stage}.${n}`
 export const stageItems = (stage: Stage): string[] =>
   Array.from({ length: TRACK_ITEMS[stage] }, (_, i) => itemKey(stage, i + 1))
 
+/**
+ * Кто отмечает задание: студент (с доказательством), платформа сама или ментор.
+ * Это конфигурация: список нужно согласовать с подразделением коммерциализации.
+ */
+export type ItemKind = 'student' | 'auto' | 'mentor'
+
+const ITEM_KINDS: Record<string, ItemKind> = {
+  'IDEA.1': 'auto',
+  'IDEA.3': 'auto',
+  'VALIDATION.2': 'auto',
+  'VALIDATION.4': 'mentor',
+  'MVP.1': 'mentor',
+  'PITCH.3': 'mentor',
+  'PITCH.4': 'mentor',
+}
+
+export const itemKind = (key: string): ItemKind => ITEM_KINDS[key] ?? 'student'
+
+/** Поле проекта, по которому засчитывается автоматическое задание. */
+const AUTO_FIELDS: Record<string, 'problem' | 'solution' | 'businessModel'> = {
+  'IDEA.1': 'problem',
+  'IDEA.3': 'solution',
+  'VALIDATION.2': 'businessModel',
+}
+
+/** Сколько символов в поле, чтобы автоматическое задание считалось выполненным. */
+export const AUTO_MIN_CHARS = 30
+/** Сколько символов должно быть в доказательстве студента и в комментарии ментора. */
+export const NOTE_MIN_CHARS = 5
+
+const autoDone = (project: Project, key: string) => {
+  const field = AUTO_FIELDS[key]
+  return !!field && project[field].trim().length >= AUTO_MIN_CHARS
+}
+
+/** Задание выполнено: у автоматических считается по проекту, у остальных по отметке. */
+export const isDone = (project: Project, key: string) =>
+  itemKind(key) === 'auto' ? autoDone(project, key) : !!project.checklist?.[key]
+
 export const doneCount = (project: Project, stage: Stage) =>
-  stageItems(stage).filter((k) => project.checklist?.[k]).length
+  stageItems(stage).filter((k) => isDone(project, k)).length
 
 /** Срок этапа: дата создания проекта плюс суммарная длительность этапов до этого включительно. */
 export function stageDeadline(project: Project, stage: Stage): Date {

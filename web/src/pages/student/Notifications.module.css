@@ -106,6 +106,17 @@
   white-space: nowrap;
 }
 
+/* Комментарий ментора при возврате: до трёх строк */
+.detail {
+  display: -webkit-box;
+  margin-top: var(--space-1);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
 .when {
   display: flex;
   align-items: center;

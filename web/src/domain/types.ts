@@ -74,9 +74,50 @@ export interface Project {
   selectedPrograms?: Program[]
   /** Выполненные задания чек-листа: ключ `ЭТАП.номер`. */
   checklist?: Record<string, boolean>
-  /** Когда студент завершил трек (после этого доступен сертификат). */
+  /** Что студент приложил к заданию (ссылка или пара слов): ключ `ЭТАП.номер`. */
+  trackProof?: Record<string, string>
+  /** Решения ментора по заданиям: ключ `ЭТАП.номер`. */
+  trackReview?: Record<string, TrackReview>
+  /** Когда студент отправил этап ментору на подтверждение (пока ждёт решения). */
+  advanceRequestedAt?: string
+  /** Ментор вернул этап на доработку: комментарий и время. */
+  advanceReturn?: { comment: string; at: string }
+  /** Когда ментор подтвердил завершение трека (после этого доступен сертификат). */
   trackCompletedAt?: string
   school?: string
+}
+
+export type TrackDecision = 'ACCEPTED' | 'RETURNED'
+
+export interface TrackReview {
+  status: TrackDecision
+  /** Обязателен при возврате. */
+  comment?: string
+  at: string
+}
+
+/** События, о которых студента уведомляют; текст собирается при показе, чтобы следовать языку интерфейса. */
+export type NotificationKind =
+  | 'ITEM_ACCEPTED'
+  | 'ITEM_RETURNED'
+  | 'STAGE_APPROVED'
+  | 'STAGE_RETURNED'
+  | 'TRACK_COMPLETED'
+
+export interface AppNotification {
+  id: string
+  /** Кому адресовано. */
+  userId: string
+  projectId: string
+  kind: NotificationKind
+  /** Этап, к которому относится событие. */
+  stage: Stage
+  /** Ключ задания `ЭТАП.номер` (для событий по заданию). */
+  itemKey?: string
+  /** Комментарий ментора при возврате. */
+  comment?: string
+  createdAt: string
+  read: boolean
 }
 
 export type CriterionKey =

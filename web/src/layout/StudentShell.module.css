@@ -119,8 +119,27 @@
 }
 
 .icon {
+  position: relative;
   display: grid;
   place-items: center;
+}
+
+/* Число непрочитанных уведомлений на колокольчике */
+.badge {
+  position: absolute;
+  top: -4px;
+  left: calc(50% + 6px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
 }
 
 .main {

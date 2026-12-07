@@ -1,22 +1,19 @@
 import { useState } from 'react'
 import { STAGES, stageKey } from '../../../domain/labels'
-import { daysLeft, doneCount, gateFor, itemKey, stageDeadline, stageItems, TRACK_ITEMS } from '../../../domain/track'
-import type { Project, Stage } from '../../../domain/types'
+import { daysLeft, doneCount, gateFor, stageDeadline, stageItems, TRACK_ITEMS } from '../../../domain/track'
+import type { Project } from '../../../domain/types'
 import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
-import type { TranslationKey } from '../../../i18n/ru'
-import { advanceStage, setChecklistItem } from '../../../api'
-import { Badge, Button, ButtonLink, Card, Checkbox } from '../../../ui'
+import { requestAdvance, setChecklistItem } from '../../../api'
+import { Badge, Button, ButtonLink, Card } from '../../../ui'
+import { TrackItem } from './TrackItem'
 import styles from './project.module.css'
+import { itemLabel } from './trackText'
 
-const itemText = (stage: Stage, key: string) => `track.${stage}.${key.split('.')[1]}` as TranslationKey
-
-function Item({ stage, k }: { stage: Stage; k: string }) {
-  const { t } = useI18n()
-  return <>{t(itemText(stage, k))}</>
-}
-
-/** Трек инкубации: этапы идея → валидация → MVP → питч, чек-листы, сроки, сертификат. */
+/**
+ * Трек инкубации: этапы идея → валидация → MVP → питч, чек-листы, сроки, сертификат.
+ * Студент отмечает свои задания с пояснением, на этап его пускает ментор.
+ */
 export function Track({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
   const { t } = useI18n()
   const date = useFormatDate()
@@ -28,24 +25,22 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
   const completed = !!project.trackCompletedAt
   const next = STAGES[current + 1]
 
-  async function toggle(key: string, done: boolean) {
+  async function mark(key: string, done: boolean, proof?: string) {
     setFailed(false)
-    const before = project
-    // Сразу показываем новое состояние, при ошибке возвращаем прежнее
-    onChange({ ...project, checklist: { ...project.checklist, [key]: done } })
     try {
-      onChange(await setChecklistItem(project.id, key, done))
+      onChange(await setChecklistItem(project.id, key, done, proof))
+      return true
     } catch {
-      onChange(before)
       setFailed(true)
+      return false
     }
   }
 
-  async function advance() {
+  async function request() {
     setBusy(true)
     setFailed(false)
     try {
-      onChange(await advanceStage(project.id))
+      onChange(await requestAdvance(project.id))
     } catch {
       setFailed(true)
     } finally {
@@ -106,14 +101,16 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
                   <ul className={styles.checks}>
                     {stageItems(stage).map((k) => (
                       <li key={k}>
-                        <Checkbox
-                          label={t(itemText(stage, k))}
-                          checked={!!project.checklist?.[k]}
-                          onChange={(e) => toggle(k, e.target.checked)}
-                        />
+                        <TrackItem project={project} k={k} onMark={mark} />
                       </li>
                     ))}
                   </ul>
+
+                  {project.advanceReturn && !project.advanceRequestedAt && (
+                    <p className={styles.noticeWarn} role="status">
+                      {t('track.stageReturned', { comment: project.advanceReturn.comment })}
+                    </p>
+                  )}
 
                   <div className={styles.gate}>
                     <p className={styles.gateTitle}>
@@ -133,10 +130,15 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
                         </li>
                       )}
                     </ul>
+                    <p className={styles.caption}>{t('track.gateMentor')}</p>
                     {failed && <p role="alert" className={styles.noticeError}>{t('track.saveError')}</p>}
-                    <Button disabled={!gate.ok} loading={busy} onClick={advance}>
-                      {next ? t('track.advance', { stage: t(stageKey(next)) }) : t('track.finish')}
-                    </Button>
+                    {project.advanceRequestedAt ? (
+                      <p className={styles.notice} role="status">
+                        {t('track.requested', { date: date(project.advanceRequestedAt) })}
+                      </p>
+                    ) : (
+                      <Button disabled={!gate.ok} loading={busy} onClick={request}>{t('track.request')}</Button>
+                    )}
                   </div>
                 </div>
               )}
@@ -146,7 +148,7 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
                   <summary>{t('track.progress', { done: total, total })}</summary>
                   <ul>
                     {stageItems(stage).map((k) => (
-                      <li key={k}>✓ <Item stage={stage} k={itemKey(stage, Number(k.split('.')[1]))} /></li>
+                      <li key={k}>✓ {t(itemLabel(k))}</li>
                     ))}
                   </ul>
                 </details>

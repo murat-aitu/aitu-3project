@@ -4,8 +4,10 @@ import { stageKey } from '../../domain/labels'
 import { daysLeft, stageDeadline } from '../../domain/track'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
+import { NOTIFICATIONS_CHANGED } from '../../hooks/useUnreadCount'
 import { useI18n } from '../../i18n'
-import { listMyProjects } from '../../api'
+import type { TranslationKey } from '../../i18n/ru'
+import { listMyProjects, listNotifications, markNotificationsRead } from '../../api'
 import { ChatIcon, CheckCircleIcon, ClockIcon, FlagIcon } from '../../layout/icons'
 import { Skeleton, StairMark } from '../../ui'
 import { cx } from '../../ui/cx'
@@ -24,22 +26,52 @@ interface Item {
   /** Сколько дней назад пришло. */
   daysAgo: number
   unread: boolean
+  /** Пояснение под названием проекта (комментарий ментора при возврате). */
+  detail?: string
+  /** Есть у настоящих уведомлений: по нему отмечаем прочитанным на сервере. */
+  noteId?: string
 }
 
 /**
- * Образец уведомлений: настоящих пока нет (нужен бэкенд), поэтому список собран на месте из проектов студента,
- * чтобы показать, как будет выглядеть экран.
+ * Уведомления студента. Решения ментора по треку настоящие (приходят из API); остальные пока образец:
+ * собраны на месте из проектов студента, чтобы показать экран, пока нет бэкенда.
  */
 export default function Notifications() {
   const { t } = useI18n()
   const { user } = useAuth()
   const date = useFormatDate()
   const projects = useLoad(() => listMyProjects(user?.id ?? ''), user?.id ?? '', `projects:${user?.id ?? ''}`)
+  const notes = useLoad(() => listNotifications(user?.id ?? ''), user?.id ?? '')
   const [read, setRead] = useState<Set<string>>(new Set())
   const [now] = useState(() => Date.now())
 
   const list = projects.data ?? []
   const items: Item[] = []
+
+  // Настоящие уведомления о решениях ментора идут первыми
+  for (const n of notes.data ?? []) {
+    const item = n.itemKey ? t(`track.${n.itemKey}` as TranslationKey) : ''
+    const stage = t(stageKey(n.stage))
+    const returned = n.kind === 'ITEM_RETURNED' || n.kind === 'STAGE_RETURNED'
+    const title =
+      n.kind === 'ITEM_ACCEPTED' ? t('notif.itemAccepted', { item })
+      : n.kind === 'ITEM_RETURNED' ? t('notif.itemReturned', { item })
+      : n.kind === 'STAGE_APPROVED' ? t('notif.stageApproved', { stage })
+      : n.kind === 'STAGE_RETURNED' ? t('notif.stageReturned', { stage })
+      : t('notif.trackCompleted')
+    items.push({
+      id: n.id,
+      noteId: n.id,
+      tone: returned ? 'warn' : 'ok',
+      icon: returned ? <ChatIcon /> : n.kind === 'TRACK_COMPLETED' ? <FlagIcon /> : <CheckCircleIcon />,
+      title,
+      projectId: n.projectId,
+      project: list.find((p) => p.id === n.projectId)?.title ?? '',
+      daysAgo: Math.max(0, Math.floor((now - Date.parse(n.createdAt)) / 86_400_000)),
+      unread: !n.read,
+      detail: n.comment,
+    })
+  }
   // Срок этапа и балл берём настоящие из проектов; выдуманы только сами события и «когда они пришли»
   const nearest = list
     .filter((p) => !p.trackCompletedAt)
@@ -65,6 +97,16 @@ export default function Notifications() {
   }
 
   const isUnread = (n: Item) => n.unread && !read.has(n.id)
+
+  // Прочитанное запоминаем и на месте, и в API; панель навигации пересчитывает счётчик по событию
+  const markRead = (ids: string[], all = false) => {
+    setRead((prev) => new Set([...prev, ...ids]))
+    const real = items.filter((n) => n.noteId && ids.includes(n.id)).map((n) => n.noteId as string)
+    if (!all && real.length === 0) return
+    markNotificationsRead(user?.id ?? '', all ? undefined : real).then(() =>
+      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED)),
+    )
+  }
   const fresh = items.filter(isUnread)
   const older = items.filter((n) => !isUnread(n))
 
@@ -81,11 +123,16 @@ export default function Notifications() {
         <ul className={styles.list}>
           {rows.map((n) => (
             <li key={n.id}>
-              <a className={cx(styles.row, isUnread(n) && styles.unread)} href={`#/student/projects/${n.projectId}`}>
+              <a
+                className={cx(styles.row, isUnread(n) && styles.unread)}
+                href={`#/student/projects/${n.projectId}`}
+                onClick={() => markRead([n.id])}
+              >
                 <span className={cx(styles.icon, n.tone === 'warn' && styles.warn, n.tone === 'ok' && styles.ok)}>{n.icon}</span>
                 <span className={styles.text}>
                   <span className={styles.name}>{n.title}</span>
                   <span className={styles.project}>{n.project}</span>
+                  {n.detail && <span className={styles.detail}>{n.detail}</span>}
                 </span>
                 <span className={styles.when}>
                   {when(n.daysAgo)}
@@ -106,15 +153,15 @@ export default function Notifications() {
           {items.length > 0 && <p className={styles.demo}>{t('notif.demo')}</p>}
         </div>
         {fresh.length > 0 && (
-          <button type="button" className={styles.markAll} onClick={() => setRead(new Set(items.map((n) => n.id)))}>
+          <button type="button" className={styles.markAll} onClick={() => markRead(items.map((n) => n.id), true)}>
             {t('notif.markAll')}
           </button>
         )}
       </header>
 
-      {projects.loading && <Skeleton height={240} radius={16} />}
+      {(projects.loading || notes.loading) && <Skeleton height={240} radius={16} />}
 
-      {!projects.loading && items.length === 0 && (
+      {!projects.loading && !notes.loading && items.length === 0 && (
         <div className={shared.empty}>
           <StairMark size={48} className={shared.emptyMark} />
           <p className={shared.muted}>{t('student.notifications.empty')}</p>

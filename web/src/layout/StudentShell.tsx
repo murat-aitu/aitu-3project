@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import type { TranslationKey } from '../i18n/ru'
+import { useUnreadCount } from '../hooks/useUnreadCount'
 import { Avatar, Logo } from '../ui'
 import { BellIcon, ProjectsIcon, UserIcon } from './icons'
 import styles from './StudentShell.module.css'
@@ -17,6 +18,7 @@ const ITEMS: Array<{ path: string; label: TranslationKey; icon: ReactNode }> = [
 export function StudentShell({ path, wide, children }: { path: string; wide?: 'lg' | 'xl'; children: ReactNode }) {
   const { t } = useI18n()
   const { user } = useAuth()
+  const unread = useUnreadCount(user?.id, path)
 
   return (
     <div className={styles.shell}>
@@ -42,7 +44,12 @@ export function StudentShell({ path, wide, children }: { path: string; wide?: 'l
               className={styles.item}
               aria-current={active ? 'page' : undefined}
             >
-              <span className={styles.icon}>{icon}</span>
+              <span className={styles.icon}>
+                {icon}
+                {label === 'nav.notifications' && unread > 0 && (
+                  <i className={styles.badge} aria-label={`${t('notif.new')}: ${unread}`}>{unread > 9 ? '9+' : unread}</i>
+                )}
+              </span>
               <span className={styles.label}>{t(label)}</span>
             </a>
           )

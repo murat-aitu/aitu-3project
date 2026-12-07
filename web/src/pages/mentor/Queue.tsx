@@ -32,6 +32,7 @@ function Row({ item }: { item: QueueItem }) {
           <small>{p.latestScore !== undefined ? t('projects.aiScoreSmall') : t('projects.noScoreShort')}</small>
         </span>
         <span className={styles.rowEnd}>
+          {p.advanceRequestedAt && <Badge tone="warning">{t('mentor.queue.advanceBadge')}</Badge>}
           {review && <Badge tone="success">{t('mentor.queue.reviewedBadge', { n: review.finalScore })}</Badge>}
           <span className={styles.chev} aria-hidden="true"><ChevronRightIcon /></span>
         </span>

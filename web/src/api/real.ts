@@ -2,11 +2,27 @@
 // поэтому экраны не знают, что именно под ними. Лишние параметры (ownerId, authorId, mentorId)
 // оставлены для совместимости и не отправляются: пользователя сервер берёт из токена.
 import { PROGRAMS } from '../domain/labels'
-import { gateFor } from '../domain/track'
-import type { Comment, DemoRole, Evaluation, ExpertReview, Program, Project, Stage, User } from '../domain/types'
-import { STAGES } from '../domain/labels'
+import {
+  decideAdvance as decideAdvanceFlow,
+  markItem,
+  requestAdvance as requestAdvanceFlow,
+  reviewItem,
+  type FlowResult,
+} from '../domain/trackFlow'
+import type {
+  AppNotification,
+  Comment,
+  DemoRole,
+  Evaluation,
+  ExpertReview,
+  Program,
+  Project,
+  Stage,
+  TrackDecision,
+  User,
+} from '../domain/types'
 import type { Analytics, NewProject, QueueItem } from '../mocks/api'
-import { patchExtras, withExtras } from './extras'
+import { addNotification, listStoredNotifications, markStoredRead, patchExtras, withExtras } from './extras'
 import { api, ApiError, tokenStore } from './http'
 
 export async function demoLogin(role: DemoRole): Promise<User> {
@@ -147,19 +163,47 @@ export async function getAnalytics(): Promise<Analytics> {
 
 // ---- Пока без бэкенда: хранится в браузере (api/extras.ts) ----
 
-export async function setChecklistItem(projectId: string, key: string, done: boolean): Promise<Project> {
-  const p = await getProject(projectId)
-  patchExtras(projectId, { checklist: { ...p.checklist, [key]: done } })
-  return getProject(projectId)
+/** Применяет правило трека к локальным данным и кладёт уведомление владельцу проекта. */
+function applyFlow(p: Project, { patch, notice }: FlowResult, now: string) {
+  patchExtras(p.id, patch)
+  if (notice) addNotification(p.ownerId, p.id, notice, now)
+  return getProject(p.id)
 }
 
-export async function advanceStage(projectId: string): Promise<Project> {
+export async function setChecklistItem(projectId: string, key: string, done: boolean, proof?: string): Promise<Project> {
   const p = await getProject(projectId)
-  if (!gateFor(p).ok) throw new Error('Условия перехода не выполнены')
-  const next = STAGES[STAGES.indexOf(p.stage) + 1]
-  if (next) patchExtras(projectId, { stage: next, checklist: { ...p.checklist } })
-  else patchExtras(projectId, { trackCompletedAt: new Date().toISOString() })
-  return getProject(projectId)
+  return applyFlow(p, markItem(p, key, done, proof), new Date().toISOString())
+}
+
+export async function requestAdvance(projectId: string): Promise<Project> {
+  const p = await getProject(projectId)
+  const now = new Date().toISOString()
+  return applyFlow(p, requestAdvanceFlow(p, now), now)
+}
+
+export async function reviewTrackItem(
+  projectId: string,
+  key: string,
+  decision: TrackDecision,
+  comment?: string,
+): Promise<Project> {
+  const p = await getProject(projectId)
+  const now = new Date().toISOString()
+  return applyFlow(p, reviewItem(p, key, decision, comment, now), now)
+}
+
+export async function decideAdvance(projectId: string, decision: TrackDecision, comment?: string): Promise<Project> {
+  const p = await getProject(projectId)
+  const now = new Date().toISOString()
+  return applyFlow(p, decideAdvanceFlow(p, decision, comment, now), now)
+}
+
+export async function listNotifications(userId: string): Promise<AppNotification[]> {
+  return listStoredNotifications(userId)
+}
+
+export async function markNotificationsRead(userId: string, ids?: string[]): Promise<void> {
+  markStoredRead(userId, ids)
 }
 
 export async function toggleProgram(projectId: string, program: Program): Promise<Project> {
