@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { rememberFiles } from '../../../api/attachments'
-import { hasAttachment, levelOf, MAX_FILE_MB, MAX_FILES, NOTE_MIN_CHARS, RUNGS, rungDone, type Rung } from '../../../domain/track'
+import { evidenceOf, levelOf, MAX_FILE_MB, MAX_FILES, NOTE_MIN_CHARS, RUNGS, rungDone, takesEvidence, type Rung } from '../../../domain/track'
 import type { EvidenceInput } from '../../../domain/trackFlow'
 import type { AttachedFile, Project, Stage } from '../../../domain/types'
 import { useI18n } from '../../../i18n'
@@ -34,17 +34,14 @@ interface Props {
 }
 
 /**
- * Направление этапа: уровень готовности, три ступени рубрики и доказательство студента.
- * Студент открывает форму у любой невыполненной ступени, которую подтверждают описанием или вложением.
+ * Направление этапа: уровень готовности и три ступени рубрики. У каждой ступени, к которой
+ * приложимо доказательство, своё «Ваше доказательство» с формой прямо под ступенью.
  */
 export function Direction({ project, stage, readOnly, onSave }: Props) {
   const { t } = useI18n()
   const level = levelOf(project, stage)
-  const evidence = project.evidence?.[stage]
-  const [claim, setClaim] = useState<Rung | null>(null)
+  const [editing, setEditing] = useState<Rung | null>(null)
   const nextRung = RUNG_LIST.find((r) => !rungDone(project, stage, r))
-  // Заявлен уровень выше засчитанного: не хватает ссылки или файла
-  const short = evidence && evidence.claim > level && RUNGS[stage][evidence.claim - 1] !== 'mentor' && !hasAttachment(evidence)
 
   return (
     <div className={styles.dir}>
@@ -59,7 +56,8 @@ export function Direction({ project, stage, readOnly, onSave }: Props) {
           const proof = RUNGS[stage][r - 1]
           const done = rungDone(project, stage, r)
           const isNext = !readOnly && r === nextRung
-          const canPick = !readOnly && !done && (proof === 'text' || proof === 'attachment')
+          const evidence = evidenceOf(project, stage, r)
+          const canEdit = !readOnly && !!onSave && takesEvidence(stage, r)
           const how =
             proof === 'auto' && !done ? t(`track.autoHint.${stage}` as TranslationKey) : t(`track.how.${proof}` as TranslationKey)
           return (
@@ -72,41 +70,34 @@ export function Direction({ project, stage, readOnly, onSave }: Props) {
                 </span>
                 <span className={styles.rungHow}>{done ? t('track.counted') : how}</span>
               </span>
-              {canPick && claim !== r && (
-                <button type="button" className={styles.itemLink} onClick={() => setClaim(r)}>
+              {canEdit && !done && !evidence && editing !== r && (
+                <button type="button" className={styles.itemLink} onClick={() => setEditing(r)}>
                   {t('track.pick')}
                 </button>
+              )}
+
+              {canEdit && editing === r ? (
+                <EvidenceForm project={project} stage={stage} rung={r} onSave={onSave} onClose={() => setEditing(null)} />
+              ) : (
+                evidence && (
+                  <div className={styles.proof}>
+                    <p className={styles.proofTitle}>
+                      {t('track.evidence.yours')}
+                      {canEdit && (
+                        <button type="button" className={styles.itemLink} onClick={() => setEditing(r)}>
+                          {t('track.evidence.edit')}
+                        </button>
+                      )}
+                    </p>
+                    <p className={styles.proofText}>{evidence.text}</p>
+                    <FileChips projectId={project.id} itemKey={`${stage}.${r}`} files={evidence.files} />
+                  </div>
+                )
               )}
             </li>
           )
         })}
       </ol>
-
-      {claim !== null && onSave ? (
-        <EvidenceForm
-          project={project}
-          stage={stage}
-          claim={claim}
-          onSave={onSave}
-          onClose={() => setClaim(null)}
-        />
-      ) : (
-        evidence && (
-          <div className={styles.proof}>
-            <p className={styles.proofTitle}>
-              {t('track.evidence.yours')}
-              {!readOnly && onSave && (
-                <button type="button" className={styles.itemLink} onClick={() => setClaim(evidence.claim)}>
-                  {t('track.evidence.edit')}
-                </button>
-              )}
-            </p>
-            <p className={styles.proofText}>{evidence.text}</p>
-            <FileChips projectId={project.id} itemKey={stage} files={evidence.files} />
-            {short && <p className={styles.proofShort}>{t('track.evidence.short', { claim: evidence.claim, n: level })}</p>}
-          </div>
-        )
-      )}
     </div>
   )
 }
@@ -114,18 +105,18 @@ export function Direction({ project, stage, readOnly, onSave }: Props) {
 function EvidenceForm({
   project,
   stage,
-  claim,
+  rung,
   onSave,
   onClose,
 }: {
   project: Project
   stage: Stage
-  claim: Rung
+  rung: Rung
   onSave: (stage: Stage, input: EvidenceInput) => Promise<boolean>
   onClose: () => void
 }) {
   const { t } = useI18n()
-  const old = project.evidence?.[stage]
+  const old = evidenceOf(project, stage, rung)
   const [text, setText] = useState(old?.text ?? '')
   const [kept, setKept] = useState<AttachedFile[]>(old?.files ?? [])
   const [picked, setPicked] = useState<File[]>([])
@@ -161,10 +152,10 @@ function EvidenceForm({
     if (!ok) return
     setBusy(true)
     const files = [...kept, ...picked.map((f) => ({ name: f.name, size: f.size }))]
-    const saved = await onSave(stage, { claim, text: text.trim(), files })
+    const saved = await onSave(stage, { rung, text: text.trim(), files })
     setBusy(false)
     if (saved) {
-      rememberFiles(project.id, stage, picked)
+      rememberFiles(project.id, `${stage}.${rung}`, picked)
       onClose()
     }
   }
@@ -178,7 +169,7 @@ function EvidenceForm({
 
   return (
     <form className={styles.proofForm} onSubmit={submit} noValidate>
-      <p className={styles.formFor}>{t(`track.rung.${stage}.${claim}` as TranslationKey)}</p>
+      <p className={styles.formFor}>{t(`track.rung.${stage}.${rung}` as TranslationKey)}</p>
       <TextArea
         label={t('track.evidence.label')}
         hint={t(`track.evidence.hint.${stage}` as TranslationKey)}

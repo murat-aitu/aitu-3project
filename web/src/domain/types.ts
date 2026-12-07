@@ -70,8 +70,8 @@ export interface Project {
   nextStep?: { text: string; gain?: number }
   /** Программы, в которые проект отобран. */
   selectedPrograms?: Program[]
-  /** Доказательства готовности по этапам (одно на направление этапа). */
-  evidence?: Partial<Record<Stage, Evidence>>
+  /** Доказательства готовности: свои на каждую ступень каждого этапа. */
+  evidence?: Partial<Record<Stage, Partial<Record<RungNo, Evidence>>>>
   /** Когда ментор подтвердил свою ступень этапа (Продукт 3, Питч 3). */
   mentorConfirmed?: Partial<Record<Stage, string>>
   /** Когда студент впервые скачал питч (засчитывает Питч 1). */
@@ -93,9 +93,11 @@ export interface AttachedFile {
 
 export type TrackDecision = 'ACCEPTED' | 'RETURNED'
 
-/** Доказательство студента: на какую ступень он претендует, что сделал (текст, ссылки) и файлы. */
+/** Номер ступени рубрики внутри этапа. */
+export type RungNo = 1 | 2 | 3
+
+/** Доказательство студента к одной ступени: что сделал (текст, ссылки) и файлы. */
 export interface Evidence {
-  claim: 1 | 2 | 3
   text: string
   files: AttachedFile[]
   at: string

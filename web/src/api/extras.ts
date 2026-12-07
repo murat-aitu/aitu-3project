@@ -3,11 +3,11 @@
 // Когда друг добавит эндпоинты, этот слой заменяется запросами.
 import { seedTrack } from '../domain/track'
 import type { Notice } from '../domain/trackFlow'
-import type { AppNotification, Evidence, Program, Project, Stage } from '../domain/types'
+import type { AppNotification, Program, Project, Stage } from '../domain/types'
 
 export interface Extras {
   stage?: Stage
-  evidence?: Partial<Record<Stage, Evidence>>
+  evidence?: Project['evidence']
   mentorConfirmed?: Partial<Record<Stage, string>>
   pitchBuiltAt?: string
   advanceRequestedAt?: string

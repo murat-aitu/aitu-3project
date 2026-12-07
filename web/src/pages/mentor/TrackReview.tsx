@@ -109,7 +109,7 @@ export function TrackReview({ project: p, onChange }: { project: Project; onChan
         {[...upTo].reverse().map((stage) => (
           <li key={stage}>
             <Direction project={p} stage={stage} readOnly />
-            {!p.evidence?.[stage] && <p className={styles.trackNote}>{t('mentor.track.none')}</p>}
+            {!Object.keys(p.evidence?.[stage] ?? {}).length && <p className={styles.trackNote}>{t('mentor.track.none')}</p>}
           </li>
         ))}
       </ul>

@@ -1,6 +1,6 @@
 import { STAGES } from './labels'
 import { IDEA_MIN_SCORE } from './thresholds'
-import type { AttachedFile, Evidence, Project, Stage } from './types'
+import type { AttachedFile, Evidence, Project, RungNo, Stage } from './types'
 
 // Трек инкубации на уровнях готовности. Всё здесь конфигурация: рубрику, способы засчёта,
 // пороги и сроки нужно согласовать с подразделением коммерциализации (этап 1 ТЗ).
@@ -14,16 +14,19 @@ export const STAGE_DAYS: Record<Stage, number> = {
   PITCH: 14,
 }
 
-/** Чем подтверждается ступень: платформа сама, описанием, ссылкой или файлом, ментором. */
-export type Proof = 'auto' | 'text' | 'attachment' | 'mentor'
+/**
+ * Чем подтверждается ступень: платформа сама, описанием, ссылкой или файлом, ментором.
+ * `review`: студент прикладывает доказательство (ссылку или файл), а ступень засчитывает ментор.
+ */
+export type Proof = 'auto' | 'text' | 'attachment' | 'review' | 'mentor'
 export type Level = 0 | 1 | 2 | 3
-export type Rung = 1 | 2 | 3
+export type Rung = RungNo
 
 /** Рубрика: у каждого этапа одно направление и три ступени (тексты в словаре `track.rung.ЭТАП.N`). */
 export const RUNGS: Record<Stage, [Proof, Proof, Proof]> = {
   IDEA: ['auto', 'attachment', 'attachment'],
   VALIDATION: ['text', 'attachment', 'attachment'],
-  MVP: ['attachment', 'attachment', 'mentor'],
+  MVP: ['attachment', 'attachment', 'review'],
   PITCH: ['auto', 'attachment', 'mentor'],
 }
 
@@ -59,19 +62,30 @@ function autoDone(p: Project, stage: Stage): boolean {
   return false
 }
 
-/** Выполнена ли ступень: для «текста» и «вложения» студент должен заявить её или ступень выше. */
-export function rungDone(p: Project, stage: Stage, rung: Rung): boolean {
+/** Ступень, к которой студент может приложить доказательство. */
+export const takesEvidence = (stage: Stage, rung: Rung) => RUNGS[stage][rung - 1] !== 'auto' && RUNGS[stage][rung - 1] !== 'mentor'
+
+/** Доказательство студента к ступени. */
+export const evidenceOf = (p: Project, stage: Stage, rung: Rung): Evidence | undefined => p.evidence?.[stage]?.[rung]
+
+/** Выполнена ли сама ступень (без учёта более высоких): у каждой ступени своё доказательство. */
+function ownRungDone(p: Project, stage: Stage, rung: Rung): boolean {
   const proof = RUNGS[stage][rung - 1]
   if (proof === 'auto') return autoDone(p, stage)
-  if (proof === 'mentor') return !!p.mentorConfirmed?.[stage]
-  const e = p.evidence?.[stage]
-  if (!e || e.claim < rung || !textOk(e)) return false
+  if (proof === 'mentor' || proof === 'review') return !!p.mentorConfirmed?.[stage]
+  const e = evidenceOf(p, stage, rung)
+  if (!e || !textOk(e)) return false
   return proof === 'text' || hasAttachment(e)
 }
 
-/** Уровень направления: высшая выполненная ступень (нижние отдельно заполнять не нужно). */
+/** Ступень засчитана, если выполнена она сама или любая выше (нижние отдельно заполнять не нужно). */
+export function rungDone(p: Project, stage: Stage, rung: Rung): boolean {
+  return ([1, 2, 3] as Rung[]).some((r) => r >= rung && ownRungDone(p, stage, r))
+}
+
+/** Уровень направления: высшая выполненная ступень. */
 export function levelOf(p: Project, stage: Stage): Level {
-  for (const r of [3, 2, 1] as Rung[]) if (rungDone(p, stage, r)) return r
+  for (const r of [3, 2, 1] as Rung[]) if (ownRungDone(p, stage, r)) return r
   return 0
 }
 
@@ -99,7 +113,7 @@ export interface Gate {
   canRequest: boolean
 }
 
-/** Условия выхода с текущего этапа. Для этапов с ментором уровень 3 ставит сам ментор, поэтому заявку открывает уровень 2. */
+/** Условия выхода с текущего этапа. Для этапов с ментором уровень 3 ставит сам ментор: на MVP студент прикладывает доказательство ступени 3 и отправляет, на питче заявку открывает уровень 2. */
 export function gateFor(p: Project): Gate {
   const { stage } = p
   const g = GATES[stage]
@@ -108,8 +122,8 @@ export function gateFor(p: Project): Gate {
   const levelOk = level >= g.level
   const open = !p.trackCompletedAt && !p.advanceRequestedAt
   // Продукт 3 ментор подтверждает по доказательству студента: оно должно быть заявлено на уровень 3 и с вложением
-  const e = p.evidence?.[stage]
-  const readyForMentor = stage === 'MVP' ? level >= 2 && !!e && e.claim === 3 && hasAttachment(e) : level >= 2
+  const e3 = evidenceOf(p, stage, 3)
+  const readyForMentor = stage === 'MVP' ? level >= 2 && !!e3 && textOk(e3) && hasAttachment(e3) : level >= 2
   return {
     stage,
     level,
@@ -125,31 +139,42 @@ export function gateFor(p: Project): Gate {
 
 // ---- Демо-данные ----
 
-const SAMPLE: Record<Stage, { claim: Rung; text: string }> = {
-  IDEA: { claim: 2, text: 'Поговорили с 7 студентами из общежития, все жалуются на одно и то же. Заметки: https://example.com/interviews' },
-  VALIDATION: { claim: 2, text: 'Опрос в двух потоках: 64 ответа, 41% готовы пользоваться. Результаты: https://example.com/survey' },
-  MVP: { claim: 3, text: 'Прототипом пользуются 23 студента, 9 заходят каждую неделю. Демо: https://example.com/demo' },
-  PITCH: { claim: 2, text: 'Записали репетицию питча на 3 минуты: https://example.com/pitch-video' },
+const SAMPLE: Record<Stage, Partial<Record<Rung, string>>> = {
+  IDEA: { 2: 'Поговорили с 7 студентами из общежития, все жалуются на одно и то же. Заметки: https://example.com/interviews' },
+  VALIDATION: {
+    1: 'Думаем, что пользоваться будут первокурсники: им сложнее всего найти свободную аудиторию.',
+    2: 'Опрос в двух потоках: 64 ответа, 41% готовы пользоваться. Результаты: https://example.com/survey',
+  },
+  MVP: {
+    2: 'Работающий прототип для Android, собран за месяц. Демо: https://example.com/prototype',
+    3: 'Прототипом пользуются 23 студента, 9 заходят каждую неделю. Демо: https://example.com/demo',
+  },
+  PITCH: { 2: 'Записали репетицию питча на 3 минуты: https://example.com/pitch-video' },
 }
 
 /** Демо-трек: прошлые этапы пройдены с доказательствами, на текущем часть работы сделана. */
 export function seedTrack(p: Pick<Project, 'stage' | 'updatedAt'>): Pick<Project, 'evidence' | 'mentorConfirmed' | 'pitchBuiltAt'> {
   const cur = stageIndex(p.stage)
-  const evidence: Partial<Record<Stage, Evidence>> = {}
+  const evidence: Partial<Record<Stage, Partial<Record<Rung, Evidence>>>> = {}
   const mentorConfirmed: Partial<Record<Stage, string>> = {}
   const files: AttachedFile[] = []
-  STAGES.forEach((stage, i) => {
-    if (i < cur || (i === cur && (stage === 'MVP' || stage === 'PITCH'))) {
-      const s = SAMPLE[stage]
-      // На текущем MVP прототип уже есть (уровень 2), на текущем питче записана репетиция
-      const claim = i === cur && stage === 'MVP' ? 2 : s.claim
-      evidence[stage] = { claim, text: s.text, files, at: p.updatedAt }
+  const put = (stage: Stage, rungs: Rung[]) => {
+    evidence[stage] = {}
+    for (const r of rungs) {
+      const text = SAMPLE[stage][r]
+      if (text) evidence[stage]![r] = { text, files, at: p.updatedAt }
     }
-    if (i < cur && GATES[stage].by === 'mentor') mentorConfirmed[stage] = p.updatedAt
-  })
-  // На текущей валидации заявлена только гипотеза
-  if (p.stage === 'VALIDATION') {
-    evidence.VALIDATION = { claim: 1, text: 'Думаем, что пользоваться будут первокурсники: им сложнее всего найти свободную аудиторию.', files, at: p.updatedAt }
   }
+  STAGES.forEach((stage, i) => {
+    if (i < cur) {
+      // Пройденный этап: все доказательства, у этапов с ментором есть и его подтверждение
+      put(stage, [1, 2, 3])
+      if (GATES[stage].by === 'mentor') mentorConfirmed[stage] = p.updatedAt
+    } else if (i === cur) {
+      // Текущий: валидация только с гипотезой, MVP с прототипом, питч с записью репетиции
+      if (stage === 'VALIDATION') put(stage, [1])
+      else if (stage === 'MVP' || stage === 'PITCH') put(stage, [2])
+    }
+  })
   return { evidence, mentorConfirmed, pitchBuiltAt: p.stage === 'PITCH' ? p.updatedAt : undefined }
 }

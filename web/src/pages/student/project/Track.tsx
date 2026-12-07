@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { STAGES, stageKey } from '../../../domain/labels'
-import { daysLeft, gateFor, hasAttachment, levelOf, nextStage, stageDeadline } from '../../../domain/track'
+import { daysLeft, evidenceOf, gateFor, hasAttachment, levelOf, nextStage, stageDeadline } from '../../../domain/track'
 import type { EvidenceInput } from '../../../domain/trackFlow'
 import type { Project, Stage } from '../../../domain/types'
 import { useFormatMoment } from '../../../hooks/useFormatDate'
@@ -54,8 +54,8 @@ export function Track({ project, onChange }: { project: Project; onChange: (p: P
 
   const deadline = stageDeadline(project, project.stage)
   const left = daysLeft(deadline, now)
-  const e = project.evidence?.[project.stage]
-  const mvpClaimOk = !!e && e.claim === 3 && hasAttachment(e)
+  const e3 = evidenceOf(project, 'MVP', 3)
+  const mvpClaimOk = !!e3 && hasAttachment(e3)
 
   return (
     <Card padding="lg" className={styles.block}>
