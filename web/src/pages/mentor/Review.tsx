@@ -75,11 +75,25 @@ export default function Review({ projectId }: { projectId: string }) {
         </p>
       </header>
 
+      {/* Ниже 1100px колонка заключения и комментариев идёт после всего проекта: быстрые переходы */}
+      <nav className={styles.jump} aria-label={t('mentor.jump.label')}>
+        {(
+          [
+            ['m-track', 'mentor.jump.track'],
+            ['m-conclusion', 'mentor.jump.conclusion'],
+            ['m-comments', 'mentor.jump.comments'],
+          ] as const
+        ).map(([id, key]) => (
+          <button key={id} type="button" className={styles.jumpBtn} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+            {t(key)}
+          </button>
+        ))}
+      </nav>
       <div className={styles.review}>
         <SurfaceProvider value="section">
         <div className={styles.main}>
           {/* Решение ментора по этапу главнее всего на экране: если оно ждёт, трек идёт первым */}
-          {p.advanceRequestedAt && <TrackReview project={p} onChange={setPatch} />}
+          {p.advanceRequestedAt && <div id="m-track" className={styles.anchor}><TrackReview project={p} onChange={setPatch} /></div>}
           <Card padding="lg" className={project.hero}>
             <div className={project.heroHead}>
               <h2 className={project.h2}>{t('ai.title')}</h2>
@@ -123,7 +137,7 @@ export default function Review({ projectId }: { projectId: string }) {
               <p className={project.muted}>{evals.error ? t('ai.loadError') : t('mentor.review.noAi')}</p>
             )}
           </Card>
-          {!p.advanceRequestedAt && <TrackReview project={p} onChange={setPatch} />}
+          {!p.advanceRequestedAt && <div id="m-track" className={styles.anchor}><TrackReview project={p} onChange={setPatch} /></div>}
           {latest && (
             <Card padding="lg" className={project.block}>
               <h2 className={project.h2}>{t('ai.recommendations')}</h2>
@@ -137,6 +151,7 @@ export default function Review({ projectId }: { projectId: string }) {
 
         <SurfaceProvider value="section">
         <div className={styles.side}>
+          <div id="m-conclusion" className={styles.sideGroup}>
           {review.loading ? (
             <Skeleton height={200} radius={16} />
           ) : review.data ? (
@@ -155,8 +170,11 @@ export default function Review({ projectId }: { projectId: string }) {
               onDone={review.reload}
             />
           )}
-          <CommentsCard comments={comments.data ?? []} users={allUsers} draftKey={projectId} />
-          <CommentForm projectId={projectId} authorId={user?.id ?? ''} onDone={comments.reload} />
+          </div>
+          <div id="m-comments" className={styles.sideGroup}>
+            <CommentsCard comments={comments.data ?? []} users={allUsers} draftKey={projectId} />
+            <CommentForm projectId={projectId} authorId={user?.id ?? ''} onDone={comments.reload} />
+          </div>
         </div>
         </SurfaceProvider>
       </div>

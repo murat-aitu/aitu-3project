@@ -3,7 +3,7 @@ import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import type { TranslationKey } from '../i18n/ru'
 import { Avatar, Logo } from '../ui'
-import { ChartIcon, QueueIcon, ShowcaseIcon, UserIcon } from './icons'
+import { BellIcon, ChartIcon, QueueIcon, ShowcaseIcon, UserIcon } from './icons'
 import styles from './MentorShell.module.css'
 import { sectionTarget, tabClick } from '../router/hash'
 
@@ -12,6 +12,7 @@ type Item = { path: string; label: TranslationKey; icon: ReactNode }
 const ITEMS: Record<'mentor' | 'management', Item[]> = {
   mentor: [
     { path: '/mentor/queue', label: 'nav.queue', icon: <QueueIcon /> },
+    { path: '/mentor/notifications', label: 'nav.notifications', icon: <BellIcon /> },
     { path: '/mentor/profile', label: 'nav.profile', icon: <UserIcon /> },
   ],
   management: [

@@ -7,6 +7,7 @@ import Kit from './pages/Kit'
 import Login from './pages/Login'
 import Analytics from './pages/management/Analytics'
 import Showcase from './pages/management/Showcase'
+import MentorNotifications from './pages/mentor/Notifications'
 import Queue from './pages/mentor/Queue'
 import Review from './pages/mentor/Review'
 import Profile from './pages/Profile'
@@ -60,6 +61,7 @@ function MentorApp({ path }: { path: string }) {
   const review = path.match(/^\/mentor\/review\/([^/]+)$/)
   let page = <Queue />
   if (review) page = <Review projectId={review[1]} />
+  else if (path.startsWith('/mentor/notifications')) page = <MentorNotifications />
   else if (path.startsWith('/mentor/profile')) page = <Profile />
   return <MentorShell path={path}>{page}</MentorShell>
 }

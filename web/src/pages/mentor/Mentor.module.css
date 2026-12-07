@@ -302,3 +302,65 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+
+/* Быстрые переходы по экрану оценки (только там, где колонки стоят друг под другом) */
+.jump {
+  position: sticky;
+  top: 56px;
+  z-index: 4;
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-2) 0;
+  background: var(--color-bg);
+  scrollbar-width: none;
+}
+
+.jump::-webkit-scrollbar {
+  display: none;
+}
+
+.jumpBtn {
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.jumpBtn:hover {
+  border-color: var(--color-primary);
+}
+
+.jumpBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (min-width: 900px) {
+  .jump {
+    top: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .jump {
+    display: none;
+  }
+}
+
+.anchor,
+.sideGroup {
+  scroll-margin-top: 112px;
+}
+
+.sideGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}

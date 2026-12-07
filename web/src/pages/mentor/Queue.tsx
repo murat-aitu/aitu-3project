@@ -11,6 +11,8 @@ import styles from './Mentor.module.css'
 
 type Tab = 'DECIDE' | 'ALL'
 
+const TAB_KEY = 'mentor.queue.tab'
+
 /** Строка реестра очереди: суть слева, балл ИИ крупной тонкой цифрой справа. */
 function Row({ item }: { item: QueueItem }) {
   const { t } = useI18n()
@@ -47,7 +49,12 @@ function Row({ item }: { item: QueueItem }) {
 export default function Queue() {
   const { t } = useI18n()
   const { data, loading, error, reload } = useLoad(mentorQueue, 'queue')
-  const [tab, setTab] = useState<Tab>('DECIDE')
+  // Вкладку помним, пока вкладка браузера открыта: после просмотра проекта очередь не сбрасывается на «Нужно решение»
+  const [tab, setTabState] = useState<Tab>(() => (sessionStorage.getItem(TAB_KEY) === 'ALL' ? 'ALL' : 'DECIDE'))
+  const setTab = (next: Tab) => {
+    sessionStorage.setItem(TAB_KEY, next)
+    setTabState(next)
+  }
   useTransitionReady(!loading)
 
   const items = data ?? []
