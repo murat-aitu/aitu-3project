@@ -31,8 +31,8 @@ import { TrackReview } from './TrackReview'
 const isScore = (v: string) => /^\d{1,3}$/.test(v.trim()) && Number(v) <= 100
 
 type Tab = 'overview' | 'track' | 'criteria' | 'conclusion' | 'comments' | 'description'
-// Справа от 1100px заключение стоит в боковой колонке и своей вкладки не имеет
-const TABS_WIDE: Tab[] = ['overview', 'track', 'criteria', 'comments', 'description']
+// От 1100px заключение и комментарии стоят в боковой колонке справа и своих вкладок не имеют
+const TABS_WIDE: Tab[] = ['overview', 'track', 'criteria', 'description']
 const TABS_NARROW: Tab[] = ['overview', 'track', 'criteria', 'conclusion', 'comments', 'description']
 const TAB_LABEL: Record<Tab, TranslationKey> = {
   overview: 'project.tab.overview',
@@ -94,6 +94,13 @@ export default function Review({ projectId }: { projectId: string }) {
     </>
   ) : (
     <ReviewForm projectId={projectId} mentorId={user?.id ?? ''} aiScore={latest?.totalScore} onDone={review.reload} />
+  )
+
+  const discussion = (
+    <>
+      <CommentsCard comments={comments.data ?? []} users={allUsers} draftKey={projectId} />
+      <CommentForm projectId={projectId} authorId={user?.id ?? ''} onDone={comments.reload} />
+    </>
   )
 
   return (
@@ -193,10 +200,9 @@ export default function Review({ projectId }: { projectId: string }) {
             </section>
           )}
 
-          {nav.has('comments') && (
+          {!sideWide && nav.has('comments') && (
             <section ref={nav.anchor('comments')} className={project.anchor}>
-              <CommentsCard comments={comments.data ?? []} users={allUsers} draftKey={projectId} />
-              <CommentForm projectId={projectId} authorId={user?.id ?? ''} onDone={comments.reload} />
+              {discussion}
             </section>
           )}
 
@@ -210,7 +216,10 @@ export default function Review({ projectId }: { projectId: string }) {
 
         {sideWide && (
           <SurfaceProvider value="section">
-            <div className={styles.side}>{conclusion}</div>
+            <div className={styles.side}>
+              {conclusion}
+              {discussion}
+            </div>
           </SurfaceProvider>
         )}
       </div>
