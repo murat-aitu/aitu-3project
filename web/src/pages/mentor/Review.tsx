@@ -4,19 +4,22 @@ import { directionKey, stageKey } from '../../domain/labels'
 import { READINESS_TOTAL, readinessOf } from '../../domain/track'
 import type { Project } from '../../domain/types'
 import { useFormatDate } from '../../hooks/useFormatDate'
+import { useAnchorTabs } from '../../hooks/useAnchorTabs'
+import { useEvaluations } from '../../hooks/useEvaluations'
 import { useLoad } from '../../hooks/useLoad'
+import { useMedia } from '../../hooks/useMedia'
 import { useI18n } from '../../i18n'
+import type { TranslationKey } from '../../i18n/ru'
 import {
   addComment,
   getExpertReview,
   getProject,
   listComments,
   listDemoUsers,
-  listEvaluations,
   submitExpertReview,
 } from '../../api'
 import { useTransitionReady } from '../../router/viewTransition'
-import { Badge, Button, ButtonLink, Card, ScoreRing, SegmentRing, Skeleton, SurfaceProvider, TextArea, TextInput } from '../../ui'
+import { Badge, Button, ButtonLink, Card, PillTabs, ScoreRing, SegmentRing, Skeleton, SurfaceProvider, TextArea, TextInput, type PillTab } from '../../ui'
 import { CriteriaList } from '../student/project/CriteriaList'
 import { RecList } from '../student/project/Hero'
 import { CommentsCard, ExpertReviewCard } from '../student/project/Discussion'
@@ -27,20 +30,37 @@ import { TrackReview } from './TrackReview'
 
 const isScore = (v: string) => /^\d{1,3}$/.test(v.trim()) && Number(v) <= 100
 
-/** Экран оценки: проект, ИИ-оценка (только чтение), заключение ментора и комментарии. */
+type Tab = 'overview' | 'track' | 'criteria' | 'conclusion' | 'comments' | 'description'
+// Справа от 1100px заключение стоит в боковой колонке и своей вкладки не имеет
+const TABS_WIDE: Tab[] = ['overview', 'track', 'criteria', 'comments', 'description']
+const TABS_NARROW: Tab[] = ['overview', 'track', 'criteria', 'conclusion', 'comments', 'description']
+const TAB_LABEL: Record<Tab, TranslationKey> = {
+  overview: 'project.tab.overview',
+  track: 'project.tab.track',
+  criteria: 'project.tab.expertise',
+  conclusion: 'mentor.jump.conclusion',
+  comments: 'project.tab.comments',
+  description: 'project.tab.description',
+}
+
+/** Экран оценки: проект, ИИ-оценка (только чтение), заключение ментора и комментарии. Разделы как у студента: липкие вкладки-якоря. */
 export default function Review({ projectId }: { projectId: string }) {
   const { t } = useI18n()
   const { user } = useAuth()
   const date = useFormatDate()
-  const proj = useLoad(() => getProject(projectId), projectId)
+  const sideWide = useMedia('(min-width: 1100px)')
+  const desktop = useMedia('(min-width: 900px)')
+  const proj = useLoad(() => getProject(projectId), projectId, `project:${projectId}`)
   // Решения по треку возвращают свежий проект: подменяем им загруженный, не перезагружая экран
   const [patch, setPatch] = useState<Project | null>(null)
-  const evals = useLoad(() => listEvaluations(projectId), projectId)
+  const ev = useEvaluations(projectId)
   const review = useLoad(() => getExpertReview(projectId), projectId)
   const comments = useLoad(() => listComments(projectId), projectId)
   const users = useLoad(() => listDemoUsers(), 'users')
+  const tabsList = sideWide ? TABS_WIDE : TABS_NARROW
+  const nav = useAnchorTabs(tabsList, !proj.loading, desktop ? 96 : 140)
   // Переход из очереди ждёт проект и оценки, чтобы название успело перетечь
-  useTransitionReady(!proj.loading && !evals.loading)
+  useTransitionReady(!proj.loading && !ev.loading)
 
   if (proj.loading) {
     return (
@@ -60,123 +80,139 @@ export default function Review({ projectId }: { projectId: string }) {
     )
   }
 
-  const latest = [...(evals.data ?? [])].reverse().find((e) => e.status === 'DONE') ?? null
+  const latest = ev.latestDone
   const allUsers = users.data ?? []
   const ready = readinessOf(p)
+  const tabs: PillTab<Tab>[] = tabsList.map((value) => ({ value, label: t(TAB_LABEL[value]) }))
+
+  const conclusion = review.loading ? (
+    <Skeleton height={200} radius={16} />
+  ) : review.data ? (
+    <>
+      <p className={styles.success} role="status">{t('mentor.review.done')}</p>
+      <ExpertReviewCard review={review.data} mentor={allUsers.find((u) => u.id === review.data?.mentorId)} />
+    </>
+  ) : (
+    <ReviewForm projectId={projectId} mentorId={user?.id ?? ''} aiScore={latest?.totalScore} onDone={review.reload} />
+  )
 
   return (
     <div className={project.page}>
       <a href="#/mentor/queue" className={project.back}>{t('mentor.review.back')}</a>
       <header className={project.header}>
-        <h1 className={project.title} style={{ viewTransitionName: `title-${p.id}` }}>{p.title}</h1>
+        <h1 className={project.title} style={desktop ? { viewTransitionName: `title-${p.id}` } : undefined}>{p.title}</h1>
         <p className={project.meta}>
           {t(directionKey(p.direction))}, {t(stageKey(p.stage))}, {t('projects.version', { n: p.version })},{' '}
           {t('projects.updated', { date: date(p.updatedAt) })}
         </p>
       </header>
 
-      {/* Ниже 1100px колонка заключения и комментариев идёт после всего проекта: быстрые переходы */}
-      <nav className={styles.jump} aria-label={t('mentor.jump.label')}>
-        {(
-          [
-            ['m-track', 'mentor.jump.track'],
-            ['m-conclusion', 'mentor.jump.conclusion'],
-            ['m-comments', 'mentor.jump.comments'],
-          ] as const
-        ).map(([id, key]) => (
-          <button key={id} type="button" className={styles.jumpBtn} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-            {t(key)}
-          </button>
-        ))}
-      </nav>
+      <div className={styles.tabs} ref={nav.strip}>
+        <PillTabs tabs={tabs} value={nav.tab} onChange={nav.goTo} aria-label={t('mentor.jump.label')} />
+      </div>
+
       <div className={styles.review}>
         <SurfaceProvider value="section">
         <div className={styles.main}>
-          {/* Решение ментора по этапу главнее всего на экране: если оно ждёт, трек идёт первым */}
-          {p.advanceRequestedAt && <div id="m-track" className={styles.anchor}><TrackReview project={p} onChange={setPatch} /></div>}
-          <Card padding="lg" className={project.hero}>
-            <div className={project.heroHead}>
-              <h2 className={project.h2}>{t('ai.title')}</h2>
-              <Badge tone="neutral">{t('ai.auto')}</Badge>
-            </div>
-            {evals.loading ? (
-              <Skeleton height={120} radius={16} />
-            ) : latest ? (
-              <div className={project.result}>
-                <div className={project.rings}>
-                  <div className={project.ringItem}>
-                    <ScoreRing score={latest.totalScore ?? 0} size={144} label={t('stat.aiScore')} />
-                    <p className={project.ringLabel}>{t('ai.ringLabel')}</p>
-                  </div>
-                  <div className={project.ringItem}>
-                    <SegmentRing
-                      value={ready}
-                      total={READINESS_TOTAL}
-                      size={144}
-                      label={t('ready.aria', { n: ready, total: READINESS_TOTAL })}
-                    />
-                    <p className={project.ringLabel}>{t('ready.title')}</p>
-                  </div>
-                </div>
-                <div className={project.resultInfo}>
-                  <p className={project.resultLabel}>{t('stat.aiScore')}</p>
-                  <p className={project.caption}>
-                    {t('ai.forVersion', { n: latest.projectVersion, date: date(latest.createdAt) })}
-                  </p>
-                  {latest.modelVersion && (
-                    <p className={project.caption}>
-                      {t('ai.audit', { model: latest.modelVersion, prompt: latest.promptVersion ?? '—' })}
-                    </p>
-                  )}
-                  {latest.projectVersion !== p.version && (
-                    <p className={project.noticeWarn}>{t('ai.stale', { n: p.version })}</p>
-                  )}
-                </div>
+          <section ref={nav.anchor('overview')} className={project.anchor}>
+            {/* Ждёт решения: коротко и сразу к нему, ИИ-оценка остаётся первой, как у студента */}
+            {p.advanceRequestedAt && (
+              <div className={styles.decideBar} role="status">
+                <span>{t('mentor.decide.banner', { stage: t(stageKey(p.stage)) })}</span>
+                <button type="button" className={styles.decideGo} onClick={() => nav.goTo('track')}>
+                  {t('mentor.decide.go')}
+                </button>
               </div>
-            ) : (
-              <p className={project.muted}>{evals.error ? t('ai.loadError') : t('mentor.review.noAi')}</p>
             )}
-          </Card>
-          {!p.advanceRequestedAt && <div id="m-track" className={styles.anchor}><TrackReview project={p} onChange={setPatch} /></div>}
-          {latest && (
-            <Card padding="lg" className={project.block}>
-              <h2 className={project.h2}>{t('ai.recommendations')}</h2>
-              <RecList evaluation={latest} />
+            <Card padding="lg" className={project.hero}>
+              <div className={project.heroHead}>
+                <h2 className={project.h2}>{t('ai.title')}</h2>
+                <Badge tone="neutral">{t('ai.auto')}</Badge>
+              </div>
+              {ev.loading ? (
+                <Skeleton height={120} radius={16} />
+              ) : latest ? (
+                <div className={project.result}>
+                  <div className={project.rings}>
+                    <div className={project.ringItem}>
+                      <ScoreRing score={latest.totalScore ?? 0} size={144} label={t('stat.aiScore')} />
+                      <p className={project.ringLabel}>{t('ai.ringLabel')}</p>
+                    </div>
+                    <div className={project.ringItem}>
+                      <SegmentRing
+                        value={ready}
+                        total={READINESS_TOTAL}
+                        size={144}
+                        label={t('ready.aria', { n: ready, total: READINESS_TOTAL })}
+                      />
+                      <p className={project.ringLabel}>{t('ready.title')}</p>
+                    </div>
+                  </div>
+                  <div className={project.resultInfo}>
+                    <p className={project.resultLabel}>{t('stat.aiScore')}</p>
+                    <p className={project.caption}>
+                      {t('ai.forVersion', { n: latest.projectVersion, date: date(latest.createdAt) })}
+                    </p>
+                    {latest.modelVersion && (
+                      <p className={project.caption}>
+                        {t('ai.audit', { model: latest.modelVersion, prompt: latest.promptVersion ?? '—' })}
+                      </p>
+                    )}
+                    {latest.projectVersion !== p.version && (
+                      <p className={project.noticeWarn}>{t('ai.stale', { n: p.version })}</p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <p className={project.muted}>{ev.loadError ? t('ai.loadError') : t('mentor.review.noAi')}</p>
+              )}
             </Card>
+          </section>
+
+          {nav.has('track') && (
+            <section ref={nav.anchor('track')} className={project.anchor}>
+              <TrackReview project={p} onChange={setPatch} />
+            </section>
           )}
-          {latest && <CriteriaList evaluation={latest} />}
-          <ProjectInfo project={p} readOnly />
+
+          {nav.has('criteria') && (
+            <section ref={nav.anchor('criteria')} className={project.anchor}>
+              {latest && (
+                <Card padding="lg" className={project.block}>
+                  <h2 className={project.h2}>{t('ai.recommendations')}</h2>
+                  <RecList evaluation={latest} />
+                </Card>
+              )}
+              {latest && <CriteriaList evaluation={latest} />}
+            </section>
+          )}
+
+          {!sideWide && nav.has('conclusion') && (
+            <section ref={nav.anchor('conclusion')} className={project.anchor}>
+              {conclusion}
+            </section>
+          )}
+
+          {nav.has('comments') && (
+            <section ref={nav.anchor('comments')} className={project.anchor}>
+              <CommentsCard comments={comments.data ?? []} users={allUsers} draftKey={projectId} />
+              <CommentForm projectId={projectId} authorId={user?.id ?? ''} onDone={comments.reload} />
+            </section>
+          )}
+
+          {nav.has('description') && (
+            <section ref={nav.anchor('description')} className={project.anchor}>
+              <ProjectInfo project={p} readOnly />
+            </section>
+          )}
         </div>
         </SurfaceProvider>
 
-        <SurfaceProvider value="section">
-        <div className={styles.side}>
-          <div id="m-conclusion" className={styles.sideGroup}>
-          {review.loading ? (
-            <Skeleton height={200} radius={16} />
-          ) : review.data ? (
-            <>
-              <p className={styles.success} role="status">{t('mentor.review.done')}</p>
-              <ExpertReviewCard
-                review={review.data}
-                mentor={allUsers.find((u) => u.id === review.data?.mentorId)}
-              />
-            </>
-          ) : (
-            <ReviewForm
-              projectId={projectId}
-              mentorId={user?.id ?? ''}
-              aiScore={latest?.totalScore}
-              onDone={review.reload}
-            />
-          )}
-          </div>
-          <div id="m-comments" className={styles.sideGroup}>
-            <CommentsCard comments={comments.data ?? []} users={allUsers} draftKey={projectId} />
-            <CommentForm projectId={projectId} authorId={user?.id ?? ''} onDone={comments.reload} />
-          </div>
-        </div>
-        </SurfaceProvider>
+        {sideWide && (
+          <SurfaceProvider value="section">
+            <div className={styles.side}>{conclusion}</div>
+          </SurfaceProvider>
+        )}
       </div>
     </div>
   )

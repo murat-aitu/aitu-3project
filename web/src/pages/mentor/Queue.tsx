@@ -4,7 +4,10 @@ import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
 import { ChevronRightIcon } from '../../layout/icons'
-import { mentorQueue, type QueueItem } from '../../api'
+import { listEvaluations, mentorQueue, type QueueItem } from '../../api'
+import { cacheSet } from '../../hooks/cache'
+import { evaluationsCacheKey, sortEvaluations } from '../../hooks/useEvaluations'
+import { useMedia } from '../../hooks/useMedia'
 import { useTransitionReady } from '../../router/viewTransition'
 import { AvatarStack, Badge, Button, PillTabs, Skeleton, type PillTab } from '../../ui'
 import styles from './Mentor.module.css'
@@ -18,11 +21,12 @@ function Row({ item }: { item: QueueItem }) {
   const { t } = useI18n()
   const date = useFormatDate()
   const { project: p, review } = item
+  const wide = useMedia('(min-width: 900px)')
   return (
     <li className={styles.row}>
       <a className={styles.rowLink} href={`#/mentor/review/${p.id}`}>
         <span className={styles.rowMain}>
-          <span className={styles.rowTitle} style={{ viewTransitionName: `title-${p.id}` }}>{p.title}</span>
+          <span className={styles.rowTitle} style={wide ? { viewTransitionName: `title-${p.id}` } : undefined}>{p.title}</span>
           <span className={styles.rowMeta}>
             {t(directionKey(p.direction))}, {t(stageKey(p.stage))}, {t('projects.version', { n: p.version })},{' '}
             {t('projects.updated', { date: date(p.updatedAt) })}
@@ -45,10 +49,22 @@ function Row({ item }: { item: QueueItem }) {
   )
 }
 
+/** Пока ментор смотрит очередь, подгружаем проекты и оценки: экран оценки откроется сразу с данными. */
+function prefetch(list: QueueItem[]): QueueItem[] {
+  for (const { project: p } of list) {
+    cacheSet(`project:${p.id}`, p)
+    listEvaluations(p.id).then(
+      (ev) => cacheSet(evaluationsCacheKey(p.id), sortEvaluations(ev)),
+      () => {},
+    )
+  }
+  return list
+}
+
 /** Очередь ментора: сначала проекты, которые ждут его решения по этапу (с причиной в строке), затем все. */
 export default function Queue() {
   const { t } = useI18n()
-  const { data, loading, error, reload } = useLoad(mentorQueue, 'queue')
+  const { data, loading, error, reload } = useLoad(() => mentorQueue().then(prefetch), 'queue', 'queue')
   // Вкладку помним, пока вкладка браузера открыта: после просмотра проекта очередь не сбрасывается на «Нужно решение»
   const [tab, setTabState] = useState<Tab>(() => (sessionStorage.getItem(TAB_KEY) === 'ALL' ? 'ALL' : 'DECIDE'))
   const setTab = (next: Tab) => {
