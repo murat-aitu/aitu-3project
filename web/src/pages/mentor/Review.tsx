@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../../auth'
 import { directionKey, stageKey } from '../../domain/labels'
+import { READINESS_TOTAL, readinessOf } from '../../domain/track'
 import type { Project } from '../../domain/types'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
@@ -15,7 +16,7 @@ import {
   submitExpertReview,
 } from '../../api'
 import { useTransitionReady } from '../../router/viewTransition'
-import { Badge, Button, ButtonLink, Card, ScoreRing, Skeleton, SurfaceProvider, TextArea, TextInput } from '../../ui'
+import { Badge, Button, ButtonLink, Card, ScoreRing, SegmentRing, Skeleton, SurfaceProvider, TextArea, TextInput } from '../../ui'
 import { CriteriaList } from '../student/project/CriteriaList'
 import { RecList } from '../student/project/Hero'
 import { CommentsCard, ExpertReviewCard } from '../student/project/Discussion'
@@ -61,6 +62,7 @@ export default function Review({ projectId }: { projectId: string }) {
 
   const latest = [...(evals.data ?? [])].reverse().find((e) => e.status === 'DONE') ?? null
   const allUsers = users.data ?? []
+  const ready = readinessOf(p)
 
   return (
     <div className={project.page}>
@@ -87,7 +89,21 @@ export default function Review({ projectId }: { projectId: string }) {
               <Skeleton height={120} radius={16} />
             ) : latest ? (
               <div className={project.result}>
-                <ScoreRing score={latest.totalScore ?? 0} label={t('stat.aiScore')} />
+                <div className={project.rings}>
+                  <div className={project.ringItem}>
+                    <ScoreRing score={latest.totalScore ?? 0} size={144} label={t('stat.aiScore')} />
+                    <p className={project.ringLabel}>{t('ai.ringLabel')}</p>
+                  </div>
+                  <div className={project.ringItem}>
+                    <SegmentRing
+                      value={ready}
+                      total={READINESS_TOTAL}
+                      size={144}
+                      label={t('ready.aria', { n: ready, total: READINESS_TOTAL })}
+                    />
+                    <p className={project.ringLabel}>{t('ready.title')}</p>
+                  </div>
+                </div>
                 <div className={project.resultInfo}>
                   <p className={project.resultLabel}>{t('stat.aiScore')}</p>
                   <p className={project.caption}>
