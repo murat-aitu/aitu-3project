@@ -355,6 +355,14 @@
   background: var(--color-bg);
 }
 
+/* Телефон: кнопки сразу под шапкой, в левом углу, без пустой полосы от отступа main */
+@media (max-width: 767px) {
+  .toolbar {
+    margin-top: calc(-1 * var(--space-6));
+    padding-top: var(--space-2);
+  }
+}
+
 @media (min-width: 768px) {
   .toolbar {
     top: 0;
