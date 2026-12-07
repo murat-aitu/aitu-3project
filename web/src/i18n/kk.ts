@@ -53,6 +53,10 @@ export const kk: Record<TranslationKey, string> = {
   'tabs.done': 'Аяқталған',
 
   'stat.aiScore': 'ЖИ-дің қорытынды балы',
+  'ready.title': 'Дайындық',
+  'ready.aria': 'Жобаның дайындығы: {total} сатының {n}-і',
+  'ready.steps': '{total} саты ішінен {n}',
+  'ai.ringLabel': 'Идея сараптамасы',
   'stat.version': 'Жоба нұсқасы',
   'stat.feasibility': 'Іске асырылуы',
   'stat.vsPrev': 'алдыңғы бағамен салыстырғанда',

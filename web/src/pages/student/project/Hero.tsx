@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { useMedia } from '../../../hooks/useMedia'
 import { stageKey, STAGES } from '../../../domain/labels'
 import { IDEA_MIN_SCORE } from '../../../domain/thresholds'
+import { READINESS_TOTAL, readinessOf } from '../../../domain/track'
 import type { Evaluation, Project } from '../../../domain/types'
 import type { Evaluations } from '../../../hooks/useEvaluations'
 import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
 import type { TranslationKey } from '../../../i18n/ru'
-import { Badge, Button, Card, ScoreRing, Skeleton } from '../../../ui'
+import { Badge, Button, Card, ScoreRing, SegmentRing, Skeleton } from '../../../ui'
 import { badgeToneFor, scoreTone } from '../../../ui/scoreTone'
 import styles from './project.module.css'
 
@@ -77,6 +78,7 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
   const stale = latestDone !== null && latestDone.projectVersion !== project.version
   const tone = scoreTone(score)
 
+  const ready = readinessOf(project)
   const nextStage = STAGES[STAGES.indexOf(project.stage) + 1]
   // Балл идеи нужен только чтобы уйти с «Идеи»; дальше трек ведёт готовность
   const threshold = project.stage === 'IDEA' ? IDEA_MIN_SCORE : undefined
@@ -112,12 +114,15 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
       {latestDone ? (
         <div className={styles.heroBody}>
           <div className={wide ? styles.ringCol : `${styles.ringCol} ${styles.ringColNarrow}`}>
-            {wide && (
-              /* общий элемент с баллом строки «Мои проекты»: перетекает при переходе */
-              <div style={{ viewTransitionName: `score-${project.id}` }}>
-                <ScoreRing score={score} label={t('stat.aiScore')} />
-              </div>
-            )}
+            <div className={wide ? styles.rings : undefined}>
+              <div className={styles.ringItem}>
+                {wide && (
+                  /* общий элемент с баллом строки «Мои проекты»: перетекает при переходе */
+                  <div style={{ viewTransitionName: `score-${project.id}` }}>
+                    <ScoreRing score={score} size={wide ? 144 : undefined} label={t('stat.aiScore')} />
+                  </div>
+                )}
+                {wide && <p className={styles.ringLabel}>{t('ai.ringLabel')}</p>}
             <div className={styles.ringMeta}>
               {!wide ? null : delta === null ? (
                 <Badge tone="info">{t('ai.first')}</Badge>
@@ -129,6 +134,20 @@ export function Hero({ project, ev }: { project: Project; ev: Evaluations }) {
                 </Badge>
               )}
               <p className={styles.caption}>{date(latestDone.createdAt)}</p>
+            </div>
+              </div>
+              {wide && (
+                <div className={styles.ringItem}>
+                  <SegmentRing
+                    value={ready}
+                    total={READINESS_TOTAL}
+                    size={144}
+                    label={t('ready.aria', { n: ready, total: READINESS_TOTAL })}
+                  />
+                  <p className={styles.ringLabel}>{t('ready.title')}</p>
+                  <p className={styles.caption}>{t(stageKey(project.stage))}</p>
+                </div>
+              )}
             </div>
 
             {threshold !== undefined && nextStage ? (

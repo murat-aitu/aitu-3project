@@ -309,8 +309,26 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  max-width: 240px;
+  max-width: 340px;
   margin: 0 auto;
+}
+
+.rings {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.ringItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.ringLabel {
+  font-weight: 600;
+  font-size: var(--text-sm);
 }
 
 .ringColNarrow {
@@ -1536,6 +1554,33 @@ li:first-child > .historyRow {
   gap: var(--space-1);
   margin-left: auto;
   text-align: right;
+}
+
+.summaryReady {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.summaryReadyText {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.summaryCells {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+}
+
+.summaryCells i {
+  height: 6px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.summaryCells i.cellOn {
+  background: var(--color-primary);
 }
 
 .summaryTrack {

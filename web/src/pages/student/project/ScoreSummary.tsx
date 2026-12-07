@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { useCountUp } from '../../../hooks/useCountUp'
 import type { Evaluations } from '../../../hooks/useEvaluations'
 import { useI18n } from '../../../i18n'
+import { READINESS_TOTAL, readinessOf } from '../../../domain/track'
+import type { Project } from '../../../domain/types'
 import { Badge } from '../../../ui'
 import { badgeToneFor, scoreTone } from '../../../ui/scoreTone'
 import styles from './project.module.css'
 
 /** Балл под названием проекта на телефоне: кольцо ниже сгиба, а это главное число экрана. */
-export function ScoreSummary({ ev }: { ev: Evaluations }) {
+export function ScoreSummary({ ev, project }: { ev: Evaluations; project: Project }) {
   const { t } = useI18n()
   const latest = ev.latestDone
   const score = latest?.totalScore ?? 0
@@ -19,6 +21,7 @@ export function ScoreSummary({ ev }: { ev: Evaluations }) {
     return () => cancelAnimationFrame(id)
   }, [])
   if (!latest) return null
+  const ready = readinessOf(project)
   const done = ev.items.filter((e) => e.status === 'DONE')
   const prev = done.length >= 2 ? done[done.length - 2] : null
   const delta = prev ? score - (prev.totalScore ?? 0) : null
@@ -44,6 +47,17 @@ export function ScoreSummary({ ev }: { ev: Evaluations }) {
       </div>
       <div className={styles.summaryTrack} aria-hidden="true">
         <i className={`${styles.summaryFill} ${styles[`summary_${tone}`]}`} style={filled ? { transform: `scaleX(${score / 100})` } : undefined} />
+      </div>
+      {/* Готовность: двенадцать делений, по три на этап */}
+      <div className={styles.summaryReady} role="img" aria-label={t('ready.aria', { n: ready, total: READINESS_TOTAL })}>
+        <span className={styles.summaryReadyText}>
+          {t('ready.title')}: {t('ready.steps', { n: ready, total: READINESS_TOTAL })}
+        </span>
+        <span className={styles.summaryCells} aria-hidden="true">
+          {Array.from({ length: READINESS_TOTAL }, (_, i) => (
+            <i key={i} className={i < ready ? styles.cellOn : undefined} />
+          ))}
+        </span>
       </div>
     </div>
   )

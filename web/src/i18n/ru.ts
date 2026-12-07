@@ -51,6 +51,10 @@ export const ru = {
   'tabs.done': 'Завершены',
 
   'stat.aiScore': 'Итоговый балл ИИ',
+  'ready.title': 'Готовность',
+  'ready.aria': 'Готовность проекта: {n} из {total} ступеней',
+  'ready.steps': '{n} из {total} ступеней',
+  'ai.ringLabel': 'Экспертиза идеи',
   'stat.version': 'Версия проекта',
   'stat.feasibility': 'Реализуемость',
   'stat.vsPrev': 'к прошлой оценке',

@@ -173,7 +173,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
         </p>
       </header>
 
-      {!desktop && <ScoreSummary ev={ev} />}
+      {!desktop && <ScoreSummary ev={ev} project={p} />}
       {!desktop && <ActionsTop project={p} ev={ev} />}
 
       {/* На телефоне шкала этапов стоит в разделе «Трек», чтобы вкладки были на первом экране */}

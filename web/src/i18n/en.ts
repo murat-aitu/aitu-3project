@@ -52,6 +52,10 @@ export const en: Record<TranslationKey, string> = {
   'tabs.done': 'Completed',
 
   'stat.aiScore': 'AI overall score',
+  'ready.title': 'Readiness',
+  'ready.aria': 'Project readiness: {n} of {total} rungs',
+  'ready.steps': '{n} of {total} rungs',
+  'ai.ringLabel': 'Idea review',
   'stat.version': 'Project version',
   'stat.feasibility': 'Feasibility',
   'stat.vsPrev': 'vs previous review',

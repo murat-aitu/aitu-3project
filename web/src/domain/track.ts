@@ -179,3 +179,12 @@ export function seedTrack(p: Pick<Project, 'stage' | 'updatedAt'>): Pick<Project
   })
   return { evidence, mentorConfirmed, pitchBuiltAt: p.stage === 'PITCH' ? p.updatedAt : undefined }
 }
+
+/** Всего ступеней в треке: четыре этапа по три. */
+export const READINESS_TOTAL = STAGES.length * 3
+
+/** Готовность проекта: сумма уровней по пройденным и текущему этапам (доказательства «заранее» не считаются). */
+export function readinessOf(p: Project): number {
+  const upTo = p.trackCompletedAt ? STAGES.length : stageIndex(p.stage) + 1
+  return STAGES.slice(0, upTo).reduce((sum, s) => sum + levelOf(p, s), 0)
+}
