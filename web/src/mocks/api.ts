@@ -1,7 +1,7 @@
 // Мок-API. Повторяет форму будущего REST API (/api/v1), чтобы позже заменить
 // этот файл реальными запросами без правки экранов.
 // Данные живут в памяти и сбрасываются при перезагрузке страницы.
-import { buildAnalytics, type Analytics, type Period } from '../domain/analytics'
+import { buildAnalytics, finalScoreOf, type Analytics, type Period } from '../domain/analytics'
 import { demoCohort } from './cohort'
 import type {
   AppNotification,
@@ -436,11 +436,12 @@ export async function showcase(filter: {
 }): Promise<Project[]> {
   await delay()
   return projects
+    .map((p) => ({ ...p, expertScore: reviews.find((r) => r.projectId === p.id)?.finalScore ?? null }))
     .filter(
     (p) =>
       (!filter.direction || p.direction === filter.direction) &&
       (!filter.stage || p.stage === filter.stage) &&
-      (filter.minScore === undefined || (p.latestScore ?? 0) >= filter.minScore),
+      (filter.minScore === undefined || (finalScoreOf(p) ?? 0) >= filter.minScore),
     )
     .map((p) => ({ ...p }))
 }

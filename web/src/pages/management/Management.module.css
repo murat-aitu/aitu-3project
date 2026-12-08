@@ -321,3 +321,76 @@
   padding: var(--space-3) 0;
   border-top: 1px solid var(--color-border);
 }
+
+/* ---------- витрина: строка открывает проект ---------- */
+.entry {
+  position: relative;
+}
+
+.entryLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Ссылка растянута на всю строку, чтобы открывалась по клику в любом месте */
+.entryLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.entryLink:focus-visible {
+  outline: none;
+}
+
+.entryLink:focus-visible::after {
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-md);
+}
+
+.entry:hover .entryTitle {
+  color: var(--color-primary);
+}
+
+.entryScore small {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* ---------- экран проекта руководства ---------- */
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 880px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-spring), background var(--duration-fast), border-color var(--duration-fast);
+}
+
+.chip:active {
+  transform: scale(var(--press-scale));
+}
+
+.chipOn {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 500;
+}
