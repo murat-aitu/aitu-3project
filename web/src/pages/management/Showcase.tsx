@@ -1,22 +1,32 @@
 import { useState } from 'react'
 import { finalScoreOf } from '../../domain/analytics'
 import { DIRECTIONS, directionKey, programKey, STAGES, stageKey } from '../../domain/labels'
+import { SHOWCASE_REASONS, showcaseReason, type ShowcaseReason } from '../../domain/showcase'
+import { STRONG_IDEA_SCORE } from '../../domain/thresholds'
+import type { TranslationKey } from '../../i18n/ru'
 import type { Direction, Stage } from '../../domain/types'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n'
 import { showcase } from '../../api'
-import { Badge, Button, DirectionTile, PillTabs, Select, Skeleton, type PillTab } from '../../ui'
+import { Badge, type BadgeTone, Button, DirectionTile, PillTabs, Select, Skeleton, type PillTab } from '../../ui'
 import { scoreTone } from '../../ui/scoreTone'
 import styles from './Management.module.css'
 
 type StageFilter = 'ALL' | Stage
+type ReasonFilter = 'ALL' | ShowcaseReason
 
-/** Витрина проектов для руководства: фильтры по направлению, этапу, баллу и отбор в программы. */
+const REASON_TONE: Record<ShowcaseReason, BadgeTone> = { DONE: 'success', CONFIRMED: 'info', STRONG: 'neutral' }
+
+/**
+ * Витрина для руководства: только проекты, готовые к отбору (прошли трек, MVP подтверждён ментором,
+ * сильная идея по ИИ). Фильтры по причине, направлению, этапу и баллу; строка открывает проект.
+ */
 export default function Showcase() {
   const { t } = useI18n()
   const [direction, setDirection] = useState<'' | Direction>('')
   const [stage, setStage] = useState<StageFilter>('ALL')
   const [minScore, setMinScore] = useState('0')
+  const [reason, setReason] = useState<ReasonFilter>('ALL')
 
   const key = `${direction}|${stage}|${minScore}`
   const { data, loading, error, reload } = useLoad(
@@ -29,15 +39,23 @@ export default function Showcase() {
     key,
   )
 
-  const list = data ?? []
-  const tabs: PillTab<StageFilter>[] = [
-    { value: 'ALL', label: t('projects.all') },
-    ...STAGES.map((s) => ({ value: s as StageFilter, label: t(stageKey(s)) })),
+  // Правило витрины пока применяется на клиенте; на бэкенде это фильтр GET /showcase
+  const eligible = (data ?? []).map((p) => ({ p, why: showcaseReason(p) })).filter((x): x is { p: typeof x.p; why: ShowcaseReason } => x.why !== null)
+    .sort((x, y) => SHOWCASE_REASONS.indexOf(x.why) - SHOWCASE_REASONS.indexOf(y.why))
+  const list = reason === 'ALL' ? eligible : eligible.filter((x) => x.why === reason)
+  const tabs: PillTab<ReasonFilter>[] = [
+    { value: 'ALL', label: t('projects.all'), count: eligible.length },
+    ...SHOWCASE_REASONS.map((r) => ({ value: r as ReasonFilter, label: t(`sc.reason.${r}` as TranslationKey), count: eligible.filter((x) => x.why === r).length })),
   ]
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>{t('showcase.title')}</h1>
+      <header className={styles.assignHead}>
+        <h1 className={styles.title}>{t('showcase.title')}</h1>
+        <p className={styles.muted}>{t('sc.lead', { n: STRONG_IDEA_SCORE })}</p>
+      </header>
+
+      <PillTabs tabs={tabs} value={reason} onChange={setReason} aria-label={t('sc.reasonLabel')} />
 
       <div className={styles.filters} role="group" aria-label={t('showcase.filters')}>
         <Select
@@ -53,10 +71,10 @@ export default function Showcase() {
           <option value="50">{t('showcase.score50')}</option>
           <option value="75">{t('showcase.score75')}</option>
         </Select>
-        <div className={styles.stageFilter}>
-          <span className={styles.filterLabel}>{t('showcase.stage')}</span>
-          <PillTabs quiet tabs={tabs} value={stage} onChange={setStage} aria-label={t('showcase.stage')} />
-        </div>
+        <Select label={t('showcase.stage')} value={stage} onChange={(e) => setStage(e.target.value as StageFilter)}>
+          <option value="ALL">{t('sc.stageAll')}</option>
+          {STAGES.map((st) => <option key={st} value={st}>{t(stageKey(st))}</option>)}
+        </Select>
       </div>
 
       {loading ? (
@@ -74,7 +92,7 @@ export default function Showcase() {
         <>
           <p className={styles.muted} aria-live="polite">{t('showcase.found', { n: list.length })}</p>
           <ul className={styles.registry}>
-            {list.map((p) => (
+            {list.map(({ p, why }) => (
               <li key={p.id} className={styles.entry}>
                 <DirectionTile direction={p.direction} size={40} />
                 <div className={styles.entryMain}>
@@ -85,9 +103,9 @@ export default function Showcase() {
                     {t(directionKey(p.direction))}, {t(stageKey(p.stage))}{p.school ? `, ${p.school}` : ''}
                   </p>
                   <p className={styles.problem}>{p.problem}</p>
-                  {(p.trackCompletedAt || (p.selectedPrograms ?? []).length > 0) && (
+                  {(
                     <div className={styles.badges}>
-                      {p.trackCompletedAt && <Badge tone="info">{t('showcase.ready')}</Badge>}
+                      <Badge tone={REASON_TONE[why]}>{t(`sc.badge.${why}` as TranslationKey)}</Badge>
                       {(p.selectedPrograms ?? []).map((pr) => (
                         <Badge key={pr} tone="success">{t(programKey(pr))}</Badge>
                       ))}

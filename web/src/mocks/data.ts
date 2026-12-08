@@ -169,6 +169,46 @@ const extraProjects: Project[] = seeds.map(([id, title, direction, stage, histor
 extraProjects.find((p) => p.id === 'p-11')!.selectedPrograms = ['AI_SANA', 'CONTEST']
 projects.push(...extraProjects)
 
+
+// Заглушки витрины: проекты других студентов, которые проходят в витрину по её правилу
+// (сильная идея ИИ 90+, MVP подтверждён ментором, трек пройден). У демо-студента их нет.
+type Stub = [id: string, title: string, direction: Project['direction'], stage: Project['stage'], history: number[], owner: string, school: string, mentor: string | null, team: string[], problem: string, solution: string, updated: string]
+const stubs: Stub[] = [
+  ['p-12', 'MediScan: распознавание рецептов врача по фото', 'HEALTH', 'IDEA', [84, 92], 'u-student-3', 'School of Artificial Intelligence and Data Science', 'u-mentor-2', ['Мадина Ержанова', 'Нурсултан Ахметов'], 'Пациенты и фармацевты не могут прочитать рукописные рецепты, из-за этого ошибаются с дозировкой.', 'Модель распознаёт рецепт по фото и показывает препарат, дозу и предупреждения о совместимости.', '2026-12-06T10:00:00Z'],
+  ['p-13', 'AgroDrone: мониторинг полей дронами для фермеров', 'ECOLOGY', 'VALIDATION', [88, 93], 'u-student-3', 'School of Intelligent Systems', 'u-mentor-2', ['Мадина Ержанова', 'Ерасыл Жунусов', 'Анель Турсынова'], 'Малые фермеры замечают болезни посевов слишком поздно и теряют до трети урожая.', 'Дрон снимает поле, модель находит очаги болезней и строит карту обработки.', '2026-12-05T14:00:00Z'],
+  ['p-14', 'SafeLogin: защита студенческих аккаунтов от фишинга', 'AI', 'IDEA', [91], 'u-student-2', 'School of Cybersecurity', null, ['Данияр Сейтказин'], 'Студенты теряют доступ к почте и LMS из-за фишинговых писем от имени университета.', 'Расширение браузера проверяет ссылки и письма и предупреждает до ввода пароля.', '2026-12-07T09:00:00Z'],
+  ['p-15', 'QazTour: аудиогид по Астане на трёх языках', 'EDUCATION', 'PITCH', [63, 74, 81], 'u-student-2', 'School of Creative Industries', 'u-mentor-4', ['Данияр Сейтказин', 'Аружан Бекова'], 'Туристы не находят интересных рассказов о городе на казахском и английском.', 'Аудиогид с маршрутами, историями местных жителей и офлайн-режимом.', '2026-12-01T11:00:00Z'],
+  ['p-16', 'GovHelp: помощник по заполнению заявлений на госуслуги', 'AI', 'PITCH', [70, 79], 'u-student-2', 'School of Digital Public Administration', 'u-mentor-3', ['Данияр Сейтказин', 'Сабина Мухтарова'], 'Граждане ошибаются в заявлениях на госуслуги и получают отказы.', 'ИИ задаёт простые вопросы и сам заполняет заявление, проверяя ошибки до отправки.', '2026-11-29T16:00:00Z'],
+  ['p-17', 'SmartQueue: электронная очередь в ЦОН', 'AI', 'PITCH', [68, 77, 84], 'u-student-3', 'School of Digital Public Administration', 'u-mentor-3', ['Мадина Ержанова', 'Олжас Каримов', 'Дильназ Сеитова'], 'Люди проводят в очередях ЦОН по два часа, не зная, когда их примут.', 'Запись на время, прогноз ожидания и уведомление, когда пора подходить.', '2026-11-28T12:00:00Z'],
+  ['p-18', 'EnergyWatch: учёт электроэнергии в общежитиях', 'ECOLOGY', 'PITCH', [72, 80], 'u-student-3', 'School of Software Engineering', 'u-mentor-2', ['Мадина Ержанова', 'Тимур Есенов'], 'Общежития переплачивают за электричество, никто не видит, где оно расходуется.', 'Датчики на этажах и панель с расходом по комнатам, советами и соревнованием этажей.', '2026-11-25T10:00:00Z'],
+]
+for (const [id, title, direction, stage, history, owner, school, mentor, team, problem, solution, updated] of stubs) {
+  projects.push({
+    id,
+    ownerId: owner,
+    title,
+    direction,
+    stage,
+    problem,
+    solution,
+    market: 'Студенты, жители и организации Казахстана; пилот в Астане.',
+    businessModel: 'Подписка для организаций и партнёрства с городскими службами.',
+    competitors: 'Зарубежные решения без адаптации к Казахстану и казахскому языку.',
+    team: team.map((fullName, i) => ({ ...(i === 0 ? { userId: owner } : {}), fullName, roleInTeam: i === 0 ? 'Продукт' : 'Команда' })),
+    version: history.length,
+    createdAt: '2026-10-01T09:00:00Z',
+    updatedAt: updated,
+    openForInvestors: true,
+    latestScore: history[history.length - 1],
+    scoreHistory: history,
+    school,
+    ...(mentor ? { mentorId: mentor, mentorAssignedAt: '2026-10-20T09:00:00Z' } : {}),
+  })
+}
+// Прошли трек полностью: сертификат и отбор
+Object.assign(projects.find((p) => p.id === 'p-17')!, { trackCompletedAt: '2026-11-28T12:00:00Z', selectedPrograms: ['ACCELERATOR'] })
+Object.assign(projects.find((p) => p.id === 'p-18')!, { trackCompletedAt: '2026-11-25T10:00:00Z' })
+
 // Демо-ментор ведёт проекты, которые уже в работе; p-5, p-6, p-8 прошли порог идеи и ждут распределения
 for (const p of projects) {
   if (['p-1', 'p-3', 'p-4', 'p-7', 'p-10', 'p-11'].includes(p.id)) {
@@ -312,4 +352,7 @@ export const expertReviews: ExpertReview[] = [
     finalScore: 88,
     createdAt: '2026-12-02T12:00:00Z',
   },
+  { id: 'r-2', projectId: 'p-15', mentorId: 'u-mentor-4', conclusion: 'MVP работает, маршруты протестированы на 40 туристах. Защита этапа пройдена.', finalScore: 80, createdAt: '2026-11-30T10:00:00Z' },
+  { id: 'r-3', projectId: 'p-17', mentorId: 'u-mentor-3', conclusion: 'Пилот в одном ЦОН сократил ожидание вдвое. Трек пройден, рекомендую в акселератор.', finalScore: 86, createdAt: '2026-11-28T12:00:00Z' },
+  { id: 'r-4', projectId: 'p-18', mentorId: 'u-mentor-2', conclusion: 'Экономия 12% на пилотном этаже подтверждена данными. Трек пройден.', finalScore: 82, createdAt: '2026-11-25T10:00:00Z' },
 ]

@@ -131,7 +131,7 @@
 
 @media (min-width: 900px) {
   .filters {
-    grid-template-columns: 220px 160px minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 220px));
   }
 }
 
@@ -599,5 +599,16 @@
   .mentorRow {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
+  }
+}
+
+/* Телефон: направление на всю ширину, балл и этап рядом */
+@media (max-width: 899px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+  .filters > :first-child {
+    grid-column: 1 / -1;
   }
 }

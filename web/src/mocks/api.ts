@@ -37,7 +37,10 @@ import {
 
 const projects: Project[] = structuredClone(seedProjects)
 /** Заполняет демо-трек: прошлые этапы пройдены, на текущем есть часть доказательств. */
-for (const p of projects) Object.assign(p, seedTrack(p))
+for (const p of projects) {
+  Object.assign(p, seedTrack(p))
+  if (p.trackCompletedAt) p.mentorConfirmed = { ...p.mentorConfirmed, PITCH: p.trackCompletedAt }
+}
 
 /**
  * Заглушки для вкладки «Нужно решение» у ментора: три студента уже отправили этап на подтверждение
