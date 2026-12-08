@@ -91,11 +91,6 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* Первый показатель главный: линия над ним чернильная */
-.kpi:first-child {
-  border-top-color: var(--color-text);
-}
-
 .kpi dt {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
@@ -307,6 +302,10 @@
   font-style: normal;
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+}
+
+.value {
+  display: none;
 }
 
 .columns {
@@ -604,6 +603,42 @@
   .chart {
     grid-template-rows: 150px auto;
   }
+  /* Месяцы не сжимаются: график листается вбок, как таблица школ */
+  .scroller {
+    overflow-x: auto;
+    margin: 0 calc(var(--space-4) * -1);
+    padding: var(--space-8) var(--space-4) 0;
+    scrollbar-width: none;
+  }
+  .scroller::-webkit-scrollbar {
+    display: none;
+  }
+  .scroller .chart {
+    min-width: calc(var(--months) * 44px);
+  }
+  .scroller .columns,
+  .scroller .axis {
+    padding-right: 0;
+  }
+  .scroller .col {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    gap: 2px;
+  }
+  .scroller .bar {
+    flex: none;
+  }
+  .scroller .value {
+    order: -1;
+    display: block;
+    text-align: center;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .scroller .gridLine i {
+    display: none;
+  }
   .columns {
     gap: 4px;
     padding-right: var(--space-5);
@@ -617,10 +652,6 @@
   }
   .axisScale {
     padding-right: 0;
-  }
-  /* 12 подписей месяцев не помещаются: оставляем каждую вторую */
-  .axis:not(.axisScale) span:nth-child(even) {
-    visibility: hidden;
   }
   .attention li {
     padding: var(--space-3) 0;

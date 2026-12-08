@@ -103,7 +103,7 @@ export const kk: Record<TranslationKey, string> = {
   'an.lead': '{date} күнгі деректер. Қорытынды балл: тәлімгер қорытындысы, ол болмаса ЖИ бағасы.',
   'an.demo': 'Демо: графиктерді пилот көлемінде көрсету үшін платформа жобаларына {n} жасанды жоба қосылған.',
   'an.period': 'Кезең',
-  'an.period.SEMESTER': 'Семестр',
+  'an.period.TRIMESTER': 'Триместр',
   'an.period.YEAR': '12 ай',
   'an.period.ALL': 'Барлық уақыт',
   'an.kpi.projects': 'Жобалар',

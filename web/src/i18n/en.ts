@@ -102,7 +102,7 @@ export const en: Record<TranslationKey, string> = {
   'an.lead': 'Data as of {date}. Final score: the mentor’s conclusion, or the AI score if there is none.',
   'an.demo': 'Demo: {n} generated projects are added to the platform’s own to show the charts at pilot scale.',
   'an.period': 'Period',
-  'an.period.SEMESTER': 'Semester',
+  'an.period.TRIMESTER': 'Trimester',
   'an.period.YEAR': '12 months',
   'an.period.ALL': 'All time',
   'an.kpi.projects': 'Projects',

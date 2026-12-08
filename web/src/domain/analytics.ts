@@ -2,8 +2,8 @@ import { PROGRAMS, SCHOOLS, STAGES } from './labels'
 import type { Direction, Program, Project, Stage } from './types'
 
 /** Период аналитики: берутся проекты, созданные в нём. */
-export type Period = 'SEMESTER' | 'YEAR' | 'ALL'
-export const PERIODS: Period[] = ['SEMESTER', 'YEAR', 'ALL']
+export type Period = 'TRIMESTER' | 'YEAR' | 'ALL'
+export const PERIODS: Period[] = ['TRIMESTER', 'YEAR', 'ALL']
 
 /** Ступень лестницы пути: четыре этапа трека и завершение с сертификатом. */
 export type FunnelStep = Stage | 'DONE'
@@ -61,16 +61,13 @@ const avgOf = (list: number[]) => (list.length ? Math.round(list.reduce((a, b) =
 const studentsOf = (list: Project[]) => new Set(list.flatMap((p) => p.team.map((m) => m.userId ?? m.fullName))).size
 const monthKey = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
 
-/** Начало периода. Семестры: с 1 сентября и с 15 января. */
+/** Начало периода. Триместры по четыре месяца: с 1 сентября, с 1 января и с 1 мая (уточнить у университета). */
 export function periodStart(period: Period, now: Date): Date | null {
   if (period === 'ALL') return null
   if (period === 'YEAR') return new Date(Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth() + 1, 1))
   const y = now.getUTCFullYear()
-  const autumn = new Date(Date.UTC(y, 8, 1))
-  const spring = new Date(Date.UTC(y, 0, 15))
-  if (now >= autumn) return autumn
-  if (now >= spring) return spring
-  return new Date(Date.UTC(y - 1, 8, 1))
+  const m = now.getUTCMonth()
+  return new Date(Date.UTC(y, m >= 8 ? 8 : m >= 4 ? 4 : 0, 1))
 }
 
 function group(list: Project[], at: (p: Project) => number, now: number): AttentionGroup {

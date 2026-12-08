@@ -330,7 +330,7 @@ export async function getExpertReview(
   return reviews.find((r) => r.projectId === projectId)
 }
 
-// GET /api/v1/analytics?period=SEMESTER|YEAR|ALL
+// GET /api/v1/analytics?period=TRIMESTER|YEAR|ALL
 export type { Analytics } from '../domain/analytics'
 let cohort: Project[] | null = null
 export async function getAnalytics(period: Period): Promise<Analytics> {

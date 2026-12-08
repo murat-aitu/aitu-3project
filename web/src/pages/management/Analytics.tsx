@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { getAnalytics } from '../../api'
 import {
   PERIODS,
@@ -129,7 +129,8 @@ function Months({ data, t, locale }: { data: Data; t: T; locale: string }) {
         <h2 id="an-months">{t('an.months.title')}</h2>
         {peak && <p className={styles.muted}>{t('an.months.lead', { n: total, m: label(peak.month, true), k: peak.count })}</p>}
       </header>
-      <div className={styles.chart} aria-hidden="true">
+      <div className={styles.scroller} aria-hidden="true">
+      <div className={styles.chart} style={{ "--months": months.length } as CSSProperties}>
         <div className={styles.grid}>
           {ticks.map((v) => (
             <span key={v} className={styles.gridLine}><i className="tabular">{v}</i></span>
@@ -142,15 +143,17 @@ function Months({ data, t, locale }: { data: Data; t: T; locale: string }) {
                 className={`${styles.bar} ${m.month === current ? styles.barPartial : ''}`}
                 style={{ height: `${(m.count / max) * 100}%` }}
               />
+              <span className={styles.value}>{m.count}</span>
               <span className={styles.tip}>{t('an.months.tip', { m: label(m.month, true), n: m.count })}</span>
             </div>
           ))}
         </div>
         <div className={styles.axis}>
-          {months.map((m, i) => (
-            <span key={m.month}>{months.length <= 12 || i % 2 === 0 ? label(m.month) : ''}</span>
+          {months.map((m) => (
+            <span key={m.month}>{label(m.month)}</span>
           ))}
         </div>
+      </div>
       </div>
       <table className="visually-hidden">
         <caption>{t('an.months.title')}</caption>
@@ -271,7 +274,8 @@ function Schools({ data, t }: { data: Data; t: T }) {
 export default function Analytics() {
   const { t, lang } = useI18n()
   const locale = LOCALES[lang]
-  const [period, setPeriod] = useViewState<Period>('mgmt.period', 'YEAR')
+  const [saved, setPeriod] = useViewState<Period>('mgmt.period', 'YEAR')
+  const period = PERIODS.includes(saved) ? saved : 'YEAR'
   const { data, loading, error, reload } = useLoad(() => getAnalytics(period), period, `analytics:${period}`)
 
   const header = (

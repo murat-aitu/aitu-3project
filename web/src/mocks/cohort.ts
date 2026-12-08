@@ -37,7 +37,7 @@ const TITLES = [
 
 const DIRECTIONS: Direction[] = ['EDUCATION', 'HEALTH', 'FINTECH', 'ECOLOGY', 'INDUSTRY', 'AI']
 const SCHOOL_WEIGHTS = [30, 22, 14, 14, 10, 10]
-// Новые проекты по месяцам 2026: весенний семестр, тихое лето, пик осенью
+// Новые проекты по месяцам 2026: весенний триместр, тихое лето, пик осенью
 const MONTH_WEIGHTS = [2, 6, 8, 7, 5, 2, 1, 1, 12, 14, 11, 4]
 const STAGES: Stage[] = ['IDEA', 'VALIDATION', 'MVP', 'PITCH']
 
