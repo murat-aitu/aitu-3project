@@ -51,6 +51,16 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+/* Только для экранного диктора (например, таблица данных под графиком) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---------- Переходы между экранами (View Transitions) ----------
    Старый экран коротко гаснет, новый проявляется и чуть поднимается на пружине.
    Общие элементы (балл, название) перетекают с той же кривой. */

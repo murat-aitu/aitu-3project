@@ -1,0 +1,574 @@
+/* Аналитика руководства (Bastau 2): линии вместо коробок, крупные тонкие цифры,
+   один оттенок для величины, цвета балла только для зон балла. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-bottom: var(--space-12);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  max-width: 62ch;
+}
+
+.footnote {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.page h2 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* ---------- шапка ---------- */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+  margin-bottom: calc(var(--space-8) * -1);
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 900px) {
+  .title {
+    font-size: 2.75rem;
+  }
+}
+
+/* ---------- ключевые показатели ---------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-6);
+  margin: 0;
+}
+
+@media (min-width: 1100px) {
+  .kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Первый показатель главный: линия над ним чернильная */
+.kpi:first-child {
+  border-top-color: var(--color-text);
+}
+
+.kpi dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.kpi dd {
+  margin: 0;
+}
+
+.kpiValue {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.kpiMax {
+  margin-left: 2px;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 300;
+  color: var(--color-text-muted);
+}
+
+.kpi .kpiNote {
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+/* ---------- лестница пути и внимание ---------- */
+.lead {
+  display: grid;
+  gap: var(--space-12) var(--space-16);
+}
+
+@media (min-width: 1100px) {
+  .lead {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  }
+}
+
+.path,
+.attention,
+.panel,
+.schools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(84px, 120px) minmax(0, 1fr) 3.5rem minmax(5.5rem, auto);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.step:first-child {
+  border-top: 1px solid var(--color-border);
+}
+
+.stepLabel {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.stepTrack {
+  display: block;
+  height: 28px;
+}
+
+/* Столбец от нулевой линии, скругление только на конце данных */
+.stepFill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-primary);
+  transform-origin: left;
+  animation: grow var(--duration-slow) var(--ease-spring) both;
+}
+
+.step:last-child .stepFill {
+  background: var(--color-text);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.stepCount {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 300;
+  text-align: right;
+}
+
+.stepConv {
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .step {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'label count' 'track track' 'conv conv';
+    gap: var(--space-1) var(--space-3);
+  }
+  .stepLabel { grid-area: label; }
+  .stepTrack { grid-area: track; height: 16px; }
+  .stepCount { grid-area: count; }
+  .stepConv { grid-area: conv; }
+}
+
+.attention ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-text);
+}
+
+.attention li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.attCount {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--color-danger);
+}
+
+.attBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.attLabel {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.attQuiet .attCount {
+  color: var(--color-text-muted);
+}
+
+/* ---------- графики ---------- */
+.pair {
+  display: grid;
+  gap: var(--space-16);
+}
+
+@media (min-width: 1000px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.chart {
+  position: relative;
+  display: grid;
+  grid-template-rows: 180px auto;
+}
+
+.grid {
+  grid-row: 1;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.gridLine {
+  position: relative;
+  border-top: 1px solid var(--color-border);
+  height: 0;
+}
+
+.gridLine i {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  font-style: normal;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.columns {
+  grid-row: 1;
+  grid-column: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding-right: var(--space-6);
+}
+
+.columnsDense {
+  gap: 2px;
+  padding-right: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Цель наведения выше и шире самого столбца */
+.col {
+  position: relative;
+  flex: 1 1 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  max-width: 48px;
+  margin: 0 auto;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-primary);
+  transform-origin: bottom;
+  animation: rise var(--duration-slow) var(--ease-spring) both;
+}
+
+.barPartial {
+  background: var(--color-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.col:hover .bar {
+  filter: brightness(0.85);
+}
+
+/* Подсказка у верхнего края графика над столбцом */
+.tip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - var(--space-2)));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) ease-out;
+}
+
+.col:hover .tip {
+  opacity: 1;
+}
+
+.col:first-child .tip {
+  left: 0;
+  transform: translateY(calc(-100% - var(--space-2)));
+}
+
+.col:last-child .tip {
+  left: auto;
+  right: 0;
+  transform: translateY(calc(-100% - var(--space-2)));
+}
+
+.axis {
+  display: flex;
+  gap: 6px;
+  padding: var(--space-2) var(--space-6) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.axis span {
+  flex: 1 1 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.axisScale {
+  justify-content: space-between;
+  padding-right: 0;
+}
+
+.axisScale span {
+  flex: 0 0 auto;
+}
+
+.low {
+  background: var(--score-low);
+}
+.mid {
+  background: var(--score-mid);
+}
+.high {
+  background: var(--score-high);
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  font-size: var(--text-sm);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend b {
+  font-weight: 500;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* ---------- школы ---------- */
+.tableWrap {
+  overflow-x: auto;
+  margin: 0 calc(var(--space-4) * -1);
+  padding: 0 var(--space-4);
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-3);
+  text-align: right;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  min-width: 13rem;
+  text-align: left;
+  padding-left: 0;
+  white-space: normal;
+  font-weight: 500;
+}
+
+.table thead th {
+  border-bottom-color: var(--color-text);
+  font-weight: 400;
+  color: var(--color-text-muted);
+  vertical-align: bottom;
+}
+
+.table thead button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.table thead button:hover,
+.table thead .sorted {
+  color: var(--color-text);
+}
+
+.table thead .sorted::after {
+  content: '';
+  display: inline-block;
+  margin-left: var(--space-1);
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  transform: translateY(2px);
+}
+
+.table td:nth-child(2) {
+  width: 32%;
+}
+
+.cellBar {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cellBar i {
+  display: block;
+  height: 6px;
+  min-width: 2px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-primary);
+}
+
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.rowEmpty th,
+.rowEmpty td {
+  color: var(--color-text-muted);
+}
+
+/* ---------- программы ---------- */
+.programs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.programs li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+.programs b {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 300;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepFill,
+  .bar {
+    animation: none;
+  }
+}

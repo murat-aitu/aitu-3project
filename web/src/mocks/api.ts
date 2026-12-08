@@ -1,7 +1,8 @@
 // Мок-API. Повторяет форму будущего REST API (/api/v1), чтобы позже заменить
 // этот файл реальными запросами без правки экранов.
 // Данные живут в памяти и сбрасываются при перезагрузке страницы.
-import { SCHOOLS } from '../domain/labels'
+import { buildAnalytics, type Analytics, type Period } from '../domain/analytics'
+import { demoCohort } from './cohort'
 import type {
   AppNotification,
   Comment,
@@ -9,7 +10,6 @@ import type {
   DemoRole,
   Evaluation,
   ExpertReview,
-  Direction,
   Program,
   Project,
   Stage,
@@ -330,51 +330,16 @@ export async function getExpertReview(
   return reviews.find((r) => r.projectId === projectId)
 }
 
-// GET /api/v1/analytics
-export interface Analytics {
-  projects: number
-  students: number
-  evaluated: number
-  avgScore: number | null
-  selected: number
-  byStage: Record<Stage, number>
-  bySchool: Array<{ school: string; count: number; avg: number | null }>
-  byDirection: Array<{ direction: Direction; count: number }>
-  bands: { low: number; mid: number; high: number }
-}
-export async function getAnalytics(): Promise<Analytics> {
+// GET /api/v1/analytics?period=SEMESTER|YEAR|ALL
+export type { Analytics } from '../domain/analytics'
+let cohort: Project[] | null = null
+export async function getAnalytics(period: Period): Promise<Analytics> {
   await delay()
-  const scored = projects.filter((p) => p.latestScore !== undefined)
-  const avg = (list: Project[]) => {
-    const s = list.filter((p) => p.latestScore !== undefined)
-    return s.length ? Math.round(s.reduce((a, p) => a + (p.latestScore ?? 0), 0) / s.length) : null
-  }
-  const byStage = { IDEA: 0, VALIDATION: 0, MVP: 0, PITCH: 0 } as Record<Stage, number>
-  for (const p of projects) byStage[p.stage]++
-  const schools = [...new Set<string>([...SCHOOLS, ...projects.map((p) => p.school ?? '—')])]
-  const dirs = [...new Set(projects.map((p) => p.direction))]
-  return {
-    projects: projects.length,
-    students: new Set(projects.flatMap((p) => p.team.map((m) => m.fullName))).size,
-    evaluated: scored.length,
-    avgScore: avg(projects),
-    selected: projects.filter((p) => (p.selectedPrograms?.length ?? 0) > 0).length,
-    byStage,
-    bySchool: schools
-      .map((school) => {
-        const list = projects.filter((p) => (p.school ?? '—') === school)
-        return { school, count: list.length, avg: avg(list) }
-      })
-      .sort((a, b) => b.count - a.count),
-    byDirection: dirs
-      .map((direction) => ({ direction, count: projects.filter((p) => p.direction === direction).length }))
-      .sort((a, b) => b.count - a.count),
-    bands: {
-      low: scored.filter((p) => (p.latestScore ?? 0) < 50).length,
-      mid: scored.filter((p) => (p.latestScore ?? 0) >= 50 && (p.latestScore ?? 0) < 75).length,
-      high: scored.filter((p) => (p.latestScore ?? 0) >= 75).length,
-    },
-  }
+  const now = new Date()
+  cohort ??= demoCohort(now)
+  // Балл ментора хранится в заключениях; итоговый балл берёт его первым
+  const own = projects.map((p) => ({ ...p, expertScore: reviews.find((r) => r.projectId === p.id)?.finalScore ?? null }))
+  return buildAnalytics([...own, ...cohort], period, now, cohort.length)
 }
 
 // PUT /api/v1/projects/{id}/programs/{program}  (добавить или убрать отбор)

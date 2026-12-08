@@ -1,7 +1,8 @@
 // Реальный API (бэкенд на Spring, /api/v1). Имена и сигнатуры функций совпадают с mocks/api.ts,
 // поэтому экраны не знают, что именно под ними. Лишние параметры (ownerId, authorId, mentorId)
 // оставлены для совместимости и не отправляются: пользователя сервер берёт из токена.
-import { PROGRAMS, SCHOOLS } from '../domain/labels'
+import { buildAnalytics, type Analytics, type Period } from '../domain/analytics'
+import { PROGRAMS } from '../domain/labels'
 import {
   advance as advanceFlow,
   decideAdvance as decideAdvanceFlow,
@@ -23,7 +24,7 @@ import type {
   TrackDecision,
   User,
 } from '../domain/types'
-import type { Analytics, NewProject, QueueItem } from '../mocks/api'
+import type { NewProject, QueueItem } from '../mocks/api'
 import { addNotification, listStoredNotifications, markStoredRead, patchExtras, withExtras } from './extras'
 import { api, ApiError, tokenStore } from './http'
 
@@ -126,46 +127,9 @@ export async function mentorQueue(): Promise<QueueItem[]> {
   )
 }
 
-export async function getAnalytics(): Promise<Analytics> {
-  const [summary, all] = await Promise.all([
-    api<{
-      totalProjects: number
-      uniqueStudents: number
-      averageScore: number | null
-      byStage: Record<Stage, number>
-    }>('/analytics/summary'),
-    showcase({}),
-  ])
-  const scored = all.filter((p) => p.latestScore !== undefined)
-  const avg = (list: Project[]) => {
-    const s = list.filter((p) => p.latestScore !== undefined)
-    return s.length ? Math.round(s.reduce((a, p) => a + (p.latestScore ?? 0), 0) / s.length) : null
-  }
-  const schools = [...new Set<string>([...SCHOOLS, ...all.map((p) => p.school ?? '—')])]
-  const dirs = [...new Set(all.map((p) => p.direction))]
-  const score = (p: Project) => p.latestScore ?? 0
-  return {
-    projects: summary.totalProjects,
-    students: summary.uniqueStudents,
-    evaluated: scored.length,
-    avgScore: summary.averageScore === null ? null : Math.round(summary.averageScore),
-    selected: all.filter((p) => (p.selectedPrograms?.length ?? 0) > 0).length,
-    byStage: summary.byStage,
-    bySchool: schools
-      .map((school) => {
-        const list = all.filter((p) => (p.school ?? '—') === school)
-        return { school, count: list.length, avg: avg(list) }
-      })
-      .sort((a, b) => b.count - a.count),
-    byDirection: dirs
-      .map((direction) => ({ direction, count: all.filter((p) => p.direction === direction).length }))
-      .sort((a, b) => b.count - a.count),
-    bands: {
-      low: scored.filter((p) => score(p) < 50).length,
-      mid: scored.filter((p) => score(p) >= 50 && score(p) < 75).length,
-      high: scored.filter((p) => score(p) >= 75).length,
-    },
-  }
+/** Сводка руководства считается на клиенте из витрины; позже её отдаст GET /analytics?period=. */
+export async function getAnalytics(period: Period): Promise<Analytics> {
+  return buildAnalytics(await showcase({}), period, new Date())
 }
 
 // ---- Пока без бэкенда: хранится в браузере (api/extras.ts) ----
