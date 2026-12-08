@@ -13,7 +13,10 @@ export const users: User[] = [
   { id: 'u-student-1', fullName: 'Алия Нурланова', email: 'aliya@demo.local', role: 'STUDENT', school: 'School of Software Engineering', course: 3 },
   { id: 'u-student-2', fullName: 'Данияр Сейтказин', email: 'daniyar@demo.local', role: 'STUDENT', school: 'School of Digital Public Administration', course: 2 },
   { id: 'u-student-3', fullName: 'Мадина Ержанова', email: 'madina@demo.local', role: 'STUDENT', school: 'School of Intelligent Systems', course: 4 },
-  { id: 'u-mentor-1', fullName: 'Ерлан Бекметов', email: 'erlan@demo.local', role: 'MENTOR' },
+  { id: 'u-mentor-1', fullName: 'Ерлан Бекметов', email: 'erlan@demo.local', role: 'MENTOR', expertise: ['FINTECH', 'AI', 'EDUCATION'] },
+  { id: 'u-mentor-2', fullName: 'Сауле Жумабаева', email: 'saule@demo.local', role: 'MENTOR', expertise: ['HEALTH', 'ECOLOGY'] },
+  { id: 'u-mentor-3', fullName: 'Тимур Абенов', email: 'timur@demo.local', role: 'MENTOR', expertise: ['INDUSTRY', 'AI'] },
+  { id: 'u-mentor-4', fullName: 'Айгерим Касымова', email: 'aigerim@demo.local', role: 'MENTOR', expertise: ['EDUCATION', 'FINTECH'] },
   { id: 'u-mgmt-1', fullName: 'Гульнара Ахметова', email: 'gulnara@demo.local', role: 'MANAGEMENT' },
 ]
 
@@ -165,6 +168,14 @@ const extraProjects: Project[] = seeds.map(([id, title, direction, stage, histor
 }))
 extraProjects.find((p) => p.id === 'p-11')!.selectedPrograms = ['AI_SANA', 'CONTEST']
 projects.push(...extraProjects)
+
+// Демо-ментор ведёт проекты, которые уже в работе; p-5, p-6, p-8 прошли порог идеи и ждут распределения
+for (const p of projects) {
+  if (['p-1', 'p-3', 'p-4', 'p-7', 'p-10', 'p-11'].includes(p.id)) {
+    p.mentorId = 'u-mentor-1'
+    p.mentorAssignedAt = '2026-11-20T09:00:00Z'
+  }
+}
 
 /** История оценок проекта p-1: балл растёт после доработок. */
 export const evaluations: Evaluation[] = [

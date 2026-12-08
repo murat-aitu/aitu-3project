@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import Kit from './pages/Kit'
 import Login from './pages/Login'
 import Analytics from './pages/management/Analytics'
+import Assign from './pages/management/Assign'
 import ProjectView from './pages/management/ProjectView'
 import Showcase from './pages/management/Showcase'
 import MentorNotifications from './pages/mentor/Notifications'
@@ -76,6 +77,7 @@ function ManagementApp({ path }: { path: string }) {
   const view = path.match(/^\/management\/showcase\/([^/]+)$/)
   if (view) page = <ProjectView projectId={view[1]} />
   else if (path.startsWith('/management/showcase')) page = <Showcase />
+  else if (path.startsWith('/management/assign')) page = <Assign />
   else if (path.startsWith('/management/profile')) page = <Profile />
   return (
     <MentorShell path={path} role="management">

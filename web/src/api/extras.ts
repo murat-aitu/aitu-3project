@@ -14,6 +14,8 @@ export interface Extras {
   advanceReturn?: { comment: string; at: string }
   trackCompletedAt?: string
   selectedPrograms?: Program[]
+  mentorId?: string
+  mentorAssignedAt?: string
 }
 
 const KEY = 'incubator-extras'
@@ -48,6 +50,8 @@ export function withExtras<T extends Project>(p: T): T {
     advanceReturn: e.advanceReturn,
     trackCompletedAt: e.trackCompletedAt,
     selectedPrograms: e.selectedPrograms,
+    mentorId: e.mentorId ?? p.mentorId,
+    mentorAssignedAt: e.mentorAssignedAt ?? p.mentorAssignedAt,
   }
 }
 

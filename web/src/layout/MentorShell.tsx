@@ -18,6 +18,7 @@ const ITEMS: Record<'mentor' | 'management', Item[]> = {
   management: [
     { path: '/management/analytics', label: 'nav.analytics', icon: <ChartIcon /> },
     { path: '/management/showcase', label: 'nav.showcase', icon: <ShowcaseIcon /> },
+    { path: '/management/assign', label: 'nav.assign', icon: <QueueIcon /> },
     { path: '/management/profile', label: 'nav.profile', icon: <UserIcon /> },
   ],
 }

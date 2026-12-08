@@ -2,6 +2,7 @@
 // поэтому экраны не знают, что именно под ними. Лишние параметры (ownerId, authorId, mentorId)
 // оставлены для совместимости и не отправляются: пользователя сервер берёт из токена.
 import { buildAnalytics, type Analytics, type Period } from '../domain/analytics'
+import { withLoads, type MentorLoad } from '../domain/mentors'
 import { PROGRAMS } from '../domain/labels'
 import {
   advance as advanceFlow,
@@ -113,18 +114,32 @@ export async function showcase(filter: { direction?: string; stage?: string; min
 }
 
 /** Очередь: ждущие заключения с сервера, затем проекты с уже данным заключением. */
-export async function mentorQueue(): Promise<QueueItem[]> {
+export async function mentorQueue(mentorId: string): Promise<QueueItem[]> {
   const [waiting, all] = await Promise.all([api<Project[]>('/mentor/queue'), showcase({})])
-  const reviewed = all.filter((p) => p.expertScore != null)
+  // Пока бэкенд не знает о назначениях: скрываем только проекты, отданные другому ментору
+  const mine = (p: Project) => !p.mentorId || p.mentorId === mentorId
+  const reviewed = all.filter((p) => p.expertScore != null && mine(p))
   const withReview = await Promise.all(
     reviewed.map(async (project) => ({ project, review: await getExpertReview(project.id) })),
   )
   // Сверху те, кто ждёт решения ментора по этапу
-  return [...waiting.map((p) => ({ project: withExtras(p) })), ...withReview].sort(
+  return [...waiting.map((p) => ({ project: withExtras(p) })).filter((i) => mine(i.project)), ...withReview].sort(
     (a, b) =>
       Number(!b.project.advanceRequestedAt) - Number(!a.project.advanceRequestedAt) ||
       (a.project.advanceRequestedAt ?? '').localeCompare(b.project.advanceRequestedAt ?? ''),
   )
+}
+
+/** Менторы из пользователей; специализация и загрузка считаются на клиенте, пока нет GET /mentors. */
+export async function listMentors(): Promise<MentorLoad[]> {
+  const [users, all] = await Promise.all([listDemoUsers(), showcase({})])
+  const mentors = users.filter((u) => u.role === 'MENTOR').map((user) => ({ user, expertise: user.expertise ?? [] }))
+  return withLoads(mentors, all)
+}
+
+export async function assignMentor(projectId: string, mentorId: string): Promise<Project> {
+  patchExtras(projectId, { mentorId, mentorAssignedAt: new Date().toISOString() })
+  return getProject(projectId)
 }
 
 /** Сводка руководства считается на клиенте из витрины; позже её отдаст GET /analytics?period=. */

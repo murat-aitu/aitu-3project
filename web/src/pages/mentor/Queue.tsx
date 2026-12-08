@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAuth } from '../../auth'
 import { directionKey, stageKey } from '../../domain/labels'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
@@ -64,7 +65,8 @@ function prefetch(list: QueueItem[]): QueueItem[] {
 /** Очередь ментора: сначала проекты, которые ждут его решения по этапу (с причиной в строке), затем все. */
 export default function Queue() {
   const { t } = useI18n()
-  const { data, loading, error, reload } = useLoad(() => mentorQueue().then(prefetch), 'queue', 'queue')
+  const { user } = useAuth()
+  const { data, loading, error, reload } = useLoad(() => mentorQueue(user?.id ?? '').then(prefetch), 'queue', 'queue')
   // Вкладку помним, пока вкладка браузера открыта: после просмотра проекта очередь не сбрасывается на «Нужно решение»
   const [tab, setTabState] = useState<Tab>(() => (sessionStorage.getItem(TAB_KEY) === 'ALL' ? 'ALL' : 'DECIDE'))
   const setTab = (next: Tab) => {

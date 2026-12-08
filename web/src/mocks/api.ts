@@ -3,6 +3,7 @@
 // Данные живут в памяти и сбрасываются при перезагрузке страницы.
 import { buildAnalytics, finalScoreOf, type Analytics, type Period } from '../domain/analytics'
 import { demoCohort } from './cohort'
+import { withLoads, type MentorLoad } from '../domain/mentors'
 import type {
   AppNotification,
   Comment,
@@ -267,9 +268,10 @@ export interface QueueItem {
   /** Есть, если заключение уже дано. */
   review?: ExpertReview
 }
-export async function mentorQueue(): Promise<QueueItem[]> {
+export async function mentorQueue(mentorId: string): Promise<QueueItem[]> {
   await delay()
   return projects
+    .filter((project) => project.mentorId === mentorId)
     .map((project) => ({ project, review: reviews.find((r) => r.projectId === project.id) }))
     .sort(
       (a, b) =>
@@ -340,6 +342,24 @@ export async function getAnalytics(period: Period): Promise<Analytics> {
   // Балл ментора хранится в заключениях; итоговый балл берёт его первым
   const own = projects.map((p) => ({ ...p, expertScore: reviews.find((r) => r.projectId === p.id)?.finalScore ?? null }))
   return buildAnalytics([...own, ...cohort], period, now, cohort.length)
+}
+
+// GET /api/v1/mentors  (менторы со специализацией и текущей загрузкой)
+export async function listMentors(): Promise<MentorLoad[]> {
+  await delay(150)
+  const mentors = users.filter((u) => u.role === 'MENTOR').map((user) => ({ user, expertise: user.expertise ?? [] }))
+  return withLoads(mentors, projects)
+}
+
+// PUT /api/v1/projects/{id}/mentor  (руководство назначает или меняет ментора)
+export async function assignMentor(projectId: string, mentorId: string): Promise<Project> {
+  await delay(250)
+  const p = projects.find((x) => x.id === projectId)
+  if (!p) throw new Error('Проект не найден')
+  if (!users.some((u) => u.id === mentorId && u.role === 'MENTOR')) throw new Error('Ментор не найден')
+  p.mentorId = mentorId
+  p.mentorAssignedAt = new Date().toISOString()
+  return structuredClone(p)
 }
 
 // PUT /api/v1/projects/{id}/programs/{program}  (добавить или убрать отбор)

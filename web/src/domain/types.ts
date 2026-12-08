@@ -19,6 +19,8 @@ export interface User {
   role: Role
   school?: string
   course?: number
+  /** Ментор: направления, в которых он силён (для подбора). */
+  expertise?: Direction[]
 }
 
 export type Direction =
@@ -80,6 +82,9 @@ export interface Project {
   advanceRequestedAt?: string
   /** Ментор вернул этап на доработку: комментарий и время. */
   advanceReturn?: { comment: string; at: string }
+  /** Ментор, который ведёт проект. Назначает руководство по предложению платформы. */
+  mentorId?: string
+  mentorAssignedAt?: string
   /** Когда ментор подтвердил завершение трека (после этого доступен сертификат). */
   trackCompletedAt?: string
   school?: string

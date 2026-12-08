@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useAuth } from '../../auth'
 import { stageKey } from '../../domain/labels'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
@@ -31,7 +32,8 @@ interface Item {
 export default function MentorNotifications() {
   const { t } = useI18n()
   const date = useFormatDate()
-  const { data, loading } = useLoad(mentorQueue, 'queue')
+  const { user } = useAuth()
+  const { data, loading } = useLoad(() => mentorQueue(user?.id ?? ''), 'queue')
   const [read, setRead] = useState<Set<string>>(new Set())
   const [now] = useState(() => Date.now())
 

@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { getExpertReview, getProject, listDemoUsers, toggleProgram } from '../../api'
+import { getExpertReview, getProject, listDemoUsers, listMentors, toggleProgram } from '../../api'
+import { needsMentor } from '../../domain/mentors'
+import { MentorPicker } from './MentorPicker'
 import { directionKey, programKey, PROGRAMS, stageKey } from '../../domain/labels'
 import { READINESS_TOTAL, readinessOf } from '../../domain/track'
 import type { Program, Project } from '../../domain/types'
@@ -70,6 +72,8 @@ export default function ProjectView({ projectId }: { projectId: string }) {
   const ev = useEvaluations(projectId)
   const review = useLoad(() => getExpertReview(projectId), projectId)
   const users = useLoad(() => listDemoUsers(), 'users')
+  const [mentorsTick, setMentorsTick] = useState(0)
+  const mentors = useLoad(() => listMentors(), `mentors#${mentorsTick}`)
 
   const back = <a href="#/management/showcase" className={project.back}>{t('pv.back')}</a>
   if (proj.loading) {
@@ -116,6 +120,30 @@ export default function ProjectView({ projectId }: { projectId: string }) {
       <SurfaceProvider value="section">
         <div className={styles.view}>
           <Programs p={p} onChange={setPatch} />
+
+          <Card padding="lg" className={project.block}>
+            <h2 className={project.h2}>{t('pv.mentor.title')}</h2>
+            {p.mentorId ? (
+              <p>
+                <b>{(mentors.data ?? []).find((m) => m.user.id === p.mentorId)?.user.fullName ?? '—'}</b>
+                {p.mentorAssignedAt && <span className={styles.muted}> {t('pv.mentor.since', { date: date(p.mentorAssignedAt) })}</span>}
+              </p>
+            ) : (
+              <p className={styles.muted}>{needsMentor(p) ? t('pv.mentor.none') : t('pv.mentor.later')}</p>
+            )}
+            {mentors.data && (p.mentorId || needsMentor(p)) && (
+              <MentorPicker
+                key={p.mentorId ?? 'none'}
+                project={p}
+                mentors={mentors.data}
+                action={p.mentorId ? 'change' : 'assign'}
+                onDone={(np) => {
+                  setPatch(np)
+                  setMentorsTick((n) => n + 1)
+                }}
+              />
+            )}
+          </Card>
 
           {expert ? (
             <ExpertReviewCard review={expert} mentor={mentor} />
