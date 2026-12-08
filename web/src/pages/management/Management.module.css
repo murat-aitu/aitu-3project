@@ -394,3 +394,86 @@
   color: var(--color-primary);
   font-weight: 500;
 }
+
+/* ---------- трек на экране проекта: закрытый блок ---------- */
+.trackToggle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trackToggle:active {
+  transform: scale(var(--press-scale));
+}
+
+.trackHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.chevron {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--color-text-muted);
+  border-bottom: 1.5px solid var(--color-text-muted);
+  transform: rotate(45deg);
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.trackToggle[aria-expanded='true'] .chevron {
+  transform: rotate(-135deg);
+}
+
+.trackSummary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.trackStage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.trackFuture {
+  color: var(--color-text-muted);
+}
+
+.trackHint {
+  font-size: var(--text-caption);
+  color: var(--color-primary);
+}
+
+.trackList {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: var(--space-6) 0 0;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.trackList > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (max-width: 560px) {
+  .trackSummary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

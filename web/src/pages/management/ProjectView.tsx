@@ -12,6 +12,7 @@ import { CriteriaList } from '../student/project/CriteriaList'
 import { ExpertReviewCard } from '../student/project/Discussion'
 import { RecList } from '../student/project/Hero'
 import { ProjectInfo } from '../student/project/ProjectInfo'
+import { TrackView } from './TrackView'
 import project from '../student/project/project.module.css'
 import styles from './Management.module.css'
 
@@ -121,6 +122,8 @@ export default function ProjectView({ projectId }: { projectId: string }) {
           ) : (
             !review.loading && <p className={styles.muted}>{t('pv.noConclusion')}</p>
           )}
+
+          <TrackView project={p} />
 
           <Card padding="lg" className={project.hero}>
             <div className={project.heroHead}>
