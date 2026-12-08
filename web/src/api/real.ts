@@ -1,7 +1,7 @@
 // Реальный API (бэкенд на Spring, /api/v1). Имена и сигнатуры функций совпадают с mocks/api.ts,
 // поэтому экраны не знают, что именно под ними. Лишние параметры (ownerId, authorId, mentorId)
 // оставлены для совместимости и не отправляются: пользователя сервер берёт из токена.
-import { PROGRAMS } from '../domain/labels'
+import { PROGRAMS, SCHOOLS } from '../domain/labels'
 import {
   advance as advanceFlow,
   decideAdvance as decideAdvanceFlow,
@@ -141,7 +141,7 @@ export async function getAnalytics(): Promise<Analytics> {
     const s = list.filter((p) => p.latestScore !== undefined)
     return s.length ? Math.round(s.reduce((a, p) => a + (p.latestScore ?? 0), 0) / s.length) : null
   }
-  const schools = [...new Set(all.map((p) => p.school ?? '—'))]
+  const schools = [...new Set<string>([...SCHOOLS, ...all.map((p) => p.school ?? '—')])]
   const dirs = [...new Set(all.map((p) => p.direction))]
   const score = (p: Project) => p.latestScore ?? 0
   return {

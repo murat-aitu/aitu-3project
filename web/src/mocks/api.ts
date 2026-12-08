@@ -1,6 +1,7 @@
 // Мок-API. Повторяет форму будущего REST API (/api/v1), чтобы позже заменить
 // этот файл реальными запросами без правки экранов.
 // Данные живут в памяти и сбрасываются при перезагрузке страницы.
+import { SCHOOLS } from '../domain/labels'
 import type {
   AppNotification,
   Comment,
@@ -350,7 +351,7 @@ export async function getAnalytics(): Promise<Analytics> {
   }
   const byStage = { IDEA: 0, VALIDATION: 0, MVP: 0, PITCH: 0 } as Record<Stage, number>
   for (const p of projects) byStage[p.stage]++
-  const schools = [...new Set(projects.map((p) => p.school ?? '—'))]
+  const schools = [...new Set<string>([...SCHOOLS, ...projects.map((p) => p.school ?? '—')])]
   const dirs = [...new Set(projects.map((p) => p.direction))]
   return {
     projects: projects.length,

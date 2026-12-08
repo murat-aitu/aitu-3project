@@ -10,9 +10,9 @@ import type {
 } from '../domain/types'
 
 export const users: User[] = [
-  { id: 'u-student-1', fullName: 'Алия Нурланова', email: 'aliya@demo.local', role: 'STUDENT', school: 'Школа IT', course: 3 },
-  { id: 'u-student-2', fullName: 'Данияр Сейтказин', email: 'daniyar@demo.local', role: 'STUDENT', school: 'Школа бизнеса', course: 2 },
-  { id: 'u-student-3', fullName: 'Мадина Ержанова', email: 'madina@demo.local', role: 'STUDENT', school: 'Школа инженерии', course: 4 },
+  { id: 'u-student-1', fullName: 'Алия Нурланова', email: 'aliya@demo.local', role: 'STUDENT', school: 'School of Software Engineering', course: 3 },
+  { id: 'u-student-2', fullName: 'Данияр Сейтказин', email: 'daniyar@demo.local', role: 'STUDENT', school: 'School of Digital Public Administration', course: 2 },
+  { id: 'u-student-3', fullName: 'Мадина Ержанова', email: 'madina@demo.local', role: 'STUDENT', school: 'School of Intelligent Systems', course: 4 },
   { id: 'u-mentor-1', fullName: 'Ерлан Бекметов', email: 'erlan@demo.local', role: 'MENTOR' },
   { id: 'u-mgmt-1', fullName: 'Гульнара Ахметова', email: 'gulnara@demo.local', role: 'MANAGEMENT' },
 ]
@@ -40,7 +40,7 @@ export const projects: Project[] = [
     latestScore: 78,
     scoreHistory: [58, 69, 78],
     nextStep: { text: 'Добавьте результаты пилота на одной группе студентов', gain: 8 },
-    school: 'Школа IT',
+    school: 'School of Software Engineering',
   },
   {
     id: 'p-2',
@@ -58,7 +58,7 @@ export const projects: Project[] = [
     createdAt: '2026-12-03T10:00:00Z',
     updatedAt: '2026-12-03T10:00:00Z',
     openForInvestors: false,
-    school: 'Школа IT',
+    school: 'School of Software Engineering',
   },
   {
     id: 'p-3',
@@ -82,7 +82,7 @@ export const projects: Project[] = [
     latestScore: 64,
     scoreHistory: [51, 64],
     nextStep: { text: 'Сравните условия с Kaspi Рассрочкой в таблице', gain: 7 },
-    school: 'Школа бизнеса',
+    school: 'School of Digital Public Administration',
   },
   {
     id: 'p-4',
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     selectedPrograms: ['ACCELERATOR'],
     scoreHistory: [66, 79, 86],
     nextStep: { text: 'Подготовьте демо-видео работы теплицы', gain: 5 },
-    school: 'Школа инженерии',
+    school: 'School of Intelligent Systems',
   },
   {
     id: 'p-5',
@@ -129,7 +129,7 @@ export const projects: Project[] = [
     latestScore: 52,
     scoreHistory: [52],
     nextStep: { text: 'Проведите 5 интервью с пожилыми и их семьями', gain: 10 },
-    school: 'Школа бизнеса',
+    school: 'School of Digital Public Administration',
   },
 ]
 
@@ -161,7 +161,7 @@ const extraProjects: Project[] = seeds.map(([id, title, direction, stage, histor
   latestScore: history[history.length - 1],
   scoreHistory: history,
   nextStep: { text: next[0], gain: next[1] },
-  school: 'Школа IT',
+  school: 'School of Software Engineering',
 }))
 extraProjects.find((p) => p.id === 'p-11')!.selectedPrograms = ['AI_SANA', 'CONTEST']
 projects.push(...extraProjects)
