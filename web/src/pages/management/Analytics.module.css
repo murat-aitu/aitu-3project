@@ -215,13 +215,14 @@
 
 @media (max-width: 560px) {
   .step {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'label count' 'track track' 'conv conv';
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'label conv count' 'track track track';
     gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) 0;
   }
   .stepLabel { grid-area: label; }
-  .stepTrack { grid-area: track; height: 16px; }
-  .stepCount { grid-area: count; }
+  .stepTrack { grid-area: track; height: 12px; }
+  .stepCount { grid-area: count; font-size: var(--text-lg); min-width: 2rem; }
   .stepConv { grid-area: conv; }
 }
 
@@ -279,7 +280,9 @@
 .chart {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 180px auto;
+  overflow-x: clip;
 }
 
 .grid {
@@ -379,12 +382,12 @@
   opacity: 1;
 }
 
-.col:first-child .tip {
+.col:nth-child(-n + 4) .tip {
   left: 0;
   transform: translateY(calc(-100% - var(--space-2)));
 }
 
-.col:last-child .tip {
+.col:nth-last-child(-n + 4) .tip {
   left: auto;
   right: 0;
   transform: translateY(calc(-100% - var(--space-2)));
@@ -400,6 +403,7 @@
 
 .axis span {
   flex: 1 1 0;
+  min-width: 0;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -570,5 +574,55 @@
   .stepFill,
   .bar {
     animation: none;
+  }
+}
+
+/* ---------- телефон: плотнее, без пустых мест ---------- */
+@media (max-width: 700px) {
+  .page {
+    gap: var(--space-12);
+  }
+  .top {
+    margin-bottom: calc(var(--space-6) * -1);
+  }
+  .kpis {
+    gap: var(--space-5) var(--space-5);
+  }
+  .kpiValue {
+    font-size: var(--text-2xl);
+  }
+  .lead,
+  .pair {
+    gap: var(--space-12);
+  }
+  .path,
+  .attention,
+  .panel,
+  .schools {
+    gap: var(--space-4);
+  }
+  .chart {
+    grid-template-rows: 150px auto;
+  }
+  .columns {
+    gap: 4px;
+    padding-right: var(--space-5);
+  }
+  .columnsDense {
+    padding-right: 0;
+  }
+  .axis {
+    gap: 4px;
+    padding-right: var(--space-5);
+  }
+  .axisScale {
+    padding-right: 0;
+  }
+  /* 12 подписей месяцев не помещаются: оставляем каждую вторую */
+  .axis:not(.axisScale) span:nth-child(even) {
+    visibility: hidden;
+  }
+  .attention li {
+    padding: var(--space-3) 0;
   }
 }

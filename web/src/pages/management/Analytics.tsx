@@ -21,6 +21,12 @@ import styles from './Analytics.module.css'
 const LOCALES = { ru: 'ru-RU', kk: 'kk-KZ', en: 'en-GB' } as const
 type T = I18n['t']
 
+/** Казахские названия месяцев заданы вручную: не во всех браузерах есть данные локали kk. */
+const KK_MONTHS = [
+  ['қаң.', 'қаңтар'], ['ақп.', 'ақпан'], ['нау.', 'наурыз'], ['сәу.', 'сәуір'], ['мам.', 'мамыр'], ['мау.', 'маусым'],
+  ['шіл.', 'шілде'], ['там.', 'тамыз'], ['қыр.', 'қыркүйек'], ['қаз.', 'қазан'], ['қар.', 'қараша'], ['жел.', 'желтоқсан'],
+] as const
+
 const stepLabel = (t: T, s: FunnelStep) => (s === 'DONE' ? t('an.path.DONE') : t(stageKey(s)))
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
@@ -110,7 +116,9 @@ function Months({ data, t, locale }: { data: Data; t: T; locale: string }) {
   const months = data.months
   const max = Math.max(1, ...months.map((m) => m.count))
   const label = (key: string, long = false) =>
-    new Date(`${key}-01T00:00:00Z`).toLocaleDateString(locale, { month: long ? 'long' : 'short', timeZone: 'UTC' })
+    locale === 'kk-KZ'
+      ? KK_MONTHS[Number(key.slice(5)) - 1][long ? 1 : 0]
+      : new Date(`${key}-01T00:00:00Z`).toLocaleDateString(locale, { month: long ? 'long' : 'short', timeZone: 'UTC' })
   const total = months.reduce((a, m) => a + m.count, 0)
   const peak = months.reduce((a, m) => (m.count > a.count ? m : a), months[0])
   const ticks = [max, Math.round(max / 2), 0]
