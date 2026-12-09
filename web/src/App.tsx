@@ -4,6 +4,7 @@ import { MentorShell } from './layout/MentorShell'
 import { StudentShell } from './layout/StudentShell'
 import Home from './pages/Home'
 import Kit from './pages/Kit'
+import Landing from './pages/landing/Landing'
 import Login from './pages/Login'
 import Analytics from './pages/management/Analytics'
 import Assign from './pages/management/Assign'
@@ -91,8 +92,10 @@ export default function App() {
   const path = usePath()
 
   if (path === '/kit') return <Kit />
-  if (path === '/landing' || path === '/external') return <Stub />
-  if (!user) return <Login />
+  if (path === '/landing') return <Landing />
+  if (path === '/external') return <Stub />
+  // Без входа корень сайта это рекламная страница, остальные адреса ведут на вход
+  if (!user) return path === '/' ? <Landing /> : <Login />
   if (user.role === 'STUDENT') return <StudentApp path={path} />
   if (user.role === 'MENTOR') return <MentorApp path={path} />
   if (user.role === 'MANAGEMENT') return <ManagementApp path={path} />

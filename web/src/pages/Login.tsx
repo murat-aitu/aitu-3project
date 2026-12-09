@@ -87,7 +87,7 @@ export default function Login() {
       </main>
 
       <footer className={styles.foot}>
-        <a className={styles.back} href="#/landing">{t('login.back')}</a>
+        <a className={styles.back} href="#/">{t('login.back')}</a>
         <span>{t('app.owner')}</span>
       </footer>
     </div>

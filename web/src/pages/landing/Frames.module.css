@@ -1,0 +1,383 @@
+/* Фрагменты продукта в рамке лендинга: те же приёмы, что в кабинете (кольца, тонкие полосы, линии). */
+
+/* Шаг 1: чат и карточка */
+.idea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bubble {
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.user {
+  align-self: flex-end;
+  background: var(--color-primary);
+  color: #fff;
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.bot {
+  align-self: flex-start;
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  background: var(--color-tint);
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+.botMark {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.card {
+  margin-top: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-md);
+  margin-bottom: var(--space-2);
+}
+
+.fields {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fields li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+.done {
+  color: var(--color-success);
+}
+
+.pending {
+  color: var(--color-primary);
+}
+
+/* Шаг 2: балл и критерии */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.reviewHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.reviewMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.auto {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--text-caption);
+  font-weight: 500;
+}
+
+.mentor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+.mentor strong {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-2xl);
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) 1fr 2rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.barName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transform-origin: left;
+  transform: scaleX(var(--v));
+  animation: bar-grow 900ms var(--ease-spring) both;
+  animation-delay: calc(200ms + var(--i) * 70ms);
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.barValue {
+  text-align: right;
+  color: var(--color-text-muted);
+}
+
+/* Шаг 3: готовность */
+.track3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.stages li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+.stages li:first-child {
+  border-top: 0;
+}
+
+.stageName {
+  flex: 1;
+  font-weight: 500;
+}
+
+.rungs {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.rungs i {
+  display: block;
+  width: 8px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.rungs i:nth-child(1) {
+  height: 8px;
+}
+.rungs i:nth-child(2) {
+  height: 13px;
+}
+.rungs i:nth-child(3) {
+  height: 18px;
+}
+
+.rungs .on {
+  background: var(--color-primary);
+}
+
+.waits {
+  width: 100%;
+  color: var(--color-primary);
+  font-size: var(--text-caption);
+}
+
+/* Шаг 4: питч */
+.pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.slide {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: #fff;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  overflow: hidden;
+}
+
+.slideNo {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  font-size: var(--text-xs);
+  opacity: 0.6;
+}
+
+.slideKicker {
+  font-size: var(--text-caption);
+  color: color-mix(in srgb, var(--color-primary) 45%, #fff);
+}
+
+.slideHead {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-lg);
+  line-height: 1.25;
+  max-width: 22ch;
+}
+
+.slideLines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--space-2);
+}
+
+.slideLines i {
+  display: block;
+  height: 3px;
+  width: 60%;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.slideLines i:nth-child(2) {
+  width: 48%;
+}
+.slideLines i:nth-child(3) {
+  width: 36%;
+}
+
+.thumbs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.thumbs li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thumbs li span {
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: var(--color-tint);
+}
+
+.thumbs .thumbOn {
+  color: var(--color-text);
+}
+
+.thumbs .thumbOn span {
+  background: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.exports {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.exports span {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .reviewHead,
+  .track3 {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .track3 {
+    gap: var(--space-4);
+  }
+
+  .stages {
+    width: 100%;
+  }
+
+  .bars li {
+    grid-template-columns: minmax(0, 1fr) 5rem 2rem;
+  }
+
+  .thumbs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track i {
+    animation: none;
+  }
+}

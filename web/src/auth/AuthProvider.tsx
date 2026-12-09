@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     sessionLogout()
     setUser(null)
     // Адрес сбрасываем: иначе следующий вход откроется там, где вы вышли (например, в профиле)
-    navigate('/', { replace: true })
+    navigate('/login', { replace: true })
   }, [])
 
   const value = useMemo<Auth>(() => ({ user, login, logout }), [user, login, logout])

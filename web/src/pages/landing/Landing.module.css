@@ -1,0 +1,460 @@
+/* Рекламная страница. Смелость потрачена в одном месте: название во всю ширину и лестница из четырёх ступеней.
+   Остальное тихо: линии вместо карточек, один синий блок, одно событие загрузки (ступени вырастают). */
+.page {
+  --gutter: clamp(var(--space-4), 4vw, var(--space-12));
+  --max: 1200px;
+  background: var(--color-surface);
+  min-height: 100dvh;
+}
+
+.hero,
+.path,
+.roles,
+.final,
+.insideInner,
+.headerInner,
+.footer {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Шапка: стекло, линия появляется после прокрутки */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--duration-base) var(--ease);
+}
+
+.scrolled {
+  border-bottom-color: var(--color-border);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.owner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-primary);
+}
+
+.ownerName {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sep {
+  width: 1px;
+  height: 20px;
+  background: var(--color-border);
+}
+
+.product {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-md);
+}
+
+.product svg {
+  color: var(--color-primary);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Первый экран */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: stretch;
+  padding-top: clamp(var(--space-12), 8vh, 6rem);
+  padding-bottom: var(--space-16);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.word {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(4.5rem, 11.5vw, 10.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  color: var(--color-text);
+  margin-left: -0.05em;
+}
+
+.title {
+  margin-top: var(--space-8);
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  max-width: 20ch;
+}
+
+.lead {
+  margin-top: var(--space-4);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  max-width: 44ch;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+/* Лестница: четыре ступени пути вплотную друг к другу, каждая следующая выше и насыщеннее.
+   Название этапа лежит на ступени, поэтому это читается как лестница, а не как график. */
+.stairs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  min-height: clamp(260px, 36vw, 500px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.stair {
+  height: calc(25% * (var(--i) + 1));
+  display: flex;
+}
+
+.block {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  padding: var(--space-4);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: color-mix(in srgb, var(--color-primary) calc(14% + var(--i) * 28.6%), var(--color-surface));
+  color: var(--color-text);
+  transform-origin: bottom;
+  animation: rise 900ms var(--ease-spring) both;
+  animation-delay: calc(150ms + var(--i) * 110ms);
+}
+
+.stair:nth-child(n + 3) .block {
+  color: #fff;
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.stairName {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Общие заголовки секций */
+.h2 {
+  font-size: clamp(1.75rem, 3.2vw, var(--text-3xl));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionLead {
+  font-size: 1.125rem;
+  color: var(--color-text-muted);
+  max-width: 46ch;
+}
+
+/* Путь: рамка стоит, шаги прокручиваются */
+.path {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--color-border);
+  scroll-margin-top: 64px;
+}
+
+.pathGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(var(--space-8), 6vw, 6rem);
+}
+
+.frameCol {
+  position: relative;
+}
+
+.frame {
+  position: sticky;
+  top: calc(50vh - 240px + 32px);
+  height: 480px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.slot {
+  position: absolute;
+  inset: 0;
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(12px) scale(0.985);
+  transition:
+    opacity var(--duration-base) var(--ease),
+    transform var(--duration-slow) var(--ease-spring);
+}
+
+.slotOn {
+  opacity: 1;
+  transform: none;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  min-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  opacity: 0.32;
+  transition: opacity var(--duration-slow) var(--ease);
+}
+
+.stepOn {
+  opacity: 1;
+}
+
+.stepTitle {
+  font-size: clamp(1.5rem, 2.4vw, var(--text-2xl));
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  max-width: 18ch;
+}
+
+.stepText {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  max-width: 42ch;
+}
+
+.inlineFrame {
+  display: none;
+}
+
+/* Роли */
+.roles {
+  padding-top: var(--space-16);
+  padding-bottom: var(--space-16);
+}
+
+.columns {
+  list-style: none;
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.columns li {
+  padding: 0 var(--space-8);
+  border-left: 1px solid var(--color-border);
+}
+
+.columns li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.colTitle {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.colText {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+/* Внутри университета: единственная заливка цветом на странице */
+.inside {
+  background: var(--color-primary);
+  color: #fff;
+  padding-block: var(--space-16);
+}
+
+.inside .columns li {
+  border-left-color: color-mix(in srgb, #fff 28%, transparent);
+}
+
+.inside .colText {
+  color: color-mix(in srgb, #fff 82%, transparent);
+}
+
+/* Финал */
+.final {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-top: 6rem;
+  padding-bottom: 6rem;
+}
+
+.finalMark {
+  color: var(--color-primary);
+  margin-bottom: var(--space-2);
+}
+
+.finalTitle {
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  max-width: 16ch;
+}
+
+.final a {
+  margin-top: var(--space-4);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-8);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.footer .owner {
+  color: var(--color-text-muted);
+}
+
+/* Планшет и телефон: рамка встаёт под каждый шаг, без липкости */
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+  }
+
+  .stairs {
+    min-height: 220px;
+  }
+
+  .block {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .pathGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .frameCol {
+    display: none;
+  }
+
+  .step {
+    min-height: 0;
+    opacity: 1;
+    padding: var(--space-12) 0;
+  }
+
+  .step + .step {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .inlineFrame {
+    display: block;
+    margin-top: var(--space-4);
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+    margin-top: var(--space-8);
+  }
+
+  .columns li,
+  .columns li:first-child {
+    padding: var(--space-6) 0;
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .inside .columns li {
+    border-top-color: color-mix(in srgb, #fff 28%, transparent);
+  }
+}
+
+@media (max-width: 560px) {
+  .ownerName,
+  .sep {
+    display: none;
+  }
+
+  .inlineFrame {
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}
