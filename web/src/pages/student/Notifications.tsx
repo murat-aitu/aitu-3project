@@ -56,22 +56,25 @@ export default function Notifications() {
   for (const n of notes.data ?? []) {
     const stage = t(stageKey(n.stage))
     const returned = n.kind === 'STAGE_RETURNED'
+    const reviewed = n.kind === 'REVIEW_DONE'
     const title =
       n.kind === 'STAGE_APPROVED' ? t('notif.stageApproved', { stage })
       : n.kind === 'STAGE_RETURNED' ? t('notif.stageReturned', { stage })
+      : reviewed ? t('notif.reviewDone', { score: n.score ?? '—' })
       : t('notif.trackCompleted')
     items.push({
       id: n.id,
       noteId: n.id,
       tone: returned ? 'warn' : 'ok',
-      icon: returned ? <ChatIcon /> : n.kind === 'TRACK_COMPLETED' ? <FlagIcon /> : <CheckCircleIcon />,
+      icon: returned || reviewed ? <ChatIcon /> : n.kind === 'TRACK_COMPLETED' ? <FlagIcon /> : <CheckCircleIcon />,
       title,
       projectId: n.projectId,
       project: list.find((p) => p.id === n.projectId)?.title ?? '',
       daysAgo: Math.max(0, Math.floor((now - Date.parse(n.createdAt)) / 86_400_000)),
       unread: !n.read,
       detail: n.comment,
-      section: 'track',
+      // Заключение ментора стоит в «Обзоре» проекта, решения по треку в «Треке»
+      section: reviewed ? 'overview' : 'track',
     })
   }
   // Срок этапа и балл берём настоящие из проектов; выдуманы только сами события и «когда они пришли»

@@ -82,6 +82,8 @@ export interface Project {
   advanceRequestedAt?: string
   /** Ментор вернул этап на доработку: комментарий и время. */
   advanceReturn?: { comment: string; at: string }
+  /** Студент доработал проект после заключения и попросил повторную экспертизу (пока ментор не ответил). */
+  reReviewRequestedAt?: string
   /** Ментор, который ведёт проект. Назначает руководство по предложению платформы. */
   mentorId?: string
   mentorAssignedAt?: string
@@ -113,6 +115,7 @@ export type NotificationKind =
   | 'STAGE_APPROVED'
   | 'STAGE_RETURNED'
   | 'TRACK_COMPLETED'
+  | 'REVIEW_DONE'
 
 export interface AppNotification {
   id: string
@@ -122,8 +125,10 @@ export interface AppNotification {
   kind: NotificationKind
   /** Этап, к которому относится событие. */
   stage: Stage
-  /** Комментарий ментора при возврате. */
+  /** Комментарий ментора при возврате или текст нового заключения. */
   comment?: string
+  /** Финальная оценка нового заключения. */
+  score?: number
   createdAt: string
   read: boolean
 }
@@ -173,10 +178,15 @@ export interface Comment {
   createdAt: string
 }
 
-/** Экспертное заключение ментора. Имеет приоритет над ИИ-оценкой. */
+/**
+ * Экспертное заключение ментора. Имеет приоритет над ИИ-оценкой.
+ * Заключения копятся историей (повторная экспертиза после доработки), действует последнее.
+ */
 export interface ExpertReview {
   id: string
   projectId: string
+  /** К какой версии проекта относится заключение. */
+  projectVersion: number
   mentorId: string
   conclusion: string
   finalScore: number // 0-100

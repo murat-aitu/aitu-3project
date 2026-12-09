@@ -2,6 +2,7 @@
 // поэтому экраны не знают, что именно под ними. Лишние параметры (ownerId, authorId, mentorId)
 // оставлены для совместимости и не отправляются: пользователя сервер берёт из токена.
 import { buildAnalytics, type Analytics, type Period } from '../domain/analytics'
+import { latestReview, requestReReview as requestReReviewFlow, sortReviews, submitReview, waitingSince } from '../domain/expertReview'
 import { withLoads, type MentorLoad } from '../domain/mentors'
 import { PROGRAMS } from '../domain/labels'
 import {
@@ -88,20 +89,67 @@ export const listComments = (projectId: string) => api<Comment[]>(`/projects/${p
 export const addComment = (projectId: string, _authorId: string, text: string) =>
   api<Comment>(`/projects/${projectId}/comments`, { method: 'POST', body: JSON.stringify({ text }) })
 
-export const submitExpertReview = (projectId: string, _mentorId: string, conclusion: string, finalScore: number) =>
-  api<ExpertReview>(`/projects/${projectId}/expert-review`, {
+/**
+ * Новое заключение. Правило «новое только по просьбе студента» проверяем и здесь: прежний бэкенд
+ * разрешал перезаписывать заключение в любой момент. Просьба о повторной экспертизе и уведомление
+ * студенту пока хранятся в браузере (api/extras.ts), см. docs/review-api.md.
+ */
+export async function submitExpertReview(
+  projectId: string,
+  mentorId: string,
+  conclusion: string,
+  finalScore: number,
+): Promise<ExpertReview> {
+  const [p, current] = await Promise.all([getProject(projectId), getExpertReview(projectId)])
+  const now = new Date().toISOString()
+  const { patch, notice } = submitReview(p, current, { mentorId, conclusion, finalScore }, now, '')
+  const saved = await api<ExpertReview>(`/projects/${projectId}/expert-review`, {
     method: 'POST',
     body: JSON.stringify({ conclusion, finalScore }),
   })
+  patchExtras(projectId, patch)
+  if (notice) addNotification(p.ownerId, projectId, notice, now)
+  return { ...saved, projectVersion: saved.projectVersion ?? p.version }
+}
+
+/**
+ * Прежний бэкенд не присылает версию заключения: считаем его заключением к текущей версии,
+ * чтобы не показывать студенту ложное «проект изменён после заключения».
+ */
+async function withReviewVersion(projectId: string, list: ExpertReview[]): Promise<ExpertReview[]> {
+  if (list.every((r) => r.projectVersion != null)) return list
+  const { version } = await getProject(projectId)
+  return list.map((r) => ({ ...r, projectVersion: r.projectVersion ?? version }))
+}
 
 /** 404 значит «заключения пока нет». */
 export async function getExpertReview(projectId: string): Promise<ExpertReview | undefined> {
   try {
-    return await api<ExpertReview>(`/projects/${projectId}/expert-review`)
+    const r = await api<ExpertReview>(`/projects/${projectId}/expert-review`)
+    return (await withReviewVersion(projectId, [r]))[0]
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return undefined
     throw e
   }
+}
+
+/** История заключений, от старых к новым. Пока бэкенд её не отдаёт (404), это одно действующее заключение. */
+export async function listExpertReviews(projectId: string): Promise<ExpertReview[]> {
+  try {
+    const list = await api<ExpertReview[]>(`/projects/${projectId}/expert-reviews`)
+    return withReviewVersion(projectId, sortReviews(list))
+  } catch (e) {
+    if (!(e instanceof ApiError && e.status === 404)) throw e
+    const one = await getExpertReview(projectId)
+    return one ? [one] : []
+  }
+}
+
+/** Студент просит повторную экспертизу. Пока без бэкенда: отметка в браузере. */
+export async function requestReReview(projectId: string): Promise<Project> {
+  const [p, reviews] = await Promise.all([getProject(projectId), listExpertReviews(projectId)])
+  patchExtras(projectId, requestReReviewFlow(p, latestReview(reviews), new Date().toISOString()).patch)
+  return getProject(projectId)
 }
 
 export async function showcase(filter: { direction?: string; stage?: string; minScore?: number }): Promise<Project[]> {
@@ -122,11 +170,11 @@ export async function mentorQueue(mentorId: string): Promise<QueueItem[]> {
   const withReview = await Promise.all(
     reviewed.map(async (project) => ({ project, review: await getExpertReview(project.id) })),
   )
-  // Сверху те, кто ждёт решения ментора по этапу
+  // Сверху те, кто ждёт решения ментора (этап или повторная экспертиза), дольше всех ждущие выше
   return [...waiting.map((p) => ({ project: withExtras(p) })).filter((i) => mine(i.project)), ...withReview].sort(
     (a, b) =>
-      Number(!b.project.advanceRequestedAt) - Number(!a.project.advanceRequestedAt) ||
-      (a.project.advanceRequestedAt ?? '').localeCompare(b.project.advanceRequestedAt ?? ''),
+      Number(!waitingSince(b.project)) - Number(!waitingSince(a.project)) ||
+      (waitingSince(a.project) ?? '').localeCompare(waitingSince(b.project) ?? ''),
   )
 }
 

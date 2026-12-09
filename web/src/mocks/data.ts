@@ -343,16 +343,50 @@ export const comments: Comment[] = [
   },
 ]
 
+/**
+ * Заключения менторов. Копятся историей, действует последнее (повторная экспертиза).
+ * p-1: заключение к версии 2, студент с тех пор доработал проект (версия 3) и может попросить новое.
+ * p-3: заключение к версии 1, студент доработал и уже попросил повторную экспертизу (см. mocks/api.ts).
+ * p-4: два заключения, второе после доработки.
+ */
 export const expertReviews: ExpertReview[] = [
+  {
+    id: 'r-5',
+    projectId: 'p-1',
+    projectVersion: 2,
+    mentorId: 'u-mentor-1',
+    conclusion: 'Проблема реальная, но спрос пока не подтверждён. Проведите пилот на одной группе и покажите, сколько студентов пользуются планом каждую неделю.',
+    finalScore: 70,
+    createdAt: '2026-11-24T12:00:00Z',
+  },
+  {
+    id: 'r-6',
+    projectId: 'p-3',
+    projectVersion: 1,
+    mentorId: 'u-mentor-1',
+    conclusion: 'Идея понятная, но риски невозврата не оценены. Опишите, как вы будете проверять платёжеспособность и что делать при просрочке.',
+    finalScore: 55,
+    createdAt: '2026-11-21T10:00:00Z',
+  },
+  {
+    id: 'r-0',
+    projectId: 'p-4',
+    projectVersion: 3,
+    mentorId: 'u-mentor-1',
+    conclusion: 'Техническая часть сильная, но экономика не посчитана: нет себестоимости комплекта и цены для фермера.',
+    finalScore: 76,
+    createdAt: '2026-11-18T12:00:00Z',
+  },
   {
     id: 'r-1',
     projectId: 'p-4',
+    projectVersion: 4,
     mentorId: 'u-mentor-1',
     conclusion: 'Сильная техническая команда и ясная экономика. Рекомендую к отбору в акселератор.',
     finalScore: 88,
     createdAt: '2026-12-02T12:00:00Z',
   },
-  { id: 'r-2', projectId: 'p-15', mentorId: 'u-mentor-4', conclusion: 'MVP работает, маршруты протестированы на 40 туристах. Защита этапа пройдена.', finalScore: 80, createdAt: '2026-11-30T10:00:00Z' },
-  { id: 'r-3', projectId: 'p-17', mentorId: 'u-mentor-3', conclusion: 'Пилот в одном ЦОН сократил ожидание вдвое. Трек пройден, рекомендую в акселератор.', finalScore: 86, createdAt: '2026-11-28T12:00:00Z' },
-  { id: 'r-4', projectId: 'p-18', mentorId: 'u-mentor-2', conclusion: 'Экономия 12% на пилотном этаже подтверждена данными. Трек пройден.', finalScore: 82, createdAt: '2026-11-25T10:00:00Z' },
+  { id: 'r-2', projectId: 'p-15', projectVersion: 3, mentorId: 'u-mentor-4', conclusion: 'MVP работает, маршруты протестированы на 40 туристах. Защита этапа пройдена.', finalScore: 80, createdAt: '2026-11-30T10:00:00Z' },
+  { id: 'r-3', projectId: 'p-17', projectVersion: 3, mentorId: 'u-mentor-3', conclusion: 'Пилот в одном ЦОН сократил ожидание вдвое. Трек пройден, рекомендую в акселератор.', finalScore: 86, createdAt: '2026-11-28T12:00:00Z' },
+  { id: 'r-4', projectId: 'p-18', projectVersion: 2, mentorId: 'u-mentor-2', conclusion: 'Экономия 12% на пилотном этаже подтверждена данными. Трек пройден.', finalScore: 82, createdAt: '2026-11-25T10:00:00Z' },
 ]

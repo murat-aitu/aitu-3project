@@ -17,6 +17,13 @@ import type {
   TrackDecision,
   User,
 } from '../domain/types'
+import {
+  latestReview,
+  requestReReview as requestReReviewFlow,
+  sortReviews,
+  submitReview,
+  waitingSince,
+} from '../domain/expertReview'
 import { seedTrack } from '../domain/track'
 import {
   advance as advanceFlow,
@@ -60,11 +67,22 @@ for (const w of waiting) {
   p.advanceRequestedAt = new Date(Date.now() - w.ago).toISOString()
 }
 
+// p-3: студент доработал проект после заключения и уже попросил повторную экспертизу
+{
+  const p = projects.find((x) => x.id === 'p-3')
+  if (p) p.reReviewRequestedAt = new Date(Date.now() - 5 * HOUR).toISOString()
+}
+
 const evaluations: Evaluation[] = structuredClone(seedEvaluations)
 const comments: Comment[] = structuredClone(seedComments)
 const reviews: ExpertReview[] = structuredClone(seedReviews)
 /** Уведомления студентам о решениях ментора, новые сверху. */
 const notifications: AppNotification[] = []
+
+/** Действующее (последнее) заключение по проекту. */
+const reviewOf = (projectId: string) => latestReview(reviews.filter((r) => r.projectId === projectId))
+/** Проект с баллом ментора из действующего заключения (итоговый балл берёт его первым). */
+const withExpertScore = (p: Project): Project => ({ ...p, expertScore: reviewOf(p.id)?.finalScore ?? null })
 
 /** Имитация сетевой задержки. */
 const delay = (ms = 300) => new Promise<void>((r) => setTimeout(r, ms))
@@ -120,7 +138,7 @@ export async function getProject(id: string): Promise<Project> {
 // POST /api/v1/projects
 export type NewProject = Omit<
   Project,
-  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore' | 'scoreHistory' | 'nextStep' | 'sentToMentorAt' | 'selectedPrograms' | 'evidence' | 'mentorConfirmed' | 'pitchBuiltAt' | 'trackCompletedAt'
+  'id' | 'version' | 'createdAt' | 'updatedAt' | 'latestScore' | 'scoreHistory' | 'nextStep' | 'sentToMentorAt' | 'selectedPrograms' | 'evidence' | 'mentorConfirmed' | 'pitchBuiltAt' | 'trackCompletedAt' | 'reReviewRequestedAt'
 >
 export async function createProject(input: NewProject): Promise<Project> {
   await delay()
@@ -268,19 +286,19 @@ export async function listEvaluations(projectId: string): Promise<Evaluation[]> 
 // GET /api/v1/mentor/queue
 export interface QueueItem {
   project: Project
-  /** Есть, если заключение уже дано. */
+  /** Действующее заключение, если уже дано. */
   review?: ExpertReview
 }
 export async function mentorQueue(mentorId: string): Promise<QueueItem[]> {
   await delay()
   return projects
     .filter((project) => project.mentorId === mentorId)
-    .map((project) => ({ project, review: reviews.find((r) => r.projectId === project.id) }))
+    .map((project) => ({ project, review: reviewOf(project.id) }))
     .sort(
       (a, b) =>
-        Number(!b.project.advanceRequestedAt) - Number(!a.project.advanceRequestedAt) ||
-        // дольше всех ждущие идут выше
-        (a.project.advanceRequestedAt ?? '').localeCompare(b.project.advanceRequestedAt ?? '') ||
+        // сверху ждущие решения ментора (этап или повторная экспертиза), дольше всех ждущие выше
+        Number(!waitingSince(b.project)) - Number(!waitingSince(a.project)) ||
+        (waitingSince(a.project) ?? '').localeCompare(waitingSince(b.project) ?? '') ||
         Number(!!a.review) - Number(!!b.review) ||
         a.project.updatedAt.localeCompare(b.project.updatedAt),
     )
@@ -308,7 +326,7 @@ export async function addComment(
   return c
 }
 
-// POST /api/v1/projects/{id}/expert-review
+// POST /api/v1/projects/{id}/expert-review  (новое заключение к текущей версии; старые остаются в истории)
 export async function submitExpertReview(
   projectId: string,
   mentorId: string,
@@ -316,23 +334,37 @@ export async function submitExpertReview(
   finalScore: number,
 ): Promise<ExpertReview> {
   await delay()
-  if (reviews.some((r) => r.projectId === projectId)) throw new Error('Заключение уже дано')
-  const r: ExpertReview = {
-    id: nextId('r'),
-    projectId,
-    mentorId,
-    conclusion,
-    finalScore,
-    createdAt: new Date().toISOString(),
-  }
-  reviews.push(r)
-  return r
+  const p = projects.find((x) => x.id === projectId)
+  if (!p) throw new Error('Проект не найден')
+  const now = new Date().toISOString()
+  const result = submitReview(p, reviewOf(projectId), { mentorId, conclusion, finalScore }, now, nextId('r'))
+  reviews.push(result.review)
+  applyFlow(p, result, now)
+  return { ...result.review }
 }
+
+// GET /api/v1/projects/{id}/expert-review  (действующее заключение; 404, если нет)
 export async function getExpertReview(
   projectId: string,
 ): Promise<ExpertReview | undefined> {
   await delay(150)
-  return reviews.find((r) => r.projectId === projectId)
+  const r = reviewOf(projectId)
+  return r && { ...r }
+}
+
+// GET /api/v1/projects/{id}/expert-reviews  (все заключения, от старых к новым)
+export async function listExpertReviews(projectId: string): Promise<ExpertReview[]> {
+  await delay(150)
+  return sortReviews(reviews.filter((r) => r.projectId === projectId)).map((r) => ({ ...r }))
+}
+
+// POST /api/v1/projects/{id}/expert-review/request  (студент: повторная экспертиза после доработки)
+export async function requestReReview(projectId: string): Promise<Project> {
+  await delay()
+  const p = projects.find((x) => x.id === projectId)
+  if (!p) throw new Error('Проект не найден')
+  const now = new Date().toISOString()
+  return applyFlow(p, requestReReviewFlow(p, reviewOf(projectId), now), now)
 }
 
 // GET /api/v1/analytics?period=TRIMESTER|YEAR|ALL
@@ -343,7 +375,7 @@ export async function getAnalytics(period: Period): Promise<Analytics> {
   const now = new Date()
   cohort ??= demoCohort(now)
   // Балл ментора хранится в заключениях; итоговый балл берёт его первым
-  const own = projects.map((p) => ({ ...p, expertScore: reviews.find((r) => r.projectId === p.id)?.finalScore ?? null }))
+  const own = projects.map(withExpertScore)
   return buildAnalytics([...own, ...cohort], period, now, cohort.length)
 }
 
@@ -459,7 +491,7 @@ export async function showcase(filter: {
 }): Promise<Project[]> {
   await delay()
   return projects
-    .map((p) => ({ ...p, expertScore: reviews.find((r) => r.projectId === p.id)?.finalScore ?? null }))
+    .map(withExpertScore)
     .filter(
     (p) =>
       (!filter.direction || p.direction === filter.direction) &&

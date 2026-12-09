@@ -140,6 +140,8 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
+  /* Место под метку «Финал NN» есть всегда: баллы ИИ стоят одной колонкой, есть метка или нет */
+  min-width: 128px;
 }
 
 .chev {
@@ -167,6 +169,7 @@
   .rowEnd {
     grid-column: 1 / -1;
     justify-content: flex-start;
+    min-width: 0;
   }
   .chev {
     display: none;

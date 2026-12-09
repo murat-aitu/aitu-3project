@@ -5,7 +5,7 @@ import type { AppNotification, AttachedFile, Project, RungNo, Stage, TrackDecisi
 // и, если нужно, событие для уведомления студенту. Ими пользуются и моки, и локальный слой api/extras.ts;
 // когда появится бэкенд, те же правила проверяет сервер (и роль тоже: здесь её нет).
 
-export type Notice = Pick<AppNotification, 'kind' | 'stage' | 'comment'>
+export type Notice = Pick<AppNotification, 'kind' | 'stage' | 'comment' | 'score'>
 
 export interface FlowResult {
   patch: Partial<Project>

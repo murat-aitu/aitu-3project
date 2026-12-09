@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getExpertReview, getProject, listDemoUsers, listMentors, toggleProgram } from '../../api'
+import { getProject, listDemoUsers, listExpertReviews, listMentors, toggleProgram } from '../../api'
 import { needsMentor } from '../../domain/mentors'
 import { MentorPicker } from './MentorPicker'
 import { directionKey, programKey, PROGRAMS, stageKey } from '../../domain/labels'
@@ -70,7 +70,7 @@ export default function ProjectView({ projectId }: { projectId: string }) {
   const proj = useLoad(() => getProject(projectId), projectId, `project:${projectId}`)
   const [patch, setPatch] = useState<Project | null>(null)
   const ev = useEvaluations(projectId)
-  const review = useLoad(() => getExpertReview(projectId), projectId)
+  const review = useLoad(() => listExpertReviews(projectId), projectId)
   const users = useLoad(() => listDemoUsers(), 'users')
   const [mentorsTick, setMentorsTick] = useState(0)
   const mentors = useLoad(() => listMentors(), `mentors#${mentorsTick}`)
@@ -97,7 +97,7 @@ export default function ProjectView({ projectId }: { projectId: string }) {
 
   const latest = ev.latestDone
   const ready = readinessOf(p)
-  const expert = review.data
+  const expert = review.data?.at(-1)
   const mentor = (users.data ?? []).find((u) => u.id === expert?.mentorId)
 
   return (
@@ -146,7 +146,7 @@ export default function ProjectView({ projectId }: { projectId: string }) {
           </Card>
 
           {expert ? (
-            <ExpertReviewCard review={expert} mentor={mentor} />
+            <ExpertReviewCard review={expert} mentor={mentor} history={review.data?.slice(0, -1)} users={users.data ?? []} />
           ) : (
             !review.loading && <p className={styles.muted}>{t('pv.noConclusion')}</p>
           )}

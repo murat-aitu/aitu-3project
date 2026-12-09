@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../../auth'
 import { directionKey, stageKey } from '../../domain/labels'
+import { CONCLUSION_MIN_CHARS, reviewState } from '../../domain/expertReview'
 import { READINESS_TOTAL, readinessOf } from '../../domain/track'
-import type { Project } from '../../domain/types'
+import type { ExpertReview, Project } from '../../domain/types'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useAnchorTabs } from '../../hooks/useAnchorTabs'
 import { useEvaluations } from '../../hooks/useEvaluations'
@@ -12,10 +13,10 @@ import { useI18n } from '../../i18n'
 import type { TranslationKey } from '../../i18n/ru'
 import {
   addComment,
-  getExpertReview,
   getProject,
   listComments,
   listDemoUsers,
+  listExpertReviews,
   submitExpertReview,
 } from '../../api'
 import { useTransitionReady } from '../../router/viewTransition'
@@ -54,7 +55,8 @@ export default function Review({ projectId }: { projectId: string }) {
   // Решения по треку возвращают свежий проект: подменяем им загруженный, не перезагружая экран
   const [patch, setPatch] = useState<Project | null>(null)
   const ev = useEvaluations(projectId)
-  const review = useLoad(() => getExpertReview(projectId), projectId)
+  // Все заключения по проекту: действует последнее, прошлые видны историей
+  const reviews = useLoad(() => listExpertReviews(projectId), projectId)
   const comments = useLoad(() => listComments(projectId), projectId)
   const users = useLoad(() => listDemoUsers(), 'users')
   const tabsList = sideWide ? TABS_WIDE : TABS_NARROW
@@ -85,15 +87,46 @@ export default function Review({ projectId }: { projectId: string }) {
   const ready = readinessOf(p)
   const tabs: PillTab<Tab>[] = tabsList.map((value) => ({ value, label: t(TAB_LABEL[value]) }))
 
-  const conclusion = review.loading ? (
+  const reviewList = reviews.data ?? []
+  const current = reviewList.at(-1)
+  const state = reviewState(p, current)
+  // Новое заключение снимает просьбу о повторной экспертизе: убираем её сразу, без перезагрузки проекта
+  const onReviewed = () => {
+    setPatch({ ...p, reReviewRequestedAt: undefined })
+    reviews.reload()
+  }
+  const currentCard = current && (
+    <ExpertReviewCard
+      review={current}
+      mentor={allUsers.find((u) => u.id === current.mentorId)}
+      history={reviewList.slice(0, -1)}
+      users={allUsers}
+    />
+  )
+
+  const conclusion = reviews.loading ? (
     <Skeleton height={200} radius={16} />
-  ) : review.data ? (
+  ) : state === 'NONE' || state === 'REQUESTED' ? (
     <>
-      <p className={styles.success} role="status">{t('mentor.review.done')}</p>
-      <ExpertReviewCard review={review.data} mentor={allUsers.find((u) => u.id === review.data?.mentorId)} />
+      <ReviewForm
+        projectId={projectId}
+        mentorId={user?.id ?? ''}
+        aiScore={latest?.totalScore}
+        previous={current}
+        onDone={onReviewed}
+      />
+      {/* Повторная экспертиза: прошлое заключение под формой, чтобы видеть, что просили доработать */}
+      {currentCard}
     </>
   ) : (
-    <ReviewForm projectId={projectId} mentorId={user?.id ?? ''} aiScore={latest?.totalScore} onDone={review.reload} />
+    <>
+      {state === 'OUTDATED' ? (
+        <p className={project.notice}>{t('mentor.re.outdated')}</p>
+      ) : (
+        <p className={styles.success} role="status">{t('mentor.review.done')}</p>
+      )}
+      {currentCard}
+    </>
   )
 
   const discussion = (
@@ -129,6 +162,17 @@ export default function Review({ projectId }: { projectId: string }) {
                 <button type="button" className={styles.decideGo} onClick={() => nav.goTo('track')}>
                   {t('mentor.decide.go')}
                 </button>
+              </div>
+            )}
+            {state === 'REQUESTED' && current && (
+              <div className={styles.decideBar} role="status">
+                <span>{t('mentor.re.banner', { old: current.projectVersion, n: p.version })}</span>
+                {/* На широком экране заключение и так видно справа */}
+                {!sideWide && (
+                  <button type="button" className={styles.decideGo} onClick={() => nav.goTo('conclusion')}>
+                    {t('mentor.re.go')}
+                  </button>
+                )}
               </div>
             )}
             <Card padding="lg" className={project.hero}>
@@ -231,21 +275,26 @@ function ReviewForm({
   projectId,
   mentorId,
   aiScore,
+  previous,
   onDone,
 }: {
   projectId: string
   mentorId: string
   aiScore?: number
+  /** Прошлое заключение, если это повторная экспертиза. */
+  previous?: ExpertReview
   onDone: () => void
 }) {
   const { t } = useI18n()
   const [text, setText] = useState('')
-  const [score, setScore] = useState(aiScore !== undefined ? String(aiScore) : '')
+  // Повторная экспертиза начинается с прошлой оценки ментора, первая с балла ИИ
+  const start = previous?.finalScore ?? aiScore
+  const [score, setScore] = useState(start !== undefined ? String(start) : '')
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  const textOk = text.trim().length >= 20
+  const textOk = text.trim().length >= CONCLUSION_MIN_CHARS
   const scoreOk = isScore(score)
 
   async function submit(e: FormEvent) {
@@ -266,7 +315,7 @@ function ReviewForm({
   return (
     <Card padding="lg" surface="card">
       <form className={styles.form} onSubmit={submit} noValidate>
-        <h2>{t('mentor.review.formTitle')}</h2>
+        <h2>{previous ? t('mentor.re.formTitle') : t('mentor.review.formTitle')}</h2>
         <TextArea
           label={t('mentor.review.conclusion')}
           hint={t('mentor.review.conclusionHint')}
@@ -277,7 +326,15 @@ function ReviewForm({
         />
         <TextInput
           label={t('mentor.review.score')}
-          hint={aiScore !== undefined ? t('mentor.review.scoreHintAi', { n: aiScore }) : t('mentor.review.scoreHint')}
+          hint={
+            previous
+              ? aiScore !== undefined
+                ? t('mentor.re.scoreHintAi', { prev: previous.finalScore, ai: aiScore })
+                : t('mentor.re.scoreHint', { prev: previous.finalScore })
+              : aiScore !== undefined
+                ? t('mentor.review.scoreHintAi', { n: aiScore })
+                : t('mentor.review.scoreHint')
+          }
           error={tried && !scoreOk ? t('mentor.review.scoreError') : undefined}
           value={score}
           onChange={(e) => setScore(e.target.value)}

@@ -1,4 +1,5 @@
-// Данные, которых пока нет в бэкенде (трек инкубации, уведомления, отбор в программы, «отправить ментору»).
+// Данные, которых пока нет в бэкенде (трек инкубации, уведомления, отбор в программы, «отправить ментору»,
+// просьба о повторной экспертизе).
 // В режиме реального API хранятся в localStorage браузера и накладываются на ответы сервера.
 // Когда друг добавит эндпоинты, этот слой заменяется запросами.
 import { seedTrack } from '../domain/track'
@@ -12,6 +13,7 @@ export interface Extras {
   pitchBuiltAt?: string
   advanceRequestedAt?: string
   advanceReturn?: { comment: string; at: string }
+  reReviewRequestedAt?: string
   trackCompletedAt?: string
   selectedPrograms?: Program[]
   mentorId?: string
@@ -48,6 +50,7 @@ export function withExtras<T extends Project>(p: T): T {
     pitchBuiltAt: 'pitchBuiltAt' in e ? e.pitchBuiltAt : seed.pitchBuiltAt,
     advanceRequestedAt: e.advanceRequestedAt,
     advanceReturn: e.advanceReturn,
+    reReviewRequestedAt: e.reReviewRequestedAt,
     trackCompletedAt: e.trackCompletedAt,
     selectedPrograms: e.selectedPrograms,
     mentorId: e.mentorId ?? p.mentorId,

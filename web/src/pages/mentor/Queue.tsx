@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../../auth'
+import { waitingSince } from '../../domain/expertReview'
 import { directionKey, stageKey } from '../../domain/labels'
 import { useFormatDate } from '../../hooks/useFormatDate'
 import { useLoad } from '../../hooks/useLoad'
@@ -35,6 +36,9 @@ function Row({ item }: { item: QueueItem }) {
           {p.advanceRequestedAt && (
             <span className={styles.rowReason}>{t('mentor.queue.reason', { stage: t(stageKey(p.stage)) })}</span>
           )}
+          {p.reReviewRequestedAt && (
+            <span className={styles.rowReason}>{t('mentor.queue.reasonReview', { n: p.version })}</span>
+          )}
         </span>
         <AvatarStack names={p.team.map((m) => m.fullName)} />
         <span className={styles.rowScore}>
@@ -62,7 +66,7 @@ function prefetch(list: QueueItem[]): QueueItem[] {
   return list
 }
 
-/** Очередь ментора: сначала проекты, которые ждут его решения по этапу (с причиной в строке), затем все. */
+/** Очередь ментора: сначала проекты, которые ждут его решения (этап или повторная экспертиза, причина в строке), затем все. */
 export default function Queue() {
   const { t } = useI18n()
   const { user } = useAuth()
@@ -76,7 +80,8 @@ export default function Queue() {
   useTransitionReady(!loading)
 
   const items = data ?? []
-  const decide = items.filter((i) => i.project.advanceRequestedAt)
+  // Решения ментора ждут этапы трека и просьбы о повторной экспертизе
+  const decide = items.filter((i) => waitingSince(i.project))
   const tabs: PillTab<Tab>[] = [
     { value: 'DECIDE', label: t('mentor.queue.tabDecide'), count: decide.length },
     { value: 'ALL', label: t('mentor.queue.tabAll'), count: items.length },

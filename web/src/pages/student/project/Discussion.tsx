@@ -1,15 +1,43 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useViewState } from '../../../hooks/useViewState'
-import type { Comment, ExpertReview, User } from '../../../domain/types'
+import { reviewState } from '../../../domain/expertReview'
+import type { Comment, ExpertReview, Project, User } from '../../../domain/types'
 import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useI18n } from '../../../i18n'
+import { requestReReview } from '../../../api'
 import { Avatar, Badge, Button, Card, TextArea } from '../../../ui'
 import styles from './project.module.css'
 
-/** Заключение ментора: важнее автоматической ИИ-оценки, поэтому стоит выше неё. */
-export function ExpertReviewCard({ review, mentor }: { review: ExpertReview; mentor?: User }) {
+/** Кто и когда дал заключение и к какой версии проекта. */
+function ReviewMeta({ review, mentor }: { review: ExpertReview; mentor?: User }) {
   const { t } = useI18n()
   const date = useFormatDate()
+  return (
+    <p className={styles.caption}>
+      {mentor?.fullName ? `${mentor.fullName}, ` : ''}{date(review.createdAt)}, {t('expert.version', { n: review.projectVersion })}
+    </p>
+  )
+}
+
+/**
+ * Заключение ментора: важнее автоматической ИИ-оценки, поэтому стоит выше неё.
+ * `history`: прошлые заключения (повторная экспертиза), свёрнуты под текущим.
+ * `children`: действие под заключением, например просьба о повторной экспертизе.
+ */
+export function ExpertReviewCard({
+  review,
+  mentor,
+  history = [],
+  users = [],
+  children,
+}: {
+  review: ExpertReview
+  mentor?: User
+  history?: ExpertReview[]
+  users?: User[]
+  children?: ReactNode
+}) {
+  const { t } = useI18n()
   return (
     <Card padding="lg" surface="card" className={styles.expert}>
       <div className={styles.heroHead}>
@@ -17,11 +45,74 @@ export function ExpertReviewCard({ review, mentor }: { review: ExpertReview; men
         <Badge tone="success">{t('expert.final')}: {review.finalScore}</Badge>
       </div>
       <p>{review.conclusion}</p>
-      <p className={styles.caption}>
-        {mentor?.fullName ? `${mentor.fullName}, ` : ''}{date(review.createdAt)}
-      </p>
+      <ReviewMeta review={review} mentor={mentor} />
       <p className={styles.caption}>{t('expert.priority')}</p>
+      {children}
+      {history.length > 0 && (
+        <details className={styles.reviewHistory}>
+          <summary>{t('expert.history', { n: history.length })}</summary>
+          <ol>
+            {/* Новые сверху: ближайшее к текущему заключение читается первым */}
+            {[...history].reverse().map((r) => (
+              <li key={r.id}>
+                <p className={styles.reviewHistoryHead}>{t('expert.historyItem', { n: r.projectVersion, score: r.finalScore })}</p>
+                <p>{r.conclusion}</p>
+                <ReviewMeta review={r} mentor={users.find((u) => u.id === r.mentorId)} />
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
     </Card>
+  )
+}
+
+/**
+ * Повторная экспертиза у студента: если проект изменён после заключения, можно отправить его ментору снова.
+ * После отправки вместо кнопки строка о том, что ждём новое заключение.
+ */
+export function ReReviewAction({
+  project: p,
+  review,
+  aiCurrent,
+  onDone,
+}: {
+  project: Project
+  review: ExpertReview
+  /** ИИ-оценка уже есть для текущей версии проекта. */
+  aiCurrent: boolean
+  onDone: (updated: Project) => void
+}) {
+  const { t } = useI18n()
+  const date = useFormatDate()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const state = reviewState(p, review)
+
+  if (state === 'REQUESTED' && p.reReviewRequestedAt) {
+    return <p className={styles.notice} role="status">{t('re.requested', { date: date(p.reReviewRequestedAt) })}</p>
+  }
+  if (state !== 'OUTDATED') return null
+
+  async function send() {
+    setBusy(true)
+    setFailed(false)
+    try {
+      onDone(await requestReReview(p.id))
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className={styles.reReview}>
+      <p>{t('re.outdated', { old: review.projectVersion, n: p.version })}</p>
+      {!aiCurrent && <p className={styles.caption}>{t('re.aiHint')}</p>}
+      {failed && <p role="alert" className={styles.noticeError}>{t('re.error')}</p>}
+      <Button variant="secondary" loading={busy} onClick={send}>{t('re.request')}</Button>
+    </div>
   )
 }
 

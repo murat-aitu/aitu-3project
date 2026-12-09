@@ -8,13 +8,13 @@ import { useFormatDate } from '../../../hooks/useFormatDate'
 import { useLoad } from '../../../hooks/useLoad'
 import { useMedia } from '../../../hooks/useMedia'
 import { useI18n } from '../../../i18n'
-import { addComment, getExpertReview, getProject, listComments, listDemoUsers } from '../../../api'
+import { addComment, getProject, listComments, listDemoUsers, listExpertReviews } from '../../../api'
 import { savedScroll, takePendingSection } from '../../../router/hash'
 import { useTransitionReady } from '../../../router/viewTransition'
 import { ButtonLink, Card, PillTabs, Skeleton, Stepper, SurfaceProvider, ToTopButton, type PillTab } from '../../../ui'
 import { ActionsPanel, ActionsTop } from './Actions'
 import { CriteriaList } from './CriteriaList'
-import { CommentsCard, ExpertReviewCard } from './Discussion'
+import { CommentsCard, ExpertReviewCard, ReReviewAction } from './Discussion'
 import { Hero } from './Hero'
 import { ProjectInfo } from './ProjectInfo'
 import { ScoreHistory } from './ScoreHistory'
@@ -61,7 +61,8 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const project = useLoad(() => getProject(projectId), projectId, `project:${projectId}`)
   const ev = useEvaluations(projectId)
   const comments = useLoad(() => listComments(projectId), projectId)
-  const review = useLoad(() => getExpertReview(projectId), projectId)
+  // Все заключения ментора, от старых к новым: действует последнее, прошлые показываем историей
+  const reviews = useLoad(() => listExpertReviews(projectId), projectId)
   const users = useLoad(() => listDemoUsers(), 'users')
   // Переход из списка ждёт проект и оценки, чтобы балл и название успели перетечь
   useTransitionReady(!project.loading && !ev.loading)
@@ -154,6 +155,8 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
   const allUsers = users.data ?? []
   const done = ev.items.filter((e) => e.status === 'DONE')
   const previous = done.length >= 2 ? done[done.length - 2] : null
+  const reviewList = reviews.data ?? []
+  const review = reviewList.at(-1) ?? null
   const tabs: PillTab<Tab>[] = TABS.map((value) => ({ value, label: t(`project.tab.${value}`) }))
 
   const reply = async (text: string) => {
@@ -193,11 +196,20 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
         <SurfaceProvider value="section">
         <div className={styles.mainCol}>
           <section id="overview" ref={anchor('overview')} className={styles.anchor}>
-            {review.data && (
+            {review && (
               <ExpertReviewCard
-                review={review.data}
-                mentor={allUsers.find((u) => u.id === review.data?.mentorId)}
-              />
+                review={review}
+                mentor={allUsers.find((u) => u.id === review.mentorId)}
+                history={reviewList.slice(0, -1)}
+                users={allUsers}
+              >
+                <ReReviewAction
+                  project={p}
+                  review={review}
+                  aiCurrent={ev.latestDone?.projectVersion === p.version}
+                  onDone={setPatch}
+                />
+              </ExpertReviewCard>
             )}
             <Hero project={p} ev={ev} />
           </section>
@@ -238,7 +250,7 @@ export default function ProjectPage({ projectId }: { projectId: string }) {
 
         {desktop && (
           <aside className={styles.side}>
-            <ActionsPanel project={p} ev={ev} review={review.data ?? null} />
+            <ActionsPanel project={p} ev={ev} review={review} />
           </aside>
         )}
       </div>

@@ -27,7 +27,7 @@ interface Item {
 
 /**
  * Уведомления ментора. Заглушка для демо: настоящих событий для ментора в бэкенде ещё нет.
- * «Этап ждёт решения» собран из реальной очереди, остальное образец на тех же проектах.
+ * «Этап ждёт решения» и «просит повторную экспертизу» собраны из реальной очереди, остальное образец на тех же проектах.
  */
 export default function MentorNotifications() {
   const { t } = useI18n()
@@ -53,8 +53,20 @@ export default function MentorNotifications() {
       unread: true,
     })
   }
+  for (const p of projects.filter((x) => x.reReviewRequestedAt)) {
+    items.push({
+      id: `rereview-${p.id}`,
+      tone: 'warn',
+      icon: <ChatIcon />,
+      title: t('mentor.notif.reReview', { n: p.version }),
+      projectId: p.id,
+      project: p.title,
+      daysAgo: days(p.reReviewRequestedAt ?? ''),
+      unread: true,
+    })
+  }
   // Образцы на проектах очереди, чтобы экран можно было посмотреть целиком
-  const rest = projects.filter((x) => !x.advanceRequestedAt)
+  const rest = projects.filter((x) => !x.advanceRequestedAt && !x.reReviewRequestedAt)
   const [a, b, c] = rest
   if (a) {
     items.push({
