@@ -25,14 +25,14 @@ function pick<T>(r: () => number, items: readonly T[], weights: readonly number[
 }
 
 const TITLES = [
-  'Расписание без накладок', 'Умная парковка кампуса', 'Карта доступной среды', 'Чат-бот приёмной комиссии',
-  'Учёт энергии в общежитии', 'Подбор стажировок по навыкам', 'Голосовой помощник для незрячих', 'Мониторинг воздуха в аудиториях',
-  'Маркетплейс репетиторов', 'Распознавание брака на линии', 'Цифровой паспорт оборудования', 'Сервис коротких курсов на казахском',
-  'Трекер привычек для студентов', 'Аналитика продаж для малого бизнеса', 'Платформа волонтёров города', 'Проверка кода с подсказками',
-  'Сортировка отходов по фото', 'Онлайн-запись в спортзал кампуса', 'Кибертренажёр для школьников', 'Прогноз урожая по спутнику',
-  'Бронирование переговорных', 'Помощник для госуслуг', 'Детектор фишинговых писем', 'Учёт лекарств в аптечке',
-  'Платформа студенческих медиа', 'Оценка качества дорог', 'Симулятор собеседований', 'Финансовая грамотность для подростков',
-  'Сервис обмена учебниками', 'Сканер документов для архива', 'Анализ отзывов о кафе', 'Навигатор по кампусу',
+  'Clash-free timetable', 'Smart campus parking', 'Accessibility map', 'Admissions chatbot',
+  'Dormitory energy tracking', 'Skill-based internship matching', 'Voice assistant for the blind', 'Classroom air monitoring',
+  'Tutor marketplace', 'Production line defect detection', 'Digital equipment passport', 'Short courses in Kazakh',
+  'Habit tracker for students', 'Sales analytics for small business', 'City volunteer platform', 'Code review with hints',
+  'Waste sorting from a photo', 'Online campus gym booking', 'Cyber trainer for schoolchildren', 'Satellite crop forecast',
+  'Meeting room booking', 'Public services helper', 'Phishing email detector', 'Medicine cabinet tracker',
+  'Student media platform', 'Road quality assessment', 'Interview simulator', 'Financial literacy for teenagers',
+  'Textbook exchange', 'Document scanner for archives', 'Cafe review analysis', 'Campus navigator',
 ]
 
 const DIRECTIONS: Direction[] = ['EDUCATION', 'HEALTH', 'FINTECH', 'ECOLOGY', 'INDUSTRY', 'AI']

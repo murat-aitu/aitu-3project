@@ -141,16 +141,16 @@ export function gateFor(p: Project): Gate {
 // ---- Демо-данные ----
 
 const SAMPLE: Record<Stage, Partial<Record<Rung, string>>> = {
-  IDEA: { 2: 'Поговорили с 7 студентами из общежития, все жалуются на одно и то же. Заметки: https://example.com/interviews' },
+  IDEA: { 2: 'We talked to 7 students from the dormitory and they all complain about the same thing. Notes: https://example.com/interviews' },
   VALIDATION: {
-    1: 'Думаем, что пользоваться будут первокурсники: им сложнее всего найти свободную аудиторию.',
-    2: 'Опрос в двух потоках: 64 ответа, 41% готовы пользоваться. Результаты: https://example.com/survey',
+    1: 'We think first-year students will use it: they have the hardest time finding a free classroom.',
+    2: 'Survey across two cohorts: 64 responses, 41% are ready to use it. Results: https://example.com/survey',
   },
   MVP: {
-    2: 'Работающий прототип для Android, собран за месяц. Демо: https://example.com/prototype',
-    3: 'Прототипом пользуются 23 студента, 9 заходят каждую неделю. Демо: https://example.com/demo',
+    2: 'A working Android prototype, built in a month. Demo: https://example.com/prototype',
+    3: '23 students use the prototype and 9 of them visit every week. Demo: https://example.com/demo',
   },
-  PITCH: { 2: 'Записали репетицию питча на 3 минуты: https://example.com/pitch-video' },
+  PITCH: { 2: 'We recorded a 3-minute pitch rehearsal: https://example.com/pitch-video' },
 }
 
 /** Демо-трек: прошлые этапы пройдены с доказательствами, на текущем часть работы сделана. */

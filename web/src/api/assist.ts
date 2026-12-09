@@ -166,12 +166,12 @@ const SAMPLE: Partial<Draft> = {
   title: 'StudyBuddy',
   direction: 'EDUCATION',
   problem:
-    'Первокурсники тратят по 2–3 часа в неделю на поиск конспектов и не знают, какие темы повторять перед рубежным контролем.',
+    'First-year students spend 2-3 hours a week looking for lecture notes and do not know which topics to review before midterms.',
   solution:
-    'Мобильное приложение собирает конспекты группы по курсам и по результатам мини-тестов составляет личный план повторения.',
+    'A mobile app collects the lecture notes of the whole group by course and builds a personal review plan from mini-test results.',
   market:
-    'Студенты первых курсов вузов Казахстана. Начинаем с Astana IT University, затем другие технические вузы Астаны.',
-  businessModel: 'Бесплатно для студентов, платная подписка для вузов с аналитикой успеваемости.',
+    'First-year students at universities in Kazakhstan. We start with Astana IT University, then other technical universities in Astana.',
+  businessModel: 'Free for students, a paid subscription for universities with academic performance analytics.',
 }
 
 // POST /api/v1/assist/extract

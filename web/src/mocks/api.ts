@@ -55,9 +55,9 @@ for (const p of projects) {
  */
 const HOUR = 3_600_000
 const waiting: Array<{ id: string; ago: number; stage3: string }> = [
-  { id: 'p-11', ago: 2 * HOUR, stage3: 'Защитили питч на репетиции перед группой из 12 человек, замечания по темпу учли. Запись: https://example.com/defense' },
-  { id: 'p-7', ago: 26 * HOUR, stage3: 'Прототипом пользуются 23 студента, 9 заходят каждую неделю. Демо: https://example.com/fintrack-usage' },
-  { id: 'p-10', ago: 50 * HOUR, stage3: 'Запустили на двух станках: 14 студентов записались на практику через приложение. Отчёт: https://example.com/robolab-pilot' },
+  { id: 'p-11', ago: 2 * HOUR, stage3: 'We defended the pitch at a rehearsal in front of a group of 12 and took their notes on pace into account. Recording: https://example.com/defense' },
+  { id: 'p-7', ago: 26 * HOUR, stage3: '23 students use the prototype and 9 of them visit every week. Demo: https://example.com/fintrack-usage' },
+  { id: 'p-10', ago: 50 * HOUR, stage3: 'Launched on two machines: 14 students booked practice through the app. Report: https://example.com/robolab-pilot' },
 ]
 for (const w of waiting) {
   const p = projects.find((x) => x.id === w.id)
@@ -109,7 +109,7 @@ const nextId = (p: string) => `${p}-${++seq}`
 export async function demoLogin(role: DemoRole): Promise<User> {
   await delay()
   const user = users.find((u) => u.role === role)
-  if (!user) throw new Error('Демо-пользователь не найден')
+  if (!user) throw new Error('Demo user not found')
   return user
 }
 
@@ -122,7 +122,7 @@ export async function listDemoUsers(): Promise<User[]> {
 // GET /api/v1/projects (мои проекты)
 export async function listMyProjects(ownerId: string): Promise<Project[]> {
   await delay()
-  if (simulate === 'error') throw new Error('Сеть недоступна')
+  if (simulate === 'error') throw new Error('Network unavailable')
   if (simulate === 'empty') return []
   return projects.filter((p) => p.ownerId === ownerId)
 }
@@ -131,7 +131,7 @@ export async function listMyProjects(ownerId: string): Promise<Project[]> {
 export async function getProject(id: string): Promise<Project> {
   await delay()
   const p = projects.find((x) => x.id === id)
-  if (!p) throw new Error('Проект не найден')
+  if (!p) throw new Error('Project not found')
   return p
 }
 
@@ -161,7 +161,7 @@ export async function updateProject(
 ): Promise<Project> {
   await delay()
   const p = projects.find((x) => x.id === id)
-  if (!p) throw new Error('Проект не найден')
+  if (!p) throw new Error('Project not found')
   Object.assign(p, patch, {
     version: p.version + 1,
     updatedAt: new Date().toISOString(),
@@ -185,18 +185,18 @@ const clamp = (n: number) => Math.max(30, Math.min(88, Math.round(n)))
 const byLength = (n: number) => clamp(32 + Math.min(n, 360) / 6.5)
 
 const WEAK: Record<CriterionKey, [string, string]> = {
-  relevance: ['Проблема описана слишком кратко, не видно, кто и как часто с ней сталкивается.', 'Опишите, кто сталкивается с проблемой, как часто и к чему это приводит. Лучше приложить цифры или цитаты из интервью.'],
-  novelty: ['Решение описано общими словами, отличие от существующих подходов не показано.', 'Объясните, чем решение отличается от существующих, и что именно у вас нового.'],
-  market: ['Аудитория и рынок описаны кратко, нет оценки размера и способа монетизации.', 'Оцените размер аудитории и опишите, как проект будет зарабатывать и как привлечёт первых клиентов.'],
-  feasibility: ['Недостаточно деталей, чтобы судить о технической реализуемости и сроках.', 'Опишите, из чего состоит первая версия, кто её делает и за какое время.'],
-  competitors: ['Конкуренты не описаны или описаны поверхностно.', 'Назовите 3-5 конкурентов или альтернатив и сравните цены и возможности в таблице.'],
+  relevance: ['The problem is described too briefly: it is not clear who faces it and how often.', 'Describe who faces the problem, how often and what it leads to. Figures or interview quotes would help.'],
+  novelty: ['The solution is described in general terms and the difference from existing approaches is not shown.', 'Explain how the solution differs from existing ones and what exactly is new.'],
+  market: ['The audience and market are described briefly, with no size estimate or monetisation approach.', 'Estimate the audience size and describe how the project will earn money and win its first customers.'],
+  feasibility: ['There is not enough detail to judge technical feasibility and timing.', 'Describe what the first version consists of, who builds it and how long it takes.'],
+  competitors: ['Competitors are missing or described superficially.', 'Name 3-5 competitors or alternatives and compare prices and features in a table.'],
 }
 const OK: Record<CriterionKey, string> = {
-  relevance: 'Проблема описана понятно и подтверждена примерами.',
-  novelty: 'Решение описано конкретно, отличия от аналогов заметны.',
-  market: 'Аудитория и способ заработка описаны, есть основания для оценки рынка.',
-  feasibility: 'Описание достаточно подробное, прототип выглядит реалистично.',
-  competitors: 'Конкуренты названы, есть основа для сравнения.',
+  relevance: 'The problem is clearly described and backed by examples.',
+  novelty: 'The solution is described specifically and the differences from alternatives are visible.',
+  market: 'The audience and revenue approach are described, giving a basis for a market estimate.',
+  feasibility: 'The description is detailed enough and the prototype looks realistic.',
+  competitors: 'Competitors are named and there is a basis for comparison.',
 }
 
 /** Первая оценка проекта по тексту: чем подробнее описание, тем выше балл. */
@@ -228,7 +228,7 @@ function evaluateByText(p: Project): EvalResult {
 export async function startEvaluation(projectId: string): Promise<Evaluation> {
   await delay(200)
   const project = projects.find((p) => p.id === projectId)
-  if (!project) throw new Error('Проект не найден')
+  if (!project) throw new Error('Project not found')
   const ev: Evaluation = {
     id: nextId('e'),
     projectId,
@@ -244,7 +244,7 @@ export async function startEvaluation(projectId: string): Promise<Evaluation> {
   setTimeout(() => {
     if (shouldFail) {
       ev.status = 'FAILED'
-      ev.errorMessage = 'Модель не ответила вовремя. Попробуйте ещё раз.'
+      ev.errorMessage = 'The model did not respond in time. Please try again.'
       return
     }
     const last = [...evaluations]
@@ -271,7 +271,7 @@ export async function startEvaluation(projectId: string): Promise<Evaluation> {
 export async function getEvaluation(id: string): Promise<Evaluation> {
   await delay(150)
   const ev = evaluations.find((e) => e.id === id)
-  if (!ev) throw new Error('Оценка не найдена')
+  if (!ev) throw new Error('Evaluation not found')
   return { ...ev }
 }
 
@@ -335,7 +335,7 @@ export async function submitExpertReview(
 ): Promise<ExpertReview> {
   await delay()
   const p = projects.find((x) => x.id === projectId)
-  if (!p) throw new Error('Проект не найден')
+  if (!p) throw new Error('Project not found')
   const now = new Date().toISOString()
   const result = submitReview(p, reviewOf(projectId), { mentorId, conclusion, finalScore }, now, nextId('r'))
   reviews.push(result.review)
@@ -362,7 +362,7 @@ export async function listExpertReviews(projectId: string): Promise<ExpertReview
 export async function requestReReview(projectId: string): Promise<Project> {
   await delay()
   const p = projects.find((x) => x.id === projectId)
-  if (!p) throw new Error('Проект не найден')
+  if (!p) throw new Error('Project not found')
   const now = new Date().toISOString()
   return applyFlow(p, requestReReviewFlow(p, reviewOf(projectId), now), now)
 }
@@ -390,8 +390,8 @@ export async function listMentors(): Promise<MentorLoad[]> {
 export async function assignMentor(projectId: string, mentorId: string): Promise<Project> {
   await delay(250)
   const p = projects.find((x) => x.id === projectId)
-  if (!p) throw new Error('Проект не найден')
-  if (!users.some((u) => u.id === mentorId && u.role === 'MENTOR')) throw new Error('Ментор не найден')
+  if (!p) throw new Error('Project not found')
+  if (!users.some((u) => u.id === mentorId && u.role === 'MENTOR')) throw new Error('Mentor not found')
   p.mentorId = mentorId
   p.mentorAssignedAt = new Date().toISOString()
   return structuredClone(p)
@@ -401,7 +401,7 @@ export async function assignMentor(projectId: string, mentorId: string): Promise
 export async function toggleProgram(projectId: string, program: Program): Promise<Project> {
   await delay(200)
   const p = projects.find((x) => x.id === projectId)
-  if (!p) throw new Error('Проект не найден')
+  if (!p) throw new Error('Project not found')
   const cur = p.selectedPrograms ?? []
   p.selectedPrograms = cur.includes(program) ? cur.filter((x) => x !== program) : [...cur, program]
   return { ...p }
@@ -409,7 +409,7 @@ export async function toggleProgram(projectId: string, program: Program): Promis
 
 const trackProject = (projectId: string) => {
   const p = projects.find((x) => x.id === projectId)
-  if (!p) throw new Error('Проект не найден')
+  if (!p) throw new Error('Project not found')
   return p
 }
 

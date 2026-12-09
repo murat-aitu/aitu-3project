@@ -8,9 +8,9 @@ import { Avatar, Button, LangSwitch, Logo, StairMark } from '../ui'
 import styles from './Login.module.css'
 
 const ROLES: Array<{ role: DemoRole; title: TranslationKey; hint: TranslationKey; sample: string }> = [
-  { role: 'STUDENT', title: 'login.roleStudent', hint: 'login.roleStudentHint', sample: 'Алия Нурланова' },
-  { role: 'MENTOR', title: 'login.roleMentor', hint: 'login.roleMentorHint', sample: 'Ерлан Бекметов' },
-  { role: 'MANAGEMENT', title: 'login.roleManagement', hint: 'login.roleManagementHint', sample: 'Гульнара Ахметова' },
+  { role: 'STUDENT', title: 'login.roleStudent', hint: 'login.roleStudentHint', sample: 'Aliya Nurlanova' },
+  { role: 'MENTOR', title: 'login.roleMentor', hint: 'login.roleMentorHint', sample: 'Yerlan Bekmetov' },
+  { role: 'MANAGEMENT', title: 'login.roleManagement', hint: 'login.roleManagementHint', sample: 'Gulnara Akhmetova' },
 ]
 
 /** Экран входа: белый лист, знак и название по центру, одно действие.
