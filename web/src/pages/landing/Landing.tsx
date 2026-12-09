@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useI18n } from '../../i18n'
 import type { TranslationKey } from '../../i18n/ru'
 import { Button, ButtonLink, Ladder, LangSwitch, Logo, StairMark } from '../../ui'
@@ -25,6 +25,35 @@ const INSIDE: Array<[TranslationKey, TranslationKey]> = [
   ['landing.inside3', 'landing.inside3Text'],
 ]
 const SIGN_IN = '#/login'
+
+/** Фрагмент на телефоне оживает, когда до него доехали прокруткой, а не при загрузке страницы.
+ *  Место под него занято сразу (страница не прыгает), но содержимое пересоздаётся в момент появления:
+ *  так кольца заполняются, полосы растут, число считается именно на глазах. Только `transform` и `opacity`. */
+function Reveal({ className, children }: { className: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined')
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el || seen) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        setSeen(true)
+        io.disconnect()
+      },
+      { threshold: 0.45 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [seen])
+
+  return (
+    <div ref={ref} className={className} data-seen={seen} aria-hidden="true">
+      <Fragment key={String(seen)}>{children}</Fragment>
+    </div>
+  )
+}
 
 /** Рекламная страница платформы. Одно событие загрузки: ступени первого экрана вырастают.
  *  Ниже путь из четырёх шагов: рамка с фрагментом продукта стоит, шаги прокручиваются. */
@@ -145,9 +174,9 @@ export default function Landing() {
                     <Ladder steps={stageNames} current={i} label={t('landing.pathTitle')} />
                     <h3 className={styles.stepTitle}>{t(title)}</h3>
                     <p className={styles.stepText}>{t(text)}</p>
-                    <div className={styles.inlineFrame} aria-hidden="true">
+                    <Reveal className={styles.inlineFrame}>
                       <Frame />
-                    </div>
+                    </Reveal>
                   </li>
                 )
               })}

@@ -423,6 +423,17 @@
     padding: var(--space-6);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
+    /* Ждёт прокрутки: поднимается и проявляется, когда до неё доехали */
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+    transition:
+      opacity var(--duration-slow) var(--ease),
+      transform 800ms var(--ease-spring);
+  }
+
+  .inlineFrame[data-seen='true'] {
+    opacity: 1;
+    transform: none;
   }
 
   .columns {
@@ -443,9 +454,19 @@
 }
 
 @media (max-width: 560px) {
-  .ownerName,
+  /* В шапке на телефоне остаётся знак платформы и слово целиком: логотип университета не влезает,
+     он виден в тексте первого экрана и в подвале */
+  .header .owner,
   .sep {
     display: none;
+  }
+
+  .headerInner {
+    gap: var(--space-2);
+  }
+
+  .headerActions {
+    gap: var(--space-2);
   }
 
   .inlineFrame {
