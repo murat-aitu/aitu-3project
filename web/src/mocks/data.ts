@@ -42,7 +42,7 @@ export const projects: Project[] = [
     openForInvestors: false,
     latestScore: 78,
     scoreHistory: [58, 69, 78],
-    nextStep: { text: 'Add pilot results from one group of students', gain: 8 },
+    nextStep: { text: 'Run a 2-week pilot with 25+ students and report weekly active use', gain: 8 },
     school: 'School of Software Engineering',
   },
   {
@@ -84,7 +84,7 @@ export const projects: Project[] = [
     openForInvestors: true,
     latestScore: 64,
     scoreHistory: [51, 64],
-    nextStep: { text: 'Compare the terms with Kaspi Installments in a table', gain: 7 },
+    nextStep: { text: 'Compare fee, limit and approval time with Kaspi Installments in one table', gain: 7 },
     school: 'School of Digital Public Administration',
   },
   {
@@ -110,7 +110,7 @@ export const projects: Project[] = [
     latestScore: 86,
     selectedPrograms: ['ACCELERATOR'],
     scoreHistory: [66, 79, 86],
-    nextStep: { text: 'Prepare a demo video of the greenhouse in action', gain: 5 },
+    nextStep: { text: 'Add a 60-second demo: sensors, app and water saved per week', gain: 5 },
     school: 'School of Intelligent Systems',
   },
   {
@@ -131,19 +131,19 @@ export const projects: Project[] = [
     openForInvestors: false,
     latestScore: 52,
     scoreHistory: [52],
-    nextStep: { text: 'Run 5 interviews with older adults and their families', gain: 10 },
+    nextStep: { text: 'Interview 5 older adults and their families: how often are doses missed?', gain: 10 },
     school: 'School of Digital Public Administration',
   },
 ]
 
 type Seed = [id: string, title: string, direction: Project['direction'], stage: Project['stage'], history: number[], next: [string, number], updated: string, team: string[], problem: string, solution: string]
 const seeds: Seed[] = [
-  ['p-6', 'LinguaKZ: Kazakh conversation practice with AI', 'EDUCATION', 'VALIDATION', [52, 71], ['Run 5 interviews with language teachers', 7], '2026-12-04T09:00:00Z', ['Aliya Nurlanova', 'Aidos Musin'], 'Students lack live Kazakh conversation practice outside of classes.', 'An AI voice partner with error analysis and daily mini-dialogues.'],
-  ['p-7', 'FinTrack: expense tracking for students', 'FINTECH', 'MVP', [61, 74, 88], ['Describe a monetisation plan through partners', 4], '2026-12-04T18:00:00Z', ['Aliya Nurlanova', 'Yernar Tleuov', 'Dana Kenzhebayeva'], 'Students do not understand where their scholarship and family money goes.', 'The app sorts spending from receipts and suggests monthly limits.'],
-  ['p-8', 'AirSense: air quality sensors in classrooms', 'ECOLOGY', 'VALIDATION', [45], ['Explain how the sensors differ from off-the-shelf ones', 11], '2026-12-01T09:00:00Z', ['Aliya Nurlanova', 'Bekzat Ospanov'], 'CO2 levels rise in crowded classrooms, which reduces attention.', 'A network of low-cost sensors and a dashboard that tells staff when to ventilate a room.'],
-  ['p-9', 'CampusDoc: doctor appointments at the student clinic', 'HEALTH', 'IDEA', [33], ['Say who faces the problem and how often', 12], '2026-11-30T09:00:00Z', ['Aliya Nurlanova'], 'Booking a doctor at the university clinic means queuing and takes half a day.', 'Online booking with a reminder and a choice of time slot.'],
-  ['p-10', 'RoboLab: remote access to teaching machines', 'INDUSTRY', 'MVP', [47, 62], ['Estimate the cost of connecting one machine', 9], '2026-12-03T15:00:00Z', ['Aliya Nurlanova', 'Serik Amrenov'], 'Hands-on practice on machines is limited by lab schedules.', 'Cameras and a safe remote console to book practice outside class hours.'],
-  ['p-11', 'PitchCoach: pitch trainer with feedback', 'AI', 'PITCH', [72, 86, 95], ['Prepare a 60-second demo video', 2], '2026-12-05T08:00:00Z', ['Aliya Nurlanova', 'Malika Satybaldy', 'Ilyas Nurgaliyev'], 'Students are afraid to present and do not get honest feedback on their pitch.', 'AI listens to a rehearsal, rates pace and structure, and gives advice for each slide.'],
+  ['p-6', 'LinguaKZ: Kazakh conversation practice with AI', 'EDUCATION', 'VALIDATION', [52, 71], ['Ask 5 language teachers what stops students from speaking Kazakh', 7], '2026-12-04T09:00:00Z', ['Aliya Nurlanova', 'Aidos Musin'], 'Students lack live Kazakh conversation practice outside of classes.', 'An AI voice partner with error analysis and daily mini-dialogues.'],
+  ['p-7', 'FinTrack: expense tracking for students', 'FINTECH', 'MVP', [61, 74, 88], ['Show how partners pay: a commission per receipt or a fixed fee, with a number', 4], '2026-12-04T18:00:00Z', ['Aliya Nurlanova', 'Yernar Tleuov', 'Dana Kenzhebayeva'], 'Students do not understand where their scholarship and family money goes.', 'The app sorts spending from receipts and suggests monthly limits.'],
+  ['p-8', 'AirSense: air quality sensors in classrooms', 'ECOLOGY', 'VALIDATION', [45], ['Show why your sensor beats a ready-made one on price, accuracy or setup time', 11], '2026-12-01T09:00:00Z', ['Aliya Nurlanova', 'Bekzat Ospanov'], 'CO2 levels rise in crowded classrooms, which reduces attention.', 'A network of low-cost sensors and a dashboard that tells staff when to ventilate a room.'],
+  ['p-9', 'CampusDoc: doctor appointments at the student clinic', 'HEALTH', 'IDEA', [33], ['Name who books appointments, how often, and how long they wait today', 12], '2026-11-30T09:00:00Z', ['Aliya Nurlanova'], 'Booking a doctor at the university clinic means queuing and takes half a day.', 'Online booking with a reminder and a choice of time slot.'],
+  ['p-10', 'RoboLab: remote access to teaching machines', 'INDUSTRY', 'MVP', [47, 62], ['Estimate the cost of connecting one machine: camera, controller, safety lock', 9], '2026-12-03T15:00:00Z', ['Aliya Nurlanova', 'Serik Amrenov'], 'Hands-on practice on machines is limited by lab schedules.', 'Cameras and a safe remote console to book practice outside class hours.'],
+  ['p-11', 'PitchCoach: pitch trainer with feedback', 'AI', 'PITCH', [72, 86, 95], ['Record a 60-second demo of the feedback on one slide', 2], '2026-12-05T08:00:00Z', ['Aliya Nurlanova', 'Malika Satybaldy', 'Ilyas Nurgaliyev'], 'Students are afraid to present and do not get honest feedback on their pitch.', 'AI listens to a rehearsal, rates pace and structure, and gives advice for each slide.'],
 ]
 const extraProjects: Project[] = seeds.map(([id, title, direction, stage, history, next, updated, team, problem, solution]) => ({
   id,
@@ -234,9 +234,9 @@ export const evaluations: Evaluation[] = [
       { key: 'competitors', score: 50, rationale: 'Competitors are described superficially.' },
     ],
     recommendations: [
-      'Describe how the solution differs from existing study planners.',
-      'Add data about the audience and how you will reach it.',
-      'Run 5-10 interviews with students and attach the findings.',
+      'Name the closest planner and say what yours does that it cannot: plans built from notes.',
+      'Back the 600,000 student figure with a source and state how many you can reach in year one.',
+      'Interview 5-10 students and quote the three most common pain points in their own words.',
     ],
     recommendationGains: [9, 6, 4],
     modelVersion: 'claude-sonnet-5-5',
@@ -258,9 +258,9 @@ export const evaluations: Evaluation[] = [
       { key: 'competitors', score: 62, rationale: 'Three competitors are named; a comparison and prices are still needed.' },
     ],
     recommendations: [
-      'Describe in more detail how exactly the notes are analysed.',
-      'Compare prices and features with three competitors in a table.',
-      'Show how you will reach the first 1,000 users.',
+      'Show how notes become a plan: what the model extracts and how its accuracy is checked.',
+      'Put three competitors in one table: price, features and where you clearly win.',
+      'Show a channel to the first 1,000 users, for example student clubs, with its cost.',
     ],
     recommendationGains: [8, 6, 5],
     modelVersion: 'claude-sonnet-5-5',
@@ -282,9 +282,9 @@ export const evaluations: Evaluation[] = [
       { key: 'competitors', score: 76, rationale: 'The comparison with competitors is provided and convincing.' },
     ],
     recommendations: [
-      'Add pilot results from at least one group of students.',
-      'Clarify the legal side of storing student notes.',
-      'Prepare a plan for approaching universities as partners.',
+      'Run a 2-week pilot with 25+ students and report weekly active use and exam results.',
+      'Explain how notes are stored: consent, retention period and the Kazakhstan data law.',
+      'Get a pilot letter from one university department to prove who pays.',
     ],
     recommendationGains: [8, 5, 4],
     modelVersion: 'claude-sonnet-5-5',
@@ -324,7 +324,7 @@ for (const p of projects) {
       createdAt: new Date(Date.parse(p.updatedAt) - (history.length - 1 - i) * 7 * DAY).toISOString(),
       totalScore: total,
       criteria,
-      recommendations: last && p.nextStep ? [p.nextStep.text] : ['Improve the description of the problem and the market.'],
+      recommendations: last && p.nextStep ? [p.nextStep.text] : ['Add one hard fact each for the problem and the market: a number, a source or a quote.'],
       recommendationGains: last && p.nextStep?.gain ? [p.nextStep.gain] : [6],
       modelVersion: 'claude-sonnet-5-5',
       promptVersion: 'expert-v1',

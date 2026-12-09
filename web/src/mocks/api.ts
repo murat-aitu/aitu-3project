@@ -185,11 +185,11 @@ const clamp = (n: number) => Math.max(30, Math.min(88, Math.round(n)))
 const byLength = (n: number) => clamp(32 + Math.min(n, 360) / 6.5)
 
 const WEAK: Record<CriterionKey, [string, string]> = {
-  relevance: ['The problem is described too briefly: it is not clear who faces it and how often.', 'Describe who faces the problem, how often and what it leads to. Figures or interview quotes would help.'],
-  novelty: ['The solution is described in general terms and the difference from existing approaches is not shown.', 'Explain how the solution differs from existing ones and what exactly is new.'],
-  market: ['The audience and market are described briefly, with no size estimate or monetisation approach.', 'Estimate the audience size and describe how the project will earn money and win its first customers.'],
-  feasibility: ['There is not enough detail to judge technical feasibility and timing.', 'Describe what the first version consists of, who builds it and how long it takes.'],
-  competitors: ['Competitors are missing or described superficially.', 'Name 3-5 competitors or alternatives and compare prices and features in a table.'],
+  relevance: ['The problem is described too briefly: it is not clear who faces it and how often.', 'State who faces the problem, how often and what it costs them, with one number or an interview quote.'],
+  novelty: ['The solution is described in general terms and the difference from existing approaches is not shown.', 'Name the closest alternative and say in one sentence what your solution does that it cannot.'],
+  market: ['The audience and market are described briefly, with no size estimate or monetisation approach.', 'Estimate the audience size with a source, then state the price and how you win the first 100 customers.'],
+  feasibility: ['There is not enough detail to judge technical feasibility and timing.', 'List what the first version includes, who builds it and the delivery date, in three lines.'],
+  competitors: ['Competitors are missing or described superficially.', 'Compare 3-5 competitors or alternatives on price and key features in one table.'],
 }
 const OK: Record<CriterionKey, string> = {
   relevance: 'The problem is clearly described and backed by examples.',
