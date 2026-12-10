@@ -21,6 +21,34 @@ export const users: User[] = [
 ]
 
 export const projects: Project[] = [
+  // Герой сюжета презентации: проект только что подан и ещё не прошёл ИИ-экспертизу (стадия 1)
+  {
+    id: 'p-hero',
+    ownerId: 'u-student-1',
+    title: 'FirstStep: real work experience before graduation',
+    direction: 'EDUCATION',
+    stage: 'IDEA',
+    problem:
+      'Youth unemployment worldwide reached 12.4% in 2025 — 67 million young people, according to the ILO. Entry-level jobs are shrinking, and employers ask for experience even for junior roles. Students can\'t get experience without a job, and can\'t get a job without experience. A diploma says what you studied, not what you can actually do.',
+    solution:
+      'A platform where companies post short real tasks of 10–40 hours: market research, a landing page, a data report. Students complete them, AI checks the result against the company\'s criteria, and the company confirms. Every completed task becomes verified experience in the student\'s profile. The best performers get invited to internships.',
+    market:
+      'Every university student looking for a first job, and companies that need junior specialists and a cheap way to test candidates before hiring. First segment: IT and business students at universities in Central Asia and companies in Astana Hub.',
+    businessModel:
+      'Free for students. Companies pay per posted task or a monthly subscription for hiring access. Universities pay for career-centre analytics.',
+    competitors:
+      'There are no direct competitors. Job sites like hh.kz only publish vacancies and don\'t help students get experience.',
+    team: [
+      { userId: 'u-student-1', fullName: 'Aliya Nurlanova', roleInTeam: 'Product' },
+      { fullName: 'Arsen Tokhtarov', roleInTeam: 'Development' },
+      { fullName: 'Zarina Sadykova', roleInTeam: 'Business' },
+    ],
+    version: 1,
+    createdAt: '2026-12-09T15:00:00Z',
+    updatedAt: '2026-12-09T15:00:00Z',
+    openForInvestors: false,
+    school: 'School of Software Engineering',
+  },
   {
     id: 'p-1',
     ownerId: 'u-student-1',
