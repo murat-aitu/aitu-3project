@@ -49,6 +49,39 @@ export const projects: Project[] = [
     openForInvestors: false,
     school: 'School of Software Engineering',
   },
+  // Сюжет, стадия 2: тот же проект уже оценён ИИ (76) и ментор дал заключение (74); трек стартует
+  {
+    id: 'p-hero-2',
+    ownerId: 'u-student-1',
+    title: 'FirstStep: real work experience before graduation',
+    direction: 'EDUCATION',
+    stage: 'IDEA',
+    problem:
+      'Youth unemployment worldwide reached 12.4% in 2025 — 67 million young people, according to the ILO. Entry-level jobs are shrinking, and employers ask for experience even for junior roles. Students can\'t get experience without a job, and can\'t get a job without experience. A diploma says what you studied, not what you can actually do.',
+    solution:
+      'A platform where companies post short real tasks of 10–40 hours: market research, a landing page, a data report. Students complete them, AI checks the result against the company\'s criteria, and the company confirms. Every completed task becomes verified experience in the student\'s profile. The best performers get invited to internships.',
+    market:
+      'Every university student looking for a first job, and companies that need junior specialists and a cheap way to test candidates before hiring. First segment: IT and business students at universities in Central Asia and companies in Astana Hub.',
+    businessModel:
+      'Free for students. Companies pay per posted task or a monthly subscription for hiring access. Universities pay for career-centre analytics.',
+    competitors:
+      'There are no direct competitors. Job sites like hh.kz only publish vacancies and don\'t help students get experience.',
+    team: [
+      { userId: 'u-student-1', fullName: 'Aliya Nurlanova', roleInTeam: 'Product' },
+      { fullName: 'Arsen Tokhtarov', roleInTeam: 'Development' },
+      { fullName: 'Zarina Sadykova', roleInTeam: 'Business' },
+    ],
+    version: 1,
+    createdAt: '2026-12-09T15:00:00Z',
+    updatedAt: '2026-12-10T09:00:00Z',
+    openForInvestors: false,
+    latestScore: 76,
+    scoreHistory: [76],
+    nextStep: { text: 'Compare yourself with Forage, Parker Dewey and Riipen in one table: who pays, task length, whether the result is checked', gain: 8 },
+    mentorId: 'u-mentor-1',
+    mentorAssignedAt: '2026-12-09T16:00:00Z',
+    school: 'School of Software Engineering',
+  },
   {
     id: 'p-1',
     ownerId: 'u-student-1',
@@ -266,6 +299,13 @@ export const heroFirstEvaluation = {
   recommendationGains: [8, 6, 5],
 } as const
 
+/** Заключение ментора к первой экспертизе героя (балл ниже ИИ: слово ментора приоритетнее). */
+export const heroMentorReview = {
+  finalScore: 74,
+  conclusion:
+    'The problem is real and the data is strong. But the claim that there are no competitors will not survive the first investor question: Forage, Parker Dewey and Riipen do something close. Show a table of how you differ, and bring letters from three companies that will post tasks. Without employers the platform has nobody to grade the students. Start the track from the idea stage.',
+} as const
+
 /** История оценок проекта p-1: балл растёт после доработок. */
 export const evaluations: Evaluation[] = [
   {
@@ -342,6 +382,19 @@ export const evaluations: Evaluation[] = [
   },
 ]
 
+// Стадия 2 сюжета: готовая первая экспертиза p-hero-2
+evaluations.push({
+  id: 'e-hero-1',
+  projectId: 'p-hero-2',
+  projectVersion: 1,
+  status: 'DONE',
+  createdAt: '2026-12-09T15:10:00Z',
+  ...(structuredClone(heroFirstEvaluation) as unknown as Pick<Evaluation, 'totalScore' | 'criteria' | 'recommendations' | 'recommendationGains'>),
+  modelVersion: 'claude-sonnet-5-5',
+  promptVersion: 'expert-v1',
+  automatic: true,
+})
+
 /* У проектов с историей баллов, но без записанных оценок (всё, кроме p-1 и p-4), создаём завершённые оценки:
    иначе список показывает балл, а экран проекта пишет «экспертизы не было». Как и у бэкенда, балл берётся из оценок. */
 const CRITERIA_SPREAD: Array<[CriterionKey, number]> = [
@@ -399,6 +452,7 @@ export const comments: Comment[] = [
  * p-4: два заключения, второе после доработки.
  */
 export const expertReviews: ExpertReview[] = [
+  { id: 'r-hero-1', projectId: 'p-hero-2', projectVersion: 1, mentorId: 'u-mentor-1', ...heroMentorReview, createdAt: '2026-12-09T17:00:00Z' },
   {
     id: 'r-5',
     projectId: 'p-1',

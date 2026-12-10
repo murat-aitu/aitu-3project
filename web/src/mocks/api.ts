@@ -39,6 +39,7 @@ import {
   evaluations as seedEvaluations,
   expertReviews as seedReviews,
   heroFirstEvaluation,
+  heroMentorReview,
   projects as seedProjects,
   users,
 } from './data'
@@ -78,7 +79,20 @@ const evaluations: Evaluation[] = structuredClone(seedEvaluations)
 const comments: Comment[] = structuredClone(seedComments)
 const reviews: ExpertReview[] = structuredClone(seedReviews)
 /** Уведомления студентам о решениях ментора, новые сверху. */
-const notifications: AppNotification[] = []
+const notifications: AppNotification[] = [
+  // Стадия 2 сюжета: студент уже получил заключение ментора по p-hero-2
+  {
+    id: 'n-hero-1',
+    userId: 'u-student-1',
+    projectId: 'p-hero-2',
+    kind: 'REVIEW_DONE',
+    stage: 'IDEA',
+    comment: heroMentorReview.conclusion,
+    score: heroMentorReview.finalScore,
+    createdAt: '2026-12-09T17:00:00Z',
+    read: false,
+  },
+]
 
 /** Действующее (последнее) заключение по проекту. */
 const reviewOf = (projectId: string) => latestReview(reviews.filter((r) => r.projectId === projectId))
@@ -236,12 +250,7 @@ function heroMentorConclusion(project: Project) {
   const result = submitReview(
     project,
     undefined,
-    {
-      mentorId: 'u-mentor-1',
-      finalScore: 74,
-      conclusion:
-        'The problem is real and the data is strong. But the claim that there are no competitors will not survive the first investor question: Forage, Parker Dewey and Riipen do something close. Show a table of how you differ, and bring letters from three companies that will post tasks. Without employers the platform has nobody to grade the students. Start the track from the idea stage.',
-    },
+    { mentorId: 'u-mentor-1', ...heroMentorReview },
     now,
     nextId('r'),
   )
