@@ -245,6 +245,27 @@ for (const p of projects) {
   }
 }
 
+/**
+ * Сюжет презентации: первая ИИ-экспертиза проекта-героя p-hero. Не считается по длине текста,
+ * а задана заранее, чтобы кадры совпадали с рассказом (итог 76, слабое место: конкуренты).
+ */
+export const heroFirstEvaluation = {
+  totalScore: 76,
+  criteria: [
+    { key: 'relevance', score: 85, rationale: 'The problem is backed by ILO 2026 data and is clear to every student: no experience without a job, no job without experience.' },
+    { key: 'novelty', score: 78, rationale: 'Micro-internships exist, but AI checking of the result and a verified task portfolio are rare. The mechanism of the check is described briefly.' },
+    { key: 'market', score: 82, rationale: 'The audience is large and there are two paying sides, companies and universities. The first segment is named, but the price is not.' },
+    { key: 'feasibility', score: 70, rationale: 'Two-sided platform: without companies there are no tasks, without students no companies. AI grading of creative work is hard to make reliable.' },
+    { key: 'competitors', score: 64, rationale: 'The claim of no direct competitors does not hold: Forage, Parker Dewey, Riipen and LinkedIn already offer short projects or practice tasks. Job sites are not the right comparison.' },
+  ],
+  recommendations: [
+    'Compare yourself with Forage, Parker Dewey and Riipen on who pays, task length and whether the result is checked. Proof: a table of 3 competitors by 5 parameters.',
+    'Solve the chicken-and-egg problem: find 3 companies ready to post tasks. Proof: three letters of intent.',
+    'Test the AI check on 30 student works against a human specialist. Proof: the share of matching grades.',
+  ],
+  recommendationGains: [8, 6, 5],
+} as const
+
 /** История оценок проекта p-1: балл растёт после доработок. */
 export const evaluations: Evaluation[] = [
   {

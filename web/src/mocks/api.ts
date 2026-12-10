@@ -38,6 +38,7 @@ import {
   comments as seedComments,
   evaluations as seedEvaluations,
   expertReviews as seedReviews,
+  heroFirstEvaluation,
   projects as seedProjects,
   users,
 } from './data'
@@ -250,7 +251,11 @@ export async function startEvaluation(projectId: string): Promise<Evaluation> {
     const last = [...evaluations]
       .reverse()
       .find((e) => e.projectId === projectId && e.status === 'DONE')
-    const result = last ? improve(last) : evaluateByText(project)
+    const result: EvalResult = last
+      ? improve(last)
+      : projectId === 'p-hero'
+        ? (structuredClone(heroFirstEvaluation) as unknown as EvalResult)
+        : evaluateByText(project)
     Object.assign(ev, result, {
       status: 'DONE' as const,
       modelVersion: 'claude-sonnet-5-5',
