@@ -49,7 +49,7 @@ export const projects: Project[] = [
     openForInvestors: false,
     school: 'School of Software Engineering',
   },
-  // Сюжет, стадия 2: тот же проект уже оценён ИИ (76) и ментор дал заключение (74); трек стартует
+  // Сюжет, стадия 2: тот же проект уже оценён ИИ (76). Ментора пока нет, его назначат на этапе MVP
   {
     id: 'p-hero-2',
     ownerId: 'u-student-1',
@@ -78,8 +78,6 @@ export const projects: Project[] = [
     latestScore: 76,
     scoreHistory: [76],
     nextStep: { text: 'Compare yourself with Forage, Parker Dewey and Riipen in one table: who pays, task length, whether the result is checked', gain: 8 },
-    mentorId: 'u-mentor-1',
-    mentorAssignedAt: '2026-12-09T16:00:00Z',
     school: 'School of Software Engineering',
   },
   {
@@ -452,7 +450,6 @@ export const comments: Comment[] = [
  * p-4: два заключения, второе после доработки.
  */
 export const expertReviews: ExpertReview[] = [
-  { id: 'r-hero-1', projectId: 'p-hero-2', projectVersion: 1, mentorId: 'u-mentor-1', ...heroMentorReview, createdAt: '2026-12-09T17:00:00Z' },
   {
     id: 'r-5',
     projectId: 'p-1',

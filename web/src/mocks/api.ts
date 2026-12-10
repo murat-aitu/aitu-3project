@@ -39,7 +39,6 @@ import {
   evaluations as seedEvaluations,
   expertReviews as seedReviews,
   heroFirstEvaluation,
-  heroMentorReview,
   projects as seedProjects,
   users,
 } from './data'
@@ -79,20 +78,7 @@ const evaluations: Evaluation[] = structuredClone(seedEvaluations)
 const comments: Comment[] = structuredClone(seedComments)
 const reviews: ExpertReview[] = structuredClone(seedReviews)
 /** Уведомления студентам о решениях ментора, новые сверху. */
-const notifications: AppNotification[] = [
-  // Стадия 2 сюжета: студент уже получил заключение ментора по p-hero-2
-  {
-    id: 'n-hero-1',
-    userId: 'u-student-1',
-    projectId: 'p-hero-2',
-    kind: 'REVIEW_DONE',
-    stage: 'IDEA',
-    comment: heroMentorReview.conclusion,
-    score: heroMentorReview.finalScore,
-    createdAt: '2026-12-09T17:00:00Z',
-    read: false,
-  },
-]
+const notifications: AppNotification[] = []
 
 /** Действующее (последнее) заключение по проекту. */
 const reviewOf = (projectId: string) => latestReview(reviews.filter((r) => r.projectId === projectId))
@@ -239,25 +225,6 @@ function evaluateByText(p: Project): EvalResult {
   }
 }
 
-/**
- * Сюжет презентации: после первой экспертиза героя ментор уже закреплён и дал заключение.
- * Студент видит его у себя, ментор в своей очереди: один набор данных, два экрана.
- */
-function heroMentorConclusion(project: Project) {
-  const now = new Date().toISOString()
-  project.mentorId = 'u-mentor-1'
-  project.mentorAssignedAt = now
-  const result = submitReview(
-    project,
-    undefined,
-    { mentorId: 'u-mentor-1', ...heroMentorReview },
-    now,
-    nextId('r'),
-  )
-  reviews.push(result.review)
-  applyFlow(project, result, now)
-}
-
 // POST /api/v1/projects/{id}/evaluations  -> сразу PENDING
 export async function startEvaluation(projectId: string): Promise<Evaluation> {
   await delay(200)
@@ -296,7 +263,6 @@ export async function startEvaluation(projectId: string): Promise<Evaluation> {
     })
     project.latestScore = result.totalScore
     project.scoreHistory = [...(project.scoreHistory ?? []), result.totalScore]
-    if (projectId === 'p-hero' && !last) heroMentorConclusion(project)
     const first = result.recommendations[0]
     project.nextStep = first
       ? { text: first, gain: Math.max(1, Math.min(8, 100 - result.totalScore)) }
