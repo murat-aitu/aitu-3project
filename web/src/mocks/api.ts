@@ -39,6 +39,8 @@ import {
   evaluations as seedEvaluations,
   expertReviews as seedReviews,
   heroFirstEvaluation,
+  heroMentorReview,
+  heroTrack,
   projects as seedProjects,
   users,
 } from './data'
@@ -48,6 +50,9 @@ const projects: Project[] = structuredClone(seedProjects)
 for (const p of projects) {
   Object.assign(p, seedTrack(p))
   if (p.trackCompletedAt) p.mentorConfirmed = { ...p.mentorConfirmed, PITCH: p.trackCompletedAt }
+  // Герой презентации: свои доказательства по этапам поверх общего демо-трека (питч у него засчитан только там, где задан в данных)
+  const hero = heroTrack(p.id, p.updatedAt)
+  if (hero) Object.assign(p, hero, { pitchBuiltAt: seedProjects.find((x) => x.id === p.id)?.pitchBuiltAt })
 }
 
 /**
@@ -78,7 +83,12 @@ const evaluations: Evaluation[] = structuredClone(seedEvaluations)
 const comments: Comment[] = structuredClone(seedComments)
 const reviews: ExpertReview[] = structuredClone(seedReviews)
 /** Уведомления студентам о решениях ментора, новые сверху. */
-const notifications: AppNotification[] = []
+const notifications: AppNotification[] = [
+  // Сюжет презентации: решения ментора по герою (новые сверху)
+  { id: 'n-hero-3', userId: 'u-student-1', projectId: 'p-hero-8', kind: 'TRACK_COMPLETED', stage: 'PITCH', createdAt: '2026-12-10T09:00:00Z', read: false },
+  { id: 'n-hero-2', userId: 'u-student-1', projectId: 'p-hero-6', kind: 'REVIEW_DONE', stage: 'MVP', comment: heroMentorReview.conclusion, score: heroMentorReview.finalScore, createdAt: '2026-12-06T10:05:00Z', read: false },
+  { id: 'n-hero-1', userId: 'u-student-1', projectId: 'p-hero-6', kind: 'STAGE_APPROVED', stage: 'MVP', createdAt: '2026-12-06T10:00:00Z', read: false },
+]
 
 /** Действующее (последнее) заключение по проекту. */
 const reviewOf = (projectId: string) => latestReview(reviews.filter((r) => r.projectId === projectId))

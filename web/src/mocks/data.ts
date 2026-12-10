@@ -4,8 +4,11 @@ import type {
   CriterionKey,
   Comment,
   Evaluation,
+  Evidence,
   ExpertReview,
   Project,
+  RungNo,
+  Stage,
   User,
 } from '../domain/types'
 
@@ -297,12 +300,120 @@ export const heroFirstEvaluation = {
   recommendationGains: [8, 6, 5],
 } as const
 
-/** Заключение ментора к первой экспертизе героя (балл ниже ИИ: слово ментора приоритетнее). */
-export const heroMentorReview = {
-  finalScore: 74,
-  conclusion:
-    'The problem is real and the data is strong. But the claim that there are no competitors will not survive the first investor question: Forage, Parker Dewey and Riipen do something close. Show a table of how you differ, and bring letters from three companies that will post tasks. Without employers the platform has nobody to grade the students. Start the track from the idea stage.',
+/** Повторная ИИ-экспертиза героя после доработки (версия 2, итог 92). */
+export const heroSecondEvaluation = {
+  totalScore: 92,
+  criteria: [
+    { key: 'relevance', score: 94, rationale: 'The problem is confirmed by ILO 2026 data, 19 interviews and a survey of 112 students.' },
+    { key: 'novelty', score: 90, rationale: 'The difference from Forage, Parker Dewey and Riipen is clear: real local tasks plus AI-checked results confirmed by the employer.' },
+    { key: 'market', score: 93, rationale: 'Both paying sides are confirmed: letters of intent from 3 companies and a price per task.' },
+    { key: 'feasibility', score: 89, rationale: 'There is a working prototype and a pilot with 41 students; AI grades matched a specialist on 27 of 30 works.' },
+    { key: 'competitors', score: 94, rationale: 'Four competitors are compared on who pays, task length and result checking, and the niche is stated.' },
+  ],
+  recommendations: [
+    'Run a paid pilot with 2 of the 3 companies for one month. Proof: a report with the number of tasks posted, completed and turned into interviews.',
+    'Describe how student work is stored and shared with companies: consent, retention period and the Kazakhstan data protection law. Proof: a one-page data policy.',
+    'Test the AI grading on 100 works across three task types. Proof: the agreement rate for each task type.',
+  ],
+  recommendationGains: [3, 2, 2],
 } as const
+
+/** Заключение ментора на этапе MVP (по доработанной версии 2; балл ниже ИИ: слово ментора приоритетнее). */
+export const heroMentorReview = {
+  finalScore: 90,
+  conclusion:
+    'The gap from the first review is closed: the competitor comparison is convincing and three companies confirmed in writing that they will post tasks. The pilot with 41 students and 27 of 30 matching grades is a real result. For the pitch, put the price per task right after the problem and prepare an answer on how you protect student work. The MVP stage is passed.',
+} as const
+
+// ---- Сюжет презентации: герой FirstStep на каждой стадии пути (заглушки 3-8) ----
+// Заглушка = отдельный проект с тем же названием в нужном состоянии. Ментор назначается на этапе MVP.
+// createdAt подобран так, чтобы срок текущего этапа был около 20 декабря и в трекере не горела просрочка.
+const heroImproved = {
+  businessModel:
+    'Free for students. Companies pay 60,000 tenge per posted task or 400,000 tenge per month for unlimited tasks. Universities pay for career-centre analytics.',
+  competitors:
+    'Forage offers free simulated tasks with no real employer and no verified result. Parker Dewey places paid micro-internships, but mostly in the US and checks results by hand. Riipen connects universities and companies for course projects, not for individual students. LinkedIn shows experience that nobody has verified. FirstStep: real tasks from local companies, AI-checked results confirmed by the employer, a verified record in the student profile.',
+}
+
+interface HeroSnap {
+  id: string
+  stage: Stage
+  createdAt: string
+  updatedAt: string
+  /** Проект доработан по рекомендациям ИИ: версия 2, повторная экспертиза 92. */
+  improved: boolean
+  mentorAssignedAt?: string
+  extra?: Partial<Project>
+}
+const heroSnaps: HeroSnap[] = [
+  // 3: идея закончена, идёт валидация
+  { id: 'p-hero-3', stage: 'VALIDATION', createdAt: '2026-11-15T10:00:00Z', updatedAt: '2026-11-22T12:00:00Z', improved: false },
+  // 4: валидация закончена, идёт MVP, ментора ещё нет (руководство назначит его)
+  { id: 'p-hero-4', stage: 'MVP', createdAt: '2026-10-16T10:00:00Z', updatedAt: '2026-11-30T12:00:00Z', improved: false },
+  // 5: MVP готов, доказательство отправлено ментору, он ждёт решения
+  { id: 'p-hero-5', stage: 'MVP', createdAt: '2026-10-16T10:00:00Z', updatedAt: '2026-12-04T18:00:00Z', improved: true, mentorAssignedAt: '2026-12-02T09:00:00Z', extra: { advanceRequestedAt: '2026-12-04T18:00:00Z' } },
+  // 6: ментор подтвердил MVP и дал заключение, идёт питч
+  { id: 'p-hero-6', stage: 'PITCH', createdAt: '2026-10-02T10:00:00Z', updatedAt: '2026-12-06T10:00:00Z', improved: true, mentorAssignedAt: '2026-12-02T09:00:00Z' },
+  // 7: питч собран и отрепетирован, отправлен ментору
+  { id: 'p-hero-7', stage: 'PITCH', createdAt: '2026-10-02T10:00:00Z', updatedAt: '2026-12-09T07:00:00Z', improved: true, mentorAssignedAt: '2026-12-02T09:00:00Z', extra: { advanceRequestedAt: '2026-12-09T07:00:00Z', pitchBuiltAt: '2026-12-08T15:00:00Z' } },
+  // 8: ментор подтвердил питч, трек пройден, сертификат доступен, проект отобран в акселератор
+  { id: 'p-hero-8', stage: 'PITCH', createdAt: '2026-10-02T10:00:00Z', updatedAt: '2026-12-10T09:00:00Z', improved: true, mentorAssignedAt: '2026-12-02T09:00:00Z', extra: { pitchBuiltAt: '2026-12-08T15:00:00Z', trackCompletedAt: '2026-12-10T09:00:00Z', selectedPrograms: ['ACCELERATOR'] } },
+]
+{
+  const base = projects.find((p) => p.id === 'p-hero-2')!
+  const heroProjects = heroSnaps.map((s): Project => ({
+    ...structuredClone(base),
+    ...(s.improved ? { ...heroImproved, version: 2, latestScore: 92, scoreHistory: [76, 92], nextStep: { text: heroSecondEvaluation.recommendations[0], gain: heroSecondEvaluation.recommendationGains[0] } } : {}),
+    id: s.id,
+    stage: s.stage,
+    createdAt: s.createdAt,
+    updatedAt: s.updatedAt,
+    ...(s.mentorAssignedAt ? { mentorId: 'u-mentor-1', mentorAssignedAt: s.mentorAssignedAt } : {}),
+    ...s.extra,
+  }))
+  projects.splice(projects.indexOf(base) + 1, 0, ...heroProjects)
+}
+
+const heroEvidence = (text: string, at: string): Evidence => ({ text, files: [], at })
+const E = {
+  idea2: 'We interviewed 8 students from three universities and 3 hiring managers at Astana Hub companies. All 8 students said the same: junior job posts ask for 1-2 years of experience. Notes: https://example.com/firststep/interviews',
+  idea3: '19 students confirmed the problem and we have their quotes. We know exactly who has it: third- and fourth-year students without an internship. Sheet: https://example.com/firststep/quotes',
+  val1: 'Third- and fourth-year IT and business students will do short company tasks if each one ends with a verified result they can put in a CV. Companies will post tasks if checking a candidate costs less than a week of an intern.',
+  val2: 'Survey of 112 students at two universities: 71% would do a 20-hour task for experience. A waitlist of 64 students. Results: https://example.com/firststep/survey',
+  val3: 'Letters of intent from 3 Astana Hub companies that will post tasks in the pilot: https://example.com/firststep/letters',
+  mvp1: 'Figma mockup of the task board and of the result check screen: https://example.com/firststep/figma',
+  mvp2: 'A working prototype: a company posts a task, a student submits a result, AI checks it against the company criteria. Demo: https://example.com/firststep/prototype',
+  mvp3: '41 students took part in the pilot with 3 companies and completed 29 tasks. AI grades matched the company specialist on 27 of 30 checked works. Results: https://example.com/firststep/pilot-results',
+  pitch2: 'A 3-minute pitch rehearsal shown to 12 students, with their notes taken into account. Recording: https://example.com/firststep/pitch-video',
+  pitch3: 'We defended the pitch before the mentor and answered questions on competitors, price and student data protection. Recording: https://example.com/firststep/defense',
+}
+type TrackFields = Pick<Project, 'evidence' | 'mentorConfirmed'>
+/** Доказательства героя по этапам пути; применяются поверх общего демо-трека (его правило здесь не подходит). */
+export function heroTrack(id: string, updatedAt: string): TrackFields | undefined {
+  const at = updatedAt
+  const rung = (r: RungNo, text: string): [RungNo, Evidence] => [r, heroEvidence(text, at)]
+  const idea = Object.fromEntries([rung(2, E.idea2), rung(3, E.idea3)])
+  const validation = Object.fromEntries([rung(1, E.val1), rung(2, E.val2), rung(3, E.val3)])
+  const mvp = Object.fromEntries([rung(1, E.mvp1), rung(2, E.mvp2), rung(3, E.mvp3)])
+  const pitch = Object.fromEntries([rung(2, E.pitch2), rung(3, E.pitch3)])
+  const only = (r: RungNo, text: string) => Object.fromEntries([rung(r, text)])
+  switch (id) {
+    case 'p-hero-3':
+      return { evidence: { IDEA: idea, VALIDATION: only(1, E.val1) }, mentorConfirmed: {} }
+    case 'p-hero-4':
+      return { evidence: { IDEA: idea, VALIDATION: validation, MVP: only(1, E.mvp1) }, mentorConfirmed: {} }
+    case 'p-hero-5':
+      return { evidence: { IDEA: idea, VALIDATION: validation, MVP: mvp }, mentorConfirmed: {} }
+    case 'p-hero-6':
+      return { evidence: { IDEA: idea, VALIDATION: validation, MVP: mvp, PITCH: {} }, mentorConfirmed: { MVP: updatedAt } }
+    case 'p-hero-7':
+      return { evidence: { IDEA: idea, VALIDATION: validation, MVP: mvp, PITCH: pitch }, mentorConfirmed: { MVP: '2026-12-06T10:00:00Z' } }
+    case 'p-hero-8':
+      return { evidence: { IDEA: idea, VALIDATION: validation, MVP: mvp, PITCH: pitch }, mentorConfirmed: { MVP: '2026-12-06T10:00:00Z', PITCH: updatedAt } }
+    default:
+      return undefined
+  }
+}
 
 /** История оценок проекта p-1: балл растёт после доработок. */
 export const evaluations: Evaluation[] = [
@@ -380,18 +491,36 @@ export const evaluations: Evaluation[] = [
   },
 ]
 
-// Стадия 2 сюжета: готовая первая экспертиза p-hero-2
-evaluations.push({
-  id: 'e-hero-1',
-  projectId: 'p-hero-2',
-  projectVersion: 1,
-  status: 'DONE',
-  createdAt: '2026-12-09T15:10:00Z',
-  ...(structuredClone(heroFirstEvaluation) as unknown as Pick<Evaluation, 'totalScore' | 'criteria' | 'recommendations' | 'recommendationGains'>),
-  modelVersion: 'claude-sonnet-5-5',
-  promptVersion: 'expert-v1',
-  automatic: true,
-})
+// Стадии 2-8 сюжета: у каждой заглушки героя своя готовая первая экспертиза (76),
+// у доработанных (версия 2) ещё и повторная (92)
+type HeroScores = Pick<Evaluation, 'totalScore' | 'criteria' | 'recommendations' | 'recommendationGains'>
+for (const p of projects.filter((x) => x.id.startsWith('p-hero-'))) {
+  const first = Date.parse(p.createdAt) + 10 * 60_000
+  evaluations.push({
+    id: `e-${p.id}-1`,
+    projectId: p.id,
+    projectVersion: 1,
+    status: 'DONE',
+    createdAt: new Date(first).toISOString(),
+    ...(structuredClone(heroFirstEvaluation) as unknown as HeroScores),
+    modelVersion: 'claude-sonnet-5-5',
+    promptVersion: 'expert-v1',
+    automatic: true,
+  })
+  if (p.version >= 2) {
+    evaluations.push({
+      id: `e-${p.id}-2`,
+      projectId: p.id,
+      projectVersion: 2,
+      status: 'DONE',
+      createdAt: '2026-12-04T12:00:00Z',
+      ...(structuredClone(heroSecondEvaluation) as unknown as HeroScores),
+      modelVersion: 'claude-sonnet-5-5',
+      promptVersion: 'expert-v1',
+      automatic: true,
+    })
+  }
+}
 
 /* У проектов с историей баллов, но без записанных оценок (всё, кроме p-1 и p-4), создаём завершённые оценки:
    иначе список показывает балл, а экран проекта пишет «экспертизы не было». Как и у бэкенда, балл берётся из оценок. */
@@ -450,6 +579,15 @@ export const comments: Comment[] = [
  * p-4: два заключения, второе после доработки.
  */
 export const expertReviews: ExpertReview[] = [
+  // Заглушки 6-8 сюжета: заключение ментора по доработанной версии 2, дано на этапе MVP
+  ...['p-hero-6', 'p-hero-7', 'p-hero-8'].map((projectId): ExpertReview => ({
+    id: `r-${projectId}`,
+    projectId,
+    projectVersion: 2,
+    mentorId: 'u-mentor-1',
+    ...heroMentorReview,
+    createdAt: '2026-12-06T10:00:00Z',
+  })),
   {
     id: 'r-5',
     projectId: 'p-1',
